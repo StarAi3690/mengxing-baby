@@ -114,6 +114,7 @@
   var K_CODE     = 'mengxing_activated_code';
   var K_ACT      = 'mengxing_device_activated';
   var RCODE      = 'MX-1024-REVIEW';
+  var GATEWAY    = 'https://my-kb-d9grepb0u2ac94dc7-1253756551.ap-shanghai.app.tcloudbase.com';
 
   function rd(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function wr(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -170,6 +171,47 @@
     } catch (e) {}
   }
 
+  /* ---------- 云端上报：写 mx_events 并标 entry=review ----------
+     走 /proxy 转发 logSecurityEvent（公开事件通道，无需登录、无需 SDK）。
+     带上 entry='review' 后，后台就能把「评审通道」与「主站」的访问分开统计。
+     节流：同一设备同一模块每天只写一条，避免刷新刷量。 ---------------- */
+  function devId() {
+    try {
+      var d = rd('mengxing_device_id') || rd('mx_dev_id') || '';
+      if (!d) {
+        d = 'rev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+        wr('mx_dev_id', d);
+      }
+      return d;
+    } catch (e) { return ''; }
+  }
+
+  function report(mod, once) {
+    try {
+      var today = new Date().toISOString().slice(0, 10);
+      var key = 'mx_rv_' + today + '_' + mod;
+      if (once && rd(key)) return;
+      if (once) wr(key, '1');
+      var payload = JSON.stringify({
+        fn: 'logSecurityEvent',
+        data: {
+          type: 'EVENT',
+          module: mod,
+          entry: 'review',
+          page: 'review',
+          deviceId: devId(),
+          uid: rd('mx_user') || ''
+        }
+      });
+      fetch(GATEWAY + '/proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   try {
     if (Date.now() > EXPIRE_AT) { fail(); return; }
     var q = new URLSearchParams(location.search);
@@ -177,10 +219,12 @@
     if (!token || hash(token) !== TOKEN_HASH) { fail(); return; }
 
     bump();
+    report('review:enter', true);
 
     /* 真实买家：已有非评审卡密并已激活 → 直接进主站，不设任何限制 */
     var prevCode = rd(K_CODE) || '';
     if (rd(K_ACT) === '1' && prevCode && prevCode !== RCODE) {
+      report('review:buyer', true);
       location.replace('./index.html');
       return;
     }
@@ -194,6 +238,7 @@
     if (!st) { st = { t0: Date.now(), used: 0, locked: false }; wr(K_ST, JSON.stringify(st)); }
 
     function showLock() {
+      report('review:lock', true);
       revoke();
       var box = document.getElementById('box');
       if (box) box.style.display = 'none';
@@ -270,9 +315,10 @@
     var btnCopy = document.getElementById('btnCopy');
     var btnWall = document.getElementById('btnWall');
     var tip = document.getElementById('tip');
-    if (btnBuy) btnBuy.onclick = function () { window.open(BUY, '_blank'); };
+    if (btnBuy) btnBuy.onclick = function () { report('review:buy', true); window.open(BUY, '_blank'); };
     if (btnCopy) btnCopy.onclick = function () {
       var done = function () { if (tip) tip.textContent = '✅ 微信号已复制：' + WX; };
+      report('review:wx', true);
       var fb = function () {
         try {
           var ta = document.createElement('textarea');
