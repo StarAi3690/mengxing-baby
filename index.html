@@ -114,10 +114,11 @@
     (document.body || document.documentElement).appendChild(host);
 
     var tip = document.getElementById('mx-trial-tip');
-    document.getElementById('mx-trial-buy').onclick = function () {
-      window.open(BUY, '_blank');
-    };
-    document.getElementById('mx-trial-copy').onclick = function () {
+    var btnBuy = document.getElementById('mx-trial-buy');
+    var btnCopy = document.getElementById('mx-trial-copy');
+    var btnWall = document.getElementById('mx-trial-wall');
+    if (btnBuy) btnBuy.onclick = function () { window.open(BUY, '_blank'); };
+    if (btnCopy) btnCopy.onclick = function () {
       var done = function () { if (tip) tip.textContent = '✅ 微信号已复制：' + WX; };
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -133,7 +134,7 @@
         } catch (e) { if (tip) tip.textContent = '🌏 微信：' + WX; }
       }
     };
-    document.getElementById('mx-trial-wall').onclick = function () {
+    if (btnWall) btnWall.onclick = function () {
       ssSet(K_SHOWWALL, '1');
       rm(K_ACT); rm(K_GRANT);
       host.style.display = 'none';
