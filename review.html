@@ -18,7 +18,7 @@
   document.addEventListener('keydown', shield, false);
 })();
 </script>
-<title>萌星宝宝 · 评审体验通道</title>
+<title>萌星宝宝 · 体验通道</title>
 <style>
   html,body{margin:0;height:100%}
   body{display:flex;align-items:center;justify-content:center;
@@ -33,41 +33,103 @@
   .s a{color:#3c8f5e;text-decoration:none;font-weight:600}
   .bad .dot{border-color:#f0d9d9;border-top-color:#c0504d}
   .bad .t{color:#a33}
+
+  /* ===== 试用态：iframe 铺满 + 右下角倒计时 ===== */
+  #stage{position:fixed;inset:0;display:none;background:#fff}
+  #stage iframe{width:100%;height:100%;border:0;display:block}
+  #hud{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9;
+       background:rgba(18,32,56,.88);color:#fff;border-radius:999px;padding:7px 13px;
+       font-size:12.5px;font-weight:700;letter-spacing:.3px;box-shadow:0 6px 18px rgba(0,0,0,.22);
+       user-select:none;cursor:pointer;display:none}
+  #hud.warn{background:rgba(198,40,40,.92)}
+
+  /* ===== 到期锁屏 ===== */
+  #lock{position:fixed;inset:0;z-index:99;display:none;background:rgba(12,22,38,.82);
+        align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(6px);
+        -webkit-backdrop-filter:blur(6px)}
+  #lock .card{background:#fff;border-radius:24px;max-width:420px;width:100%;padding:30px 26px 24px;
+        box-sizing:border-box;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.35);color:#12315c}
+  #lock .ico{font-size:50px;line-height:1}
+  #lock h2{font-size:21px;margin:12px 0 8px;color:#12315c}
+  #lock p{font-size:14px;color:#5b6b82;line-height:1.75;margin:0 0 18px}
+  .wxbox{background:#fff6ee;border:1px dashed #ffb570;border-radius:14px;padding:12px 14px;
+         font-size:14px;color:#a2540c;line-height:1.7;margin-bottom:16px}
+  .wxbox b{font-size:16px;letter-spacing:.5px}
+  .wxbox span{display:block;font-size:12.5px;color:#b5762f}
+  .btn-buy{width:100%;padding:15px 0;border:none;border-radius:14px;
+           background:linear-gradient(135deg,#ff8a3d,#ff5f3d);color:#fff;font-size:17px;font-weight:800;
+           cursor:pointer;box-shadow:0 8px 22px rgba(255,110,60,.35)}
+  .row{display:flex;gap:10px;margin-top:10px}
+  .row button{flex:1;padding:12px 0;border:1px solid #cfdcea;border-radius:12px;background:#fff;
+              color:#2b5c96;font-size:14px;font-weight:700;cursor:pointer}
+  #tip{font-size:12px;color:#8a9bb0;margin-top:14px;min-height:16px}
 </style>
 </head>
 <body>
 <div class="box" id="box">
   <div class="dot"></div>
   <div class="t" id="txt">正在进入萌星宝宝…</div>
-  <div class="s" id="sub">评审体验通道 · 免卡密直接进入<br>若 3 秒内未跳转，请点 <a href="./index.html">这里</a></div>
+  <div class="s" id="sub">体验通道 · 免卡密直接进入<br>若 3 秒内未跳转，请点 <a href="./index.html">这里</a></div>
 </div>
+
+<div id="stage"><iframe id="mf" src="about:blank" title="萌星宝宝"></iframe></div>
+<div id="hud">⏳ 试用剩余 15:00</div>
+
+<div id="lock">
+  <div class="card">
+    <div class="ico">⏰</div>
+    <h2>15 分钟免费体验已结束</h2>
+    <p>萌星宝宝 · 全科启蒙 AI 工作台（3–9 岁）<br>
+       本链接为<b>体验通道</b>，单台设备限 15 分钟。<br>
+       解锁全部功能（7 大工具 · 六大游戏 · 157 首古诗 · 云端同步）：</p>
+    <div class="wxbox">🌏 微信：<b>daqun88666</b><span>加微信可直接开通 · 有问题随时问</span></div>
+    <button class="btn-buy" id="btnBuy" type="button">￥9.9 永久使用 · 去闲鱼下单</button>
+    <div class="row">
+      <button id="btnCopy" type="button">复制微信号</button>
+      <button id="btnWall" type="button">已有卡密</button>
+    </div>
+    <div id="tip">已购买的老用户：点「已有卡密」输入卡密即可永久解锁</div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
 
-  /* ── 评审体验通道 · 访问控制 ─────────────────────────────
-     1) 必须携带正确的访问令牌（?k=...），令牌只出现在主办方邮件中
-     2) 链接在 2026-11-30 23:59 后自动失效
-     3) 校验通过后，仅在本机写入「已激活」标记，主程序逻辑零改动
-     4) 未授权访问：不写入任何标记，引导回常规入口（卡密页）
-     ─────────────────────────────────────────────────── */
+  /* ── 体验通道 · 访问控制 + 15 分钟试用 ─────────────────────────
+     1) 必须携带正确访问令牌（?k=...）
+     2) 令牌有效期至 2027-12-31 23:59
+     3) 已用卡密激活的真实买家：直接放行，不计时、不锁屏
+     4) 未激活访客：授予 VIP 全功能体验 15 分钟（按实际在页时长累计）
+     5) 到期：撤销本机激活标记 + 锁屏，只留微信 / 9.9 闲鱼 / 已有卡密
+     6) 主站 index.html 零改动：体验通过同源 iframe 承载，锁屏由本页控制
+     ─────────────────────────────────────────────────────────── */
 
-  var TOKEN_HASH = '77694fe8';          // 令牌校验值（明文不落代码）
-  var EXPIRE_AT  = Date.parse('2026-11-30T23:59:59+08:00');
+  var TOKEN_HASH = '77694fe8';
+  var EXPIRE_AT  = Date.parse('2027-12-31T23:59:59+08:00');
+  var LIMIT      = 15 * 60 * 1000;
+  var BUY        = 'https://m.tb.cn/h.jrwVLM2?tk=hgTZ69qgayf';
+  var WX         = 'daqun88666';
+  var K_ST       = 'mx_trial15_state_v2';
+  var K_CODE     = 'mengxing_activated_code';
+  var K_ACT      = 'mengxing_device_activated';
+  var RCODE      = 'MX-1024-REVIEW';
 
-  function fail() {
+  function rd(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function wr(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function rm(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function fail(msg) {
     var box = document.getElementById('box');
     var t = document.getElementById('txt');
     var s = document.getElementById('sub');
     if (box) box.className = 'box bad';
-    if (t) t.textContent = '该体验链接无效或已过期';
+    if (t) t.textContent = msg || '该体验链接无效或已过期';
     if (s) {
-      s.innerHTML = '如需体验萌星宝宝，请访问常规入口<br>' +
-        '<a href="./index.html">进入萌星宝宝</a>';
+      s.innerHTML = '如需体验萌星宝宝，请访问常规入口<br><a href="./index.html">进入萌星宝宝</a>';
     }
   }
 
-  // FNV-1a 32bit，与生成端一致
   function hash(str) {
     var x = 2166136261 >>> 0;
     for (var i = 0; i < str.length; i++) {
@@ -77,25 +139,159 @@
     return ('0000000' + x.toString(16)).slice(-8);
   }
 
+  /* 授予 VIP 全功能（与评审通道原逻辑一致） */
+  function grant() {
+    wr(K_ACT, '1');
+    wr(K_CODE, RCODE);
+    wr('mengxing_vip', '1');
+    wr('mengxing_activated_vip', '1');
+    wr('mengxing_vip_level', '1');
+    wr('mengxing_valid_days', '31');
+  }
+  function revoke() {
+    rm(K_ACT); rm(K_CODE);
+    rm('mengxing_vip'); rm('mengxing_activated_vip');
+    rm('mengxing_vip_level'); rm('mengxing_valid_days');
+    rm('mengxing_expire_at');
+  }
+
+  /* ---------- 统计埋点（本地计数，供后台核对；不上传隐私） ---------- */
+  function bump() {
+    try {
+      var d = new Date();
+      var key = 'mx_review_visit_v1';
+      var o = JSON.parse(rd(key) || '{}');
+      var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      o.total = (o.total || 0) + 1;
+      o.days = o.days || {};
+      o.days[day] = (o.days[day] || 0) + 1;
+      o.last = Date.now();
+      wr(key, JSON.stringify(o));
+    } catch (e) {}
+  }
+
   try {
     if (Date.now() > EXPIRE_AT) { fail(); return; }
     var q = new URLSearchParams(location.search);
     var token = q.get('k') || '';
     if (!token || hash(token) !== TOKEN_HASH) { fail(); return; }
 
-    localStorage.setItem('mengxing_device_activated', '1');
-    localStorage.setItem('mengxing_activated_code', 'MX-1024-REVIEW');
-    /* [REVIEW-VIP] 评审通道按 VIP 全功能开放（主办方明确要求）：
-       - mengxing_vip 是 isVip() 唯一判定键，必须写 '1'
-       - mengxing_activated_vip 是云同步/闸门依赖键，同步写 '1'
-       - 不写 mengxing_expire_at，避免过期撤销分支把评审踢回普通用户
-       - valid_days 按 31 天档（与发放的评审月卡一致），供免费资源库算配额 */
-    localStorage.setItem('mengxing_vip', '1');
-    localStorage.setItem('mengxing_activated_vip', '1');
-    localStorage.setItem('mengxing_vip_level', '1');
-    localStorage.setItem('mengxing_valid_days', '31');
+    bump();
 
-    setTimeout(function () { location.replace('./index.html'); }, 120);
+    /* 真实买家：已有非评审卡密并已激活 → 直接进主站，不设任何限制 */
+    var prevCode = rd(K_CODE) || '';
+    if (rd(K_ACT) === '1' && prevCode && prevCode !== RCODE) {
+      location.replace('./index.html');
+      return;
+    }
+
+    var st = null;
+    try { st = JSON.parse(rd(K_ST) || 'null'); } catch (e) { st = null; }
+    if (!st || typeof st !== 'object' || !st.t0) st = null;
+
+    var used = st ? (Number(st.used) || 0) : 0;
+    var locked = !!(st && st.locked);
+    if (!st) { st = { t0: Date.now(), used: 0, locked: false }; wr(K_ST, JSON.stringify(st)); }
+
+    function showLock() {
+      revoke();
+      var box = document.getElementById('box');
+      if (box) box.style.display = 'none';
+      var stage = document.getElementById('stage');
+      if (stage) stage.style.display = 'none';
+      var hud = document.getElementById('hud');
+      if (hud) hud.style.display = 'none';
+      document.body.style.background = '#0c1626';
+      var lk = document.getElementById('lock');
+      if (lk) lk.style.display = 'flex';
+    }
+
+    if (locked || used >= LIMIT) {
+      st.locked = true; st.used = LIMIT; wr(K_ST, JSON.stringify(st));
+      showLock();
+      return;
+    }
+
+    /* ---------- 进入试用 ---------- */
+    grant();
+    var box = document.getElementById('box');
+    if (box) box.style.display = 'none';
+    document.body.style.display = 'block';
+    document.body.style.background = '#fff';
+    var stage = document.getElementById('stage');
+    if (stage) stage.style.display = 'block';
+    var mf = document.getElementById('mf');
+    if (mf) mf.src = './index.html';
+
+    var hud = document.getElementById('hud');
+    var last = Date.now(), visible = true, dead = false, lastSave = 0;
+
+    function fmt(ms) {
+      var t = Math.max(0, Math.ceil(ms / 1000));
+      var m = Math.floor(t / 60), s = t % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function paint(left) {
+      if (!hud) return;
+      hud.style.display = 'block';
+      hud.textContent = '⏳ 试用剩余 ' + fmt(left);
+      hud.className = left <= 60000 ? 'warn' : '';
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      var now = Date.now();
+      if (!document.hidden) { last = now; visible = true; }
+      else { used += now - last; last = now; visible = false; }
+    });
+
+    function tick() {
+      if (dead) return;
+      var now = Date.now();
+      if (visible) { used += now - last; }
+      last = now;
+      st.used = used;
+      if (used >= LIMIT) {
+        dead = true;
+        st.used = LIMIT; st.locked = true;
+        wr(K_ST, JSON.stringify(st));
+        showLock();
+        return;
+      }
+      if (now - lastSave > 5000) { lastSave = now; wr(K_ST, JSON.stringify(st)); }
+      paint(LIMIT - used);
+    }
+
+    paint(LIMIT - used);
+    setInterval(tick, 1000);
+    window.addEventListener('beforeunload', function () { st.used = used; wr(K_ST, JSON.stringify(st)); });
+
+    /* 锁屏按钮 */
+    var btnBuy = document.getElementById('btnBuy');
+    var btnCopy = document.getElementById('btnCopy');
+    var btnWall = document.getElementById('btnWall');
+    var tip = document.getElementById('tip');
+    if (btnBuy) btnBuy.onclick = function () { window.open(BUY, '_blank'); };
+    if (btnCopy) btnCopy.onclick = function () {
+      var done = function () { if (tip) tip.textContent = '✅ 微信号已复制：' + WX; };
+      var fb = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = WX; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+          document.body.removeChild(ta); done();
+        } catch (e) { if (tip) tip.textContent = '🌏 微信：' + WX; }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(WX).then(done, fb);
+        else fb();
+      } catch (e) { fb(); }
+    };
+    if (btnWall) btnWall.onclick = function () {
+      revoke();
+      wr(K_ST, JSON.stringify({ t0: st.t0, used: LIMIT, locked: true }));
+      location.replace('./index.html');
+    };
+
   } catch (e) {
     fail();
   }
