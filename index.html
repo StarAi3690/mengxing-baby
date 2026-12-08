@@ -28,6 +28,192 @@
 <head data-page-node-id="SCchdCvP2A6kCn5UamJDOs">
 
   <meta charset="UTF-8" data-page-node-id="W9oKdSUlJJ5fa0oh73LHVz">
+<script>
+/* ===== [TRIAL15] 比赛链接 15 分钟免费体验 → 到期锁功能 → 引导微信 / 9.9 永久使用 =====
+   仅对「未激活访客」生效；已用卡密激活、评审通道、账号登录用户完全不受影响。
+   本块必须早于主程序执行：首屏「激活墙」构建之前就要放行体验。 */
+(function () {
+  'use strict';
+  var K_ST    = 'mx_trial15_state_v1';
+  var K_GRANT = 'mx_trial15_grant';
+  var K_SHOWWALL = 'mx_trial15_showwall';
+  var K_ACT   = 'mengxing_device_activated';
+  var K_CODE  = 'mengxing_activated_code';
+  var LIMIT   = 15 * 60 * 1000;
+  var BUY     = 'https://m.tb.cn/h.jrwVLM2?tk=hgTZ69qgayf';
+  var WX      = 'daqun88666';
+  var Z       = 2147483000;
+
+  function rd(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function wr(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function rm(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+
+  var st = null;
+  try { st = JSON.parse(rd(K_ST) || 'null'); } catch (e) { st = null; }
+  if (!st || typeof st !== 'object' || !st.t0) st = null;
+
+  var act   = rd(K_ACT) === '1';
+  var grant = rd(K_GRANT) === '1';
+  var code  = rd(K_CODE) || '';
+
+  /* 真实买家（卡密 / 账号登录）与评审通道：直接放行，不设任何限制 */
+  if (act && (!grant || code)) {
+    if (grant && code) { rm(K_ST); rm(K_GRANT); }
+    return;
+  }
+
+  var used   = st ? (Number(st.used) || 0) : 0;
+  var locked = !!(st && st.locked);
+  if (!st) { st = { t0: Date.now(), used: 0, locked: false }; wr(K_ST, JSON.stringify(st)); }
+  if (!locked && used >= LIMIT) { locked = true; st.locked = true; wr(K_ST, JSON.stringify(st)); }
+
+  function onReady(fn) {
+    if (document.readyState === 'complete' || document.readyState === 'interactive') { setTimeout(fn, 0); }
+    else { document.addEventListener('DOMContentLoaded', function () { setTimeout(fn, 0); }); }
+  }
+
+  /* ---------- 锁屏 ---------- */
+  function lockUI() {
+    if (document.getElementById('mx-trial-lock')) return;
+    var host = document.createElement('div');
+    host.id = 'mx-trial-lock';
+    host.style.cssText = 'position:fixed;inset:0;z-index:' + Z + ';background:rgba(12,22,38,.78);' +
+      'display:flex;align-items:center;justify-content:center;padding:22px;' +
+      'font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;' +
+      'backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);';
+    host.innerHTML =
+      '<div style="background:#fff;border-radius:24px;max-width:420px;width:100%;padding:30px 26px 24px;' +
+        'box-shadow:0 24px 80px rgba(0,0,0,.35);text-align:center;box-sizing:border-box">' +
+        '<div style="font-size:50px;line-height:1">⏰</div>' +
+        '<div style="font-size:21px;font-weight:800;color:#12315c;margin:12px 0 8px">15 分钟免费体验已结束</div>' +
+        '<div style="font-size:14px;color:#5b6b82;line-height:1.75;margin-bottom:20px">' +
+          '萌星宝宝 · 全科启蒙 AI 工作台（3–9 岁）<br>' +
+          '本链接为<b>体验通道</b>，单台设备限 15 分钟。<br>' +
+          '解锁全部功能（7 大工具 · 六大游戏 · 157 首古诗 · 云端同步）：' +
+        '</div>' +
+        '<div style="background:#fff6ee;border:1px dashed #ffb570;border-radius:14px;padding:12px 14px;' +
+          'font-size:14px;color:#a2540c;line-height:1.7;margin-bottom:16px">' +
+          '🌏 微信：<b style="font-size:16px;letter-spacing:.5px">' + WX + '</b><br>' +
+          '<span style="font-size:12.5px;color:#b5762f">加微信可直接开通 · 有问题随时问</span>' +
+        '</div>' +
+        '<button id="mx-trial-buy" type="button" style="width:100%;padding:15px 0;border:none;border-radius:14px;' +
+          'background:linear-gradient(135deg,#ff8a3d,#ff5f3d);color:#fff;font-size:17px;font-weight:800;' +
+          'cursor:pointer;box-shadow:0 8px 22px rgba(255,110,60,.35)">￥9.9 永久使用 · 去闲鱼下单</button>' +
+        '<div style="display:flex;gap:10px;margin-top:10px">' +
+          '<button id="mx-trial-copy" type="button" style="flex:1;padding:12px 0;border:1px solid #cfdcea;' +
+            'border-radius:12px;background:#fff;color:#2b5c96;font-size:14px;font-weight:700;cursor:pointer">复制微信号</button>' +
+          '<button id="mx-trial-wall" type="button" style="flex:1;padding:12px 0;border:1px solid #cfdcea;' +
+            'border-radius:12px;background:#fff;color:#2b5c96;font-size:14px;font-weight:700;cursor:pointer">已有卡密</button>' +
+        '</div>' +
+        '<div id="mx-trial-tip" style="font-size:12px;color:#8a9bb0;margin-top:14px;min-height:16px">' +
+          '已购买的老用户：点「已有卡密」输入卡密即可永久解锁</div>' +
+      '</div>';
+    (document.body || document.documentElement).appendChild(host);
+
+    var tip = document.getElementById('mx-trial-tip');
+    document.getElementById('mx-trial-buy').onclick = function () {
+      window.open(BUY, '_blank');
+    };
+    document.getElementById('mx-trial-copy').onclick = function () {
+      var done = function () { if (tip) tip.textContent = '✅ 微信号已复制：' + WX; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(WX).then(done, function () { fallback(); });
+        } else { fallback(); }
+      } catch (e) { fallback(); }
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = WX; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+          document.body.removeChild(ta); done();
+        } catch (e) { if (tip) tip.textContent = '🌏 微信：' + WX; }
+      }
+    };
+    document.getElementById('mx-trial-wall').onclick = function () {
+      ssSet(K_SHOWWALL, '1');
+      rm(K_ACT); rm(K_GRANT);
+      host.style.display = 'none';
+      location.reload();
+    };
+  }
+
+  /* ---------- 已到期：不写激活标记，让主程序显示自带「输入卡密」墙 ---------- */
+  if (locked) {
+    rm(K_ACT); rm(K_GRANT);
+    var showWall = ssGet(K_SHOWWALL) === '1';
+    ssDel(K_SHOWWALL);
+    if (!showWall) { onReady(lockUI); }
+    return;
+  }
+
+  /* ---------- 体验放行 ---------- */
+  wr(K_ACT, '1');
+  wr(K_GRANT, '1');
+
+  var last = Date.now(), visible = true, hud = null, hudTxt = null, lastSave = 0, dead = false;
+
+  document.addEventListener('visibilitychange', function () {
+    var now = Date.now();
+    if (!document.hidden) { last = now; visible = true; }
+    else { used += now - last; last = now; visible = false; }
+  });
+
+  function fmt(ms) {
+    var t = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(t / 60), s = t % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function paintHud(left) {
+    if (!hud) {
+      hud = document.createElement('div');
+      hud.id = 'mx-trial-hud';
+      hud.style.cssText = 'position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));' +
+        'z-index:' + (Z - 10) + ';background:rgba(18,32,56,.86);color:#fff;border-radius:999px;' +
+        'padding:7px 13px;font-size:12.5px;font-weight:700;letter-spacing:.3px;' +
+        'font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;' +
+        'box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;user-select:none;';
+      hud.onclick = function () { lockUI(); };
+      (document.body || document.documentElement).appendChild(hud);
+    }
+    hud.textContent = '⏳ 试用剩余 ' + fmt(left);
+    hud.style.background = left <= 60000 ? 'rgba(198,40,40,.92)' : 'rgba(18,32,56,.86)';
+  }
+
+  function tick() {
+    if (dead) return;
+    var now = Date.now();
+    if (visible) { used += now - last; }
+    last = now;
+    if (used >= LIMIT) {
+      dead = true;
+      used = LIMIT;
+      st.used = LIMIT; st.locked = true;
+      wr(K_ST, JSON.stringify(st));
+      rm(K_ACT); rm(K_GRANT);
+      if (hud && hud.parentNode) hud.parentNode.removeChild(hud);
+      lockUI();
+      return;
+    }
+    st.used = used;
+    if (now - lastSave > 5000) { lastSave = now; wr(K_ST, JSON.stringify(st)); }
+    onReady(function () { paintHud(LIMIT - used); });
+  }
+
+  onReady(function () {
+    paintHud(LIMIT - used);
+    setInterval(tick, 1000);
+  });
+  window.addEventListener('beforeunload', function () {
+    st.used = used; wr(K_ST, JSON.stringify(st));
+  });
+})();
+</script>
+
 <meta name="app-version" content="2.4.4" data-page-node-id="QNOLWI7FbMqYJur0Kc7WMR">
 
 
@@ -19884,7 +20070,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
   }
   function mxUpsellGame(id) {
     var m = GAME_META[id] || { name: '该模块' };
-    var PUR = (window.__MX_CLOUD_CFG__ && window.__MX_CLOUD_CFG__.purchaseUrl) || 'https://m.tb.cn/h.jSK53rX?tk=W4Bd6bG6VEo';
+    var PUR = (window.__MX_CLOUD_CFG__ && window.__MX_CLOUD_CFG__.purchaseUrl) || 'https://m.tb.cn/h.jrwVLM2?tk=hgTZ69qgayf';
     var box = mxModal(
       '<div style="font-size:44px">🔒</div>' +
       '<div style="font-size:18px;font-weight:800;color:#1f3a5f;margin:6px 0 8px">「' + esc(m.name) + '」需会员解锁</div>' +
@@ -30107,7 +30293,7 @@ function downloadResourceFromCloud(resId) {
     } catch (e3) {}
     return mask;
   }
-  var PURCHASE_URL = (cloudConf() && cloudConf().purchaseUrl) || 'https://m.tb.cn/h.jSK53rX?tk=W4Bd6bG6VEo';
+  var PURCHASE_URL = (cloudConf() && cloudConf().purchaseUrl) || 'https://m.tb.cn/h.jrwVLM2?tk=hgTZ69qgayf';
 
   /* 场景A：本地模式弹窗 */
   /* [ACTREDLINE539] 激活红线埋点：激活链路每个关键节点上报云端，
@@ -31471,7 +31657,7 @@ function downloadResourceFromCloud(resId) {
      可直接内置；仍保留 /api/config 运行时回填作为可选覆盖。
      v2.4.1 修复：此前 envId 留空、静态托管无 /api/config 服务端 → tcbApp() 永远返回 null
      → 邮箱注册/登录一律报「云端未连接」。现直接内置真实 envId 修复该问题。 */
-  window.__MX_CLOUD_CFG__ = { envId: 'my-kb-d9grepb0u2ac94dc7', appId: 'my-kb-d9grepb0u2ac94dc7', purchaseUrl: 'https://m.tb.cn/h.jSK53rX?tk=W4Bd6bG6VEo' };
+  window.__MX_CLOUD_CFG__ = { envId: 'my-kb-d9grepb0u2ac94dc7', appId: 'my-kb-d9grepb0u2ac94dc7', purchaseUrl: 'https://m.tb.cn/h.jrwVLM2?tk=hgTZ69qgayf' };
   (function () {
     try {
       fetch('/api/config', { method: 'GET' })
