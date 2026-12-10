@@ -5049,7 +5049,7 @@ html, body {
 .mx-fixbar{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
 /* [MATH1210M] 数学乐园内嵌容器：主站直接跑 math.html，一套引擎三处入口（数学乐园/认识时钟/四大算法） */
 /* [TIMEGAME1210] 宽屏（电脑/iPad 横屏）放宽到 920px，数学乐园不再是中间窄条 */
-.mxm-frame-wrap{width:100%;max-width:920px;margin:0 auto;border-radius:20px;overflow:hidden;background:#fdfbf2;border:2px solid #c5e0a8;box-shadow:0 8px 22px rgba(126,200,80,.18)}
+.mxm-frame-wrap{width:100%;max-width:1200px;margin:0 auto;border-radius:20px;overflow:hidden;background:#fdfbf2;border:2px solid #c5e0a8;box-shadow:0 8px 22px rgba(126,200,80,.18)}
 .mxm-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:460px;border:0;background:#fdfbf2}
 .mxm-tools{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
 .mxm-tool-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#8fd962,#6cbb3f);color:#fff;border:none;border-radius:14px;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #4f9428;font-family:inherit}
@@ -25529,10 +25529,11 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
   }
   /* [SENSEV21210] 数感小课堂：公版常识 + 民间顺口溜，全配朗读（红线 30：文字完整可读，朗读只是辅助） */
   var SEN_TEACH = [
-    { ic: '🔢', t: '1~10 数字认读',
-      html: '<div class="sen-nums">' + [1,2,3,4,5,6,7,8,9,10].map(function (n) { return '<div class="sen-num">' + n + '</div>'; }).join('') + '</div>' +
-        '<div style="padding:10px 12px;border-radius:12px;background:#fff8e6;border:1.5px solid #f0dfae;font-size:16.5px;font-weight:700;color:#8a4b00;line-height:2">🎵 1 像铅笔细又长　2 像小鸭水上漂<br>3 像耳朵听声音　4 像小旗随风飘<br>5 像鱼钩来钓鱼　6 像哨子嘟嘟响<br>7 像镰刀割青草　8 像葫芦弯弯绕<br>9 像气球飞上天　10 像筷子加鸡蛋</div>',
-      say: '从一数到十：1，2，3，4，5，6，7，8，9，10。顺口溜：1 像铅笔细又长，2 像小鸭水上漂，3 像耳朵听声音，4 像小旗随风飘，5 像鱼钩来钓鱼，6 像哨子嘟嘟响，7 像镰刀割青草，8 像葫芦弯弯绕，9 像气球飞上天，10 像筷子加鸡蛋。' },
+    { ic: '🔢', t: '0~10 数字认读',
+      html: '<div class="sen-nums">' + [0,1,2,3,4,5,6,7,8,9,10].map(function (n) { return '<div class="sen-num">' + n + '</div>'; }).join('') + '</div>' +
+        '<div style="padding:10px 12px;border-radius:12px;background:#fff8e6;border:1.5px solid #f0dfae;font-size:16.5px;font-weight:700;color:#8a4b00;line-height:2">🎵 0 像鸡蛋圆又圆　1 像铅笔能写字<br>2 像鸭子水中游　3 像耳朵听声音<br>4 像红旗随风飘　5 像秤钩来称菜<br>6 像口哨嘟嘟响　7 像镰刀割青草<br>8 像葫芦藤上吊　9 像勺子来盛汤<br>10 像筷子加鸡蛋</div>' +
+        '<div style="padding:10px 12px;border-radius:12px;background:#f3faeb;border:1.5px solid #c5e0a8;font-size:16px;font-weight:700;color:#3f6b23;line-height:2">🔊 数一数：1 只小老鼠 · 2 头小黄牛 · 3 只小老虎 · 4 只小兔子 · 5 条小青龙<br>6 条小青蛇 · 7 匹小棕马 · 8 只小绵羊 · 9 只小猴子 · 10 只小鸡</div>',
+      say: '从零数到十：0，1，2，3，4，5，6，7，8，9，10。顺口溜：0 像鸡蛋圆又圆，1 像铅笔能写字，2 像鸭子水中游，3 像耳朵听声音，4 像红旗随风飘，5 像秤钩来称菜，6 像口哨嘟嘟响，7 像镰刀割青草，8 像葫芦藤上吊，9 像勺子来盛汤，10 像筷子加鸡蛋。再数一数：1 只小老鼠，2 头小黄牛，3 只小老虎，4 只小兔子，5 条小青龙，6 条小青蛇，7 匹小棕马，8 只小绵羊，9 只小猴子，10 只小鸡。' },
     { ic: '⚖️', t: '比大小：＞、＜、＝',
       html: '<div class="sen-cmp">' +
         '<div class="sc">＞<small>大于号<br>开口朝大数<br>尖角朝小数</small></div>' +
@@ -25793,6 +25794,17 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
         /* [IMPORT1210] 数学乐园里的「去导入题库」按钮 → 跳家长工作台导入中心 */
     if (d && d.mxm === 'parentTab') {
       try { if (window.mxOpenParentTab) window.mxOpenParentTab(d.tab || 'import'); } catch (ePT) {}
+      return;
+    }
+    /* [PTS1210b] 数学乐园请求平台积分 → 回给 iframe，徽章只显示一套积分 */
+    if (d && d.mxm === 'pointsGet') {
+      try {
+        (window.DB.getActiveChildId() || Promise.resolve('default')).then(function (cid) {
+          return window.getPoints ? window.getPoints(cid || 'default') : 0;
+        }).then(function (pts) {
+          try { if (e.source) e.source.postMessage({ mxm: 'pointsVal', v: pts || 0 }, '*'); } catch (ePS) {}
+        }).catch(function () {});
+      } catch (ePG) {}
       return;
     }
     /* [TIMEGAME1210] 数学乐园星星 → 平台积分（一套积分，不单独建体系） */

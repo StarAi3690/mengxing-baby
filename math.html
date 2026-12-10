@@ -20,8 +20,9 @@ body{
 }
 /* [TIMEGAME1210] 宽屏（电脑/iPad 横屏）放宽到 900px，首页网格 4 列；窄屏行为不变 */
 @media (min-width:720px){
-  .app{max-width:900px}
-  .app .grid{grid-template-columns:repeat(4,1fr)}
+  /* [PTS1210b] 宽屏平铺整页：容器放宽到 1140，内边距加大避免卡片贴边压线 */
+  .app{max-width:1140px;padding:16px 24px 24px}
+  .app .grid{grid-template-columns:repeat(4,1fr);gap:16px}
   .app .card .ic{width:58px;height:58px;font-size:27px}
 }
 /* 被主站 iframe 内嵌时不要撑满 100vh，否则高度会「自锁」导致底部选项被切 */
@@ -34,6 +35,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green-d));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}
 .title{font-size:23px;font-weight:800;letter-spacing:.4px}
 .stars{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 15px;font-weight:800;font-size:16px;box-shadow:0 2px 0 #e3eed5}
+/* [CALVIEW1210] 真日历月视图 */
+.cal{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;max-width:440px;margin:0 auto;box-shadow:var(--shadow)}
+.cal h4{margin:0 0 8px;font-size:19px;color:#2d5016;text-align:center}
+.cal table{width:100%;border-collapse:collapse}
+.cal th{font-size:13.5px;color:#8a6c1a;padding:4px 0;font-weight:800}
+.cal th.we{color:#c76a86}
+.cal .cal-d{font-size:15.5px;font-weight:800;text-align:center;padding:3px 0;color:#3b4a63}
+.cal .cal-d span{display:inline-flex;width:32px;height:26px;align-items:center;justify-content:center}
+.cal .cal-d.we{color:#c76a86}
+.cal .cal-d.hd{color:#c9c9c9}
+.cal .cal-d.hl span{width:30px;height:30px;border-radius:50%;background:#ff9d3c;color:#fff;box-shadow:0 2px 0 #d97b1f}
 .sec{font-size:16px;color:var(--ink2);margin:18px 0 11px;font-weight:800;display:flex;align-items:center;gap:8px}
 .sec:before{content:"";width:7px;height:18px;border-radius:4px;background:var(--green)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
@@ -182,6 +194,14 @@ var LS={
   set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 };
 var stars=LS.get('mx_math_stars',0);
+/* [PTS1210b] 积分统一：内嵌主站时徽章显示平台积分（一套积分），独立打开才用本地星星 */
+var MX_INFRAME=false;try{MX_INFRAME=(window.parent!==window);}catch(e){}
+if(MX_INFRAME){try{window.parent.postMessage({mxm:'pointsGet'},'*');}catch(e){}}
+window.addEventListener('message',function(ev){
+  var dEV=ev.data||{};
+  if(dEV&&dEV.mxm==='pointsVal'&&dEV.v>=0){stars=dEV.v;syncStars();}
+});
+function syncStars(){var el=document.querySelectorAll('#starN');for(var i=0;i<el.length;i++)el[i].textContent=stars;}
 var UBANK=LS.get('mx_math_ubank',[]);
 /* [MATH1210C] 家长自建「时间题库」：要练哪几个时刻就导入哪几个，同样只存本机 */
 var CLOCKBANK=LS.get('mx_math_clockbank',[]);
@@ -378,23 +398,51 @@ function qWeek(){
   if(t===0){ans=WEEKDAYS[(i+1)%7];txt='今天是'+WEEKDAYS[i]+'，明天是哪一天？';}
   else if(t===1){ans=WEEKDAYS[(i+6)%7];txt='今天是'+WEEKDAYS[i]+'，昨天是哪一天？';}
   else{ans=WEEKDAYS[(i+2)%7];txt='今天是'+WEEKDAYS[i]+'，后天是哪一天？';}
-  return {kind:'sel',text:txt,ans:ans,opts:weekOpts(WEEKDAYS.indexOf(ans)),tip:'想一想，一周的顺序：星期一到星期日。'};
+  return {kind:'sel',text:txt,ans:ans,opts:weekOpts(WEEKDAYS.indexOf(ans)).filter(function(v){return v!==ans;}),tip:'想一想，一周的顺序：星期一到星期日。'};
+}
+function daysInMonth(y,m){return new Date(y,m,0).getDate();}
+/* [CALVIEW1210] 真日历：月视图网格 + 圈出要问的那一天，孩子看图答题 */
+function calHTML(q){
+  var first=(new Date(q.y,q.m-1,1).getDay()+6)%7;
+  var n=daysInMonth(q.y,q.m);
+  var h='<div class="cal"><h4>'+q.y+' 年 '+q.m+' 月</h4><table><tr>';
+  var WN=['一','二','三','四','五','六','日'];
+  for(var wi=0;wi<7;wi++){h+='<th'+(wi>4?' class="we"':'')+'>'+WN[wi]+'</th>';}
+  h+='</tr><tr>';
+  var c=0;
+  for(var bi=0;bi<first;bi++){h+='<td class="hd"></td>';c++;}
+  for(var d2=1;d2<=n;d2++){
+    if(c===7){h+='</tr><tr>';c=0;}
+    h+='<td class="cal-d'+(c>4?' we':'')+(d2===q.day?' hl':'')+'"><span>'+d2+'</span></td>';
+    c++;
+  }
+  while(c<7){h+='<td class="hd"></td>';c++;}
+  h+='</tr></table></div>';
+  return h;
 }
 function qCal(){
+  var t=rnd(0,2),y=2026,m=rnd(1,12),d;
+  if(t===0){
+    d=rnd(1,daysInMonth(y,m));
+    var wd=(new Date(y,m-1,d).getDay()+6)%7;
+    return {kind:'cal',y:y,m:m,day:d,ans:WEEKDAYS[wd],opts:weekOpts(wd).filter(function(v){return v!==WEEKDAYS[wd];}),
+      tip:y+' 年 '+m+' 月 '+d+' 日是星期几？看日历上橙色圈出来的那一天，对上面的星期表数一数。'};
+  }
+  if(t===1){
+    var dd=daysInMonth(y,m),ans2=dd+' 天';
+    var o=(dd===31)?['30 天','28 天']:(dd===28?['30 天','31 天']:['31 天','28 天']);
+    return {kind:'cal',y:y,m:m,day:0,ans:ans2,opts:o,
+      tip:m+' 月有多少天？看日历最后一格的数字。大月 31 天，小月 30 天，2 月最特别。'};
+  }
   var qs=[
     {t:'一年有几个月？',a:'12 个月',o:['10 个月','11 个月']},
     {t:'一周有几天？',a:'7 天',o:['6 天','8 天']},
     {t:'一天有多少小时？',a:'24 小时',o:['12 小时','20 小时']},
     {t:'一小时有多少分钟？',a:'60 分钟',o:['30 分钟','100 分钟']},
-    {t:'一年有几个季节？',a:'4 个季节',o:['2 个季节','6 个季节']},
-    {t:'大月有几天？',a:'31 天',o:['30 天','28 天']},
-    {t:'小月有几天？',a:'30 天',o:['31 天','29 天']},
-    {t:'平年的 2 月有几天？',a:'28 天',o:['30 天','31 天']},
-    {t:'下面哪个月是大月？',a:'8 月（31 天）',o:['4 月（30 天）','6 月（30 天）']},
-    {t:'下面哪个月是小月？',a:'9 月（30 天）',o:['1 月（31 天）','7 月（31 天）']}
+    {t:'一年有几个季节？',a:'4 个季节',o:['2 个季节','6 个季节']}
   ];
   var q=qs[rnd(0,qs.length-1)];
-  return {kind:'sel',text:q.t,ans:q.a,opts:q.o,tip:'时间小知识，想一想再选。'};
+  return {kind:'sel',text:q.t,ans:q.a,opts:q.o,tip:q.t};
 }
 function qSolar(){
   var i=rnd(0,23),g=Math.floor(i/6),name=SOLAR_ALL[i];
@@ -455,7 +503,7 @@ function clockOpts(q){
 /* ---------- [TIMEGAME1210] 积分统一：本地星星照旧显示，同时上报主站记入平台积分（一套积分） ---------- */
 function addStars(n,reason){
   stars+=n;LS.set('mx_math_stars',stars);
-  var st=$('#starN');if(st)st.textContent=stars;
+  syncStars();
   try{
     if(window.parent!==window)window.parent.postMessage({mxm:'points',n:n,reason:reason||'数学乐园闯关'},'*');
   }catch(e){}
@@ -513,7 +561,7 @@ function ensureOpts(){
   var q=S.q;
   if(q.kind==='clock'){S.opts=clockOpts(q);}
   else if(q.kind==='chain'){S.opts=S.phase===1?makeOpts(q.splitAsk,4,1):makeOpts(q.ans,5,1);}
-  else if(q.opts&&q.opts.length>=3){S.opts=shuffle([q.ans].concat(q.opts.slice(0,2)));}
+  else if(q.opts&&q.opts.length>=2){S.opts=shuffle([q.ans].concat(q.opts.slice(0,2)));} /* [OPTFIX1210] 约定 opts=2~3 个错误项，2 个也放行，别掉进数字 makeOpts 拼出「星期日0」 */
   else{S.opts=makeOpts(q.ans,6);}
 }
 
@@ -617,6 +665,8 @@ function paint(){
     stage.innerHTML=S.phase===2?chainSVG(q):splitSVG(q);
   }else if(q.kind==='clock'){
     stage.innerHTML=clockSVG(q.h,q.m);
+  }else if(q.kind==='cal'){
+    stage.innerHTML=calHTML(q);
   }else{
     var eqfs=q.wide?'font-size:40px;letter-spacing:4px':(String(q.text).length>16?'font-size:28px;line-height:1.6':'font-size:46px');
     stage.innerHTML='<div class="eq" style="'+eqfs+'">'+q.text+'</div>';
@@ -694,7 +744,7 @@ function endGame(){
   var rate=S.id==='rush'?(S.ok>0?100:0):Math.round(S.ok/S.total*100);
   var app=$('#app');
   app.innerHTML=
-    '<div class="bar"><button class="xbtn" id="home">×</button><div class="dots"></div><div class="stars">⭐ <span>'+stars+'</span></div></div>'+
+    '<div class="bar"><button class="xbtn" id="home">×</button><div class="dots"></div><div class="stars">⭐ <span id="starN">'+stars+'</span></div></div>'+
     '<div class="result">'+
       '<div class="big">'+(S.id==='rush'?S.ok:S.ok+' / '+S.total)+'</div>'+
       '<div class="rline">'+(S.id==='rush'?'60 秒答对题数':'本关答对题数')+'</div>'+
