@@ -23,32 +23,31 @@
      说明   : 全部 CSS/JS 已内联，file:// 双击即可运行；
               对话记录附于文末 <script type="text/plain"> 块中。
      =========================================================== -->
-<html lang="zh-CN" data-theme="pvz" data-page-node-id="Eukq34JFE9CnkhKwpyGPGd">
+<html lang="zh-CN" data-theme="pvz">
 
-<head data-page-node-id="SCchdCvP2A6kCn5UamJDOs">
+<head>
 
-  <meta charset="UTF-8" data-page-node-id="W9oKdSUlJJ5fa0oh73LHVz">
-<meta name="app-version" content="2.4.4" data-page-node-id="QNOLWI7FbMqYJur0Kc7WMR">
+  <meta charset="UTF-8">
+<meta name="app-version" content="2.4.0">
 
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" data-page-node-id="PAYNkPc8FUkT2UdPCDeVWW">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
 
-  <meta name="theme-color" content="#7ec850" data-page-node-id="sJiLlOjZnD69GJRvePkRr4">
+  <meta name="theme-color" content="#7ec850">
 
-  <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="REltBpgoTithfRFHmtAzMb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
 
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
 
   <link rel="manifest" href="manifest.json">
   <script>window.MX_BUILD_TS = 202609101115; /* [#412 版本自愈哨兵标记] 每次发版递增 */</script>
 
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="ZK84lmIIpZs5fR1qfsNspD">
-
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <!-- [WLIB533] 收藏夹 / 桌面快捷方式显示名固定为「萌星宝宝学习乐园」 -->
   <meta name="application-name" content="萌星宝宝学习乐园">
   <meta name="apple-mobile-web-app-title" content="萌星宝宝学习乐园">
 
-  <meta name="description" content="萌星宝宝学习乐园 — 游戏化儿童学习工作台" data-page-node-id="FnZDTpRXdX5bG95H1jI3ZV">
+  <meta name="description" content="萌星宝宝学习乐园 — 游戏化儿童学习工作台">
 
   <title>萌星宝宝学习乐园</title>
   <script>
@@ -5048,6 +5047,15 @@ html, body {
 .mx-ok{color:#10b981;font-weight:700}
 .mx-x{width:32px;height:32px;border:none;border-radius:8px;background:#fff0f0;color:#e5484d;font-size:15px;cursor:pointer;flex-shrink:0}
 .mx-fixbar{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+/* [MATH1210M] 数学乐园内嵌容器：主站直接跑 math.html，一套引擎三处入口（数学乐园/认识时钟/四大算法） */
+.mxm-frame-wrap{width:100%;max-width:560px;margin:0 auto;border-radius:20px;overflow:hidden;background:#fdfbf2;border:2px solid #c5e0a8;box-shadow:0 8px 22px rgba(126,200,80,.18)}
+.mxm-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:620px;border:0;background:#fdfbf2}
+.mxm-tools{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.mxm-tool-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#8fd962,#6cbb3f);color:#fff;border:none;border-radius:14px;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #4f9428;font-family:inherit}
+.mxm-tool-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4f9428}
+.mxm-tool-btn.ghost{background:#fff;color:#3f6b23;border:2px solid #c5e0a8;box-shadow:0 3px 0 #e3eed5}
+@media (max-width:520px){.mxm-frame{height:calc(100dvh - 120px);min-height:560px}}
+
 /* 口算纸 */
 .mx-paper{background:#fff;border:2px solid #e6ecf4;border-radius:14px;padding:20px;margin-bottom:16px}
 .mx-paper-h{text-align:center;font-size:15px;font-weight:800;color:#33475f;padding-bottom:12px;border-bottom:2px dashed #dfe6ef;margin-bottom:16px}
@@ -6813,7 +6821,10 @@ html, body {
 .mxg-help-bd li { font-size: 13px; color: #4a5a72; line-height: 1.85; list-style: none; position: relative; }
 .mxg-help-bd li:before { content: '•'; position: absolute; left: -14px; color: #6b8ad6; }
 /* #207·反馈云/本地：右上角同步状态徽章 */
-.mx-sync-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #eef1f6; color: #6b7a90; border: 1px solid #dfe5ee; white-space: nowrap; }
+.mx-sync-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #eef1f6; color: #6b7a90; border: 1px solid #dfe5ee; white-space: nowrap; cursor: pointer; }
+.mx-sync-badge.cloud { background: #e8f7ee; color: #2e9e5b; border-color: #bfe8cd; }
+.mx-sync-badge.syncing { background: #eaf1ff; color: #3f7ef5; border-color: #c5d8ff; }
+.mx-sync-badge.offline { background: #fdecec; color: #e0533d; border-color: #f6c9c9; }
 .mx-sync-badge.expired { background: #fff3e0; color: #d98200; border-color: #ffd699; animation: mxg-glow 1.6s ease infinite; }
 /* [rootfix 2026-09-07] 新增两档失败态：可点击重试，与「仅本地」明确区分 */
 .mx-sync-badge.vipfail { background: #fff8e1; color: #b26a00; border-color: #ffe082; cursor: pointer; }
@@ -6821,9 +6832,6 @@ html, body {
 .mx-force-sync-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: linear-gradient(135deg,#7b5cff,#a06bff); color: #fff; border: 1px solid #c9b6ff; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 8px rgba(123,92,255,.25); }
 .mx-force-sync-btn:hover { filter: brightness(1.05); }
 .mx-force-sync-btn:disabled { opacity: .6; cursor: default; }
-.mx-sync-badge.cloud { background: #e8f7ee; color: #2e9e5b; border-color: #bfe8cd; }
-.mx-sync-badge.syncing { background: #eaf1ff; color: #3f7ef5; border-color: #c5d8ff; }
-.mx-sync-badge.offline { background: #fdecec; color: #e0533d; border-color: #f6c9c9; }
 .mxg-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center;
   justify-content: center; z-index: 9999; padding: 20px; animation: mxg-pop .25s ease; }
 .mxg-modal { background: #fff; border-radius: 20px; padding: 24px; max-width: 360px; width: 100%; text-align: center;
@@ -7119,7 +7127,6 @@ html, body {
   .gx-pet-status { font-size: 11px; }
   .gx-pet b, .gx-pet br { display: none; }   /* 兜底：即使渲染了全量结构也藏名字 */
 }
-
 
 
 /* [#409-5/7/8 手机端体验修正 2026-09-08b] */
@@ -7469,11 +7476,11 @@ html, body {
 </script>
 </head>
 
-<body data-page-node-id="xMKKbH5QHxUpjz0UOAAXmF">
+<body>
 
 
 
-  <div id="app" data-page-node-id="FILFoiq0XiZSXZmKp1NEL1">
+  <div id="app">
 
     <!-- ================================
 
@@ -7481,25 +7488,25 @@ html, body {
 
          ================================ -->
 
-    <header class="app-header" id="app-header" data-page-node-id="KCJXXcVeHV95CG5bXLD9TN">
+    <header class="app-header" id="app-header">
 
-      <div class="header-left" data-page-node-id="xqQek9xs7w87LrpMGf1VAZ">
+      <div class="header-left">
 
         <!-- 汉堡菜单按钮 (移动端/平板) -->
 
-        <button class="hamburger-btn" id="ham-btn" aria-label="打开菜单" data-page-node-id="9w3C4bbbJf3KCS8vNuLffj">
+        <button class="hamburger-btn" id="ham-btn" aria-label="打开菜单">
 
-          <span data-page-node-id="4qlQHbaLcKGqnJYuezCl61"></span>
+          <span></span>
 
-          <span data-page-node-id="pCzKoG09Rasd570cyg3pd3"></span>
+          <span></span>
 
-          <span data-page-node-id="14v5YEiPc3MVKFbiAB6wLn"></span>
+          <span></span>
 
         </button>
 
         <!-- 应用标题 -->
 
-        <span class="header-title" id="header-title" data-page-node-id="YDBBEMWjjRGTQFslTEtkkf">🌱 萌星宝宝</span>
+        <span class="header-title" id="header-title">🌱 萌星宝宝</span>
         <script>
           /* #202 孩子命名后缀：激活孩子“阿里”后标题变为“阿里的学习园地·萌星宝宝”，
              其中“·萌星宝宝”作为较小字号 logo 后缀（始终保留，作为品牌标识）。 */
@@ -7540,18 +7547,18 @@ html, body {
 
       </div>
 
-      <div class="header-center" id="header-center" data-page-node-id="HLOAztADTczWUqpSR9xskF">
+      <div class="header-center" id="header-center">
 
         <!-- 预留：顶部公告栏 / 弹幕 -->
 
       </div>
 
-      <div class="header-right" id="header-right" data-page-node-id="aXqzBg5X9FFQlvTtLqnOsO">
+      <div class="header-right" id="header-right">
 
         <!-- 儿童/家长模式分区指示 -->
-        <span class="mode-badge" id="mode-badge" data-page-node-id="p0cBADwFBDyZ8A4OGHONtb">🧒 儿童模式</span>
-        <button type="button" class="header-parent-btn no-print" id="header-parent-btn" title="进入家长工作台（需验证）" data-page-node-id="zkCAChkAFfRyXh3OVpVX4g">👨‍👩‍👧 家长</button>
-        <span class="mx-sync-badge" id="mx-sync-badge" title="云端同步状态" data-page-node-id="FzTE7G6cWDbqbQsh0Egsxk">💾 仅本地</span>
+        <span class="mode-badge" id="mode-badge">🧒 儿童模式</span>
+        <button type="button" class="header-parent-btn no-print" id="header-parent-btn" title="进入家长工作台（需验证）">👨‍👩‍👧 家长</button>
+        <span class="mx-sync-badge" id="mx-sync-badge" title="云端同步状态">💾 仅本地</span>
         <!-- [2026-09-14 迁移] 「🔄 强制同步」按钮已移入「云端同步诊断」弹窗（点右上角同步徽标打开），
              与「🌐 测网关连通」同区，仅 VIP 显示；顶栏不再占位。 -->
 
@@ -7571,7 +7578,7 @@ html, body {
 
          ================================ -->
 
-    <aside class="sidebar" id="sidebar" data-page-node-id="RAYnwBUoG9HGzxLVybuIRz">
+    <aside class="sidebar" id="sidebar">
 
       <!-- nav.js 动态渲染 -->
 
@@ -7585,7 +7592,7 @@ html, body {
 
          ================================ -->
 
-    <div class="sidebar-overlay" id="sidebar-overlay" data-page-node-id="w4BSHC7bH1vRIrRGZqbvBM"></div>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
 
 
@@ -7595,23 +7602,23 @@ html, body {
 
          ================================ -->
 
-    <main class="main-content" id="main-content" data-page-node-id="O17U0KvEFPbruLIIL2osfg">
+    <main class="main-content" id="main-content">
 
 
 
       <!-- ---- 页面：首页看板 ---- -->
 
-      <section class="content-page" id="page-home" data-page-node-id="QlMQ07ODgdRVaJI12JZHql">
+      <section class="content-page" id="page-home">
 
-        <div class="placeholder" style="min-height: 400px;" data-page-node-id="kAK3l0oR61GiMEqH2Lze4m">
+        <div class="placeholder" style="min-height: 400px;">
 
-          <div class="placeholder-icon" data-page-node-id="a74VJg6WRrAUWmkD4xBZoo">🏠</div>
+          <div class="placeholder-icon">🏠</div>
 
-          <div class="placeholder-title" data-page-node-id="EGjhMyCDbF09DhLnETHxaT">首页动态游戏看板</div>
+          <div class="placeholder-title">首页动态游戏看板</div>
 
-          <div class="placeholder-desc" data-page-node-id="1C2z0ZYGp7hmYBhg4gYIuQ">根据用户选中的游戏主题，动态展示对应的看板UI、数据面板、宠物状态和今日任务。</div>
+          <div class="placeholder-desc">根据用户选中的游戏主题，动态展示对应的看板UI、数据面板、宠物状态和今日任务。</div>
 
-          <span class="placeholder-tag" data-page-node-id="UaeSvpZzlAVS16IckcJMy3">阶段二实现</span>
+          <span class="placeholder-tag">阶段二实现</span>
 
         </div>
 
@@ -7621,17 +7628,17 @@ html, body {
 
       <!-- ---- 页面：识字专区 ---- -->
 
-      <section class="content-page" id="page-literacy" data-page-node-id="XtSwywpVNl4luErrDPuNeP">
+      <section class="content-page" id="page-literacy">
 
-        <div class="placeholder" data-page-node-id="1jzd6vy56odxohPs88QJjw">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="EsIAck1ebNM3p6q2ssqJTG">📖</div>
+          <div class="placeholder-icon">📖</div>
 
-          <div class="placeholder-title" data-page-node-id="DvFWBAA6Ewl1JfEsiBjJNA">识字专区</div>
+          <div class="placeholder-title">识字专区</div>
 
-          <div class="placeholder-desc" data-page-node-id="X0XGISkUh5V1jgSaGIH9Vh">300常用字卡片，支持TTS发音、词组扩展、Excel/TXT导入扩充。</div>
+          <div class="placeholder-desc">300常用字卡片，支持TTS发音、词组扩展、Excel/TXT导入扩充。</div>
 
-          <span class="placeholder-tag" data-page-node-id="aXLOCtLq8qT2usIivBOASt">阶段三实现</span>
+          <span class="placeholder-tag">阶段三实现</span>
 
         </div>
 
@@ -7641,17 +7648,17 @@ html, body {
 
       <!-- ---- 页面：拼音专区 ---- -->
 
-      <section class="content-page" id="page-pinyin" data-page-node-id="sHWlwpthwzfYxSQAWIoY0H">
+      <section class="content-page" id="page-pinyin">
 
-        <div class="placeholder" data-page-node-id="sqEOqCtWjtI6Piqa5NOpsh">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="xPpzswqHJcHXahzm2EjgNL">🔤</div>
+          <div class="placeholder-icon">🔤</div>
 
-          <div class="placeholder-title" data-page-node-id="V6clK238fCFFJeZFxJLa67">拼音专区</div>
+          <div class="placeholder-title">拼音专区</div>
 
-          <div class="placeholder-desc" data-page-node-id="Ms5Bx8a81fBhQP7XSo1GqD">单韵母、声母、复韵母等分类卡片，标准普通话TTS发音。</div>
+          <div class="placeholder-desc">单韵母、声母、复韵母等分类卡片，标准普通话TTS发音。</div>
 
-          <span class="placeholder-tag" data-page-node-id="95g3xzpMvh4VEAIPMKwq8r">阶段三实现</span>
+          <span class="placeholder-tag">阶段三实现</span>
 
         </div>
 
@@ -7661,17 +7668,17 @@ html, body {
 
       <!-- ---- 页面：古诗专区 ---- -->
 
-      <section class="content-page" id="page-poem" data-page-node-id="ilKXCgW2CuuvcFLXiJreBo">
+      <section class="content-page" id="page-poem">
 
-        <div class="placeholder" data-page-node-id="HnrxNNDPXEJzLEX47Ni1UZ">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="5NatevprGFJ0ClUWILhRLE">📜</div>
+          <div class="placeholder-icon">📜</div>
 
-          <div class="placeholder-title" data-page-node-id="LR1h156RmFNdHR2EHavttn">古诗专区</div>
+          <div class="placeholder-title">古诗专区</div>
 
-          <div class="placeholder-desc" data-page-node-id="m1ruPIaRuG4w4WYWpXWMxy">左右滑动切换卡片，含作者、诗文、释义，支持PDF/Excel导入。</div>
+          <div class="placeholder-desc">左右滑动切换卡片，含作者、诗文、释义，支持PDF/Excel导入。</div>
 
-          <span class="placeholder-tag" data-page-node-id="ONn3n1ojzG471vuqLDCUm5">阶段三实现</span>
+          <span class="placeholder-tag">阶段三实现</span>
 
         </div>
 
@@ -7681,37 +7688,27 @@ html, body {
 
       <!-- ---- 页面：数学专区 ---- -->
 
-      <section class="content-page" id="page-math" data-page-node-id="DCO7hdR1EARhPEPex7XhsM">
-
-        <div class="placeholder" data-page-node-id="rnjvmvoIJKEl7nbBWPOO03">
-
-          <div class="placeholder-icon" data-page-node-id="nAJ8G2qpmMQRclEjRYg6L8">🧮</div>
-
-          <div class="placeholder-title" data-page-node-id="x4LDSu7jYXI2p6kaJEypHc">数学专区</div>
-
-          <div class="placeholder-desc" data-page-node-id="newjs2awvF0Dt7AGpghGUG">凑十法、破十法、平十法、借十法，20以内加减法每日20题。</div>
-
-          <span class="placeholder-tag" data-page-node-id="GOZNquTye6tarrUKMlAR72">阶段三实现</span>
-
+      <section class="content-page" id="page-math">
+        <div class="mxm-frame-wrap">
+          <iframe id="mxmFrame" class="mxm-frame" src="math.html" title="数学乐园"></iframe>
         </div>
-
       </section>
 
 
 
       <!-- ---- 页面：每日英语 ---- -->
 
-      <section class="content-page" id="page-english" data-page-node-id="yJXBvAEGEIK45i68KfU7jS">
+      <section class="content-page" id="page-english">
 
-        <div class="placeholder" data-page-node-id="0bojYYTASVefXCuoothnIb">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="heBd07CPCFN5gfXAvn4R0b">🇬🇧</div>
+          <div class="placeholder-icon">🇬🇧</div>
 
-          <div class="placeholder-title" data-page-node-id="y387Ov3blBqX65PARHBVzS">每日英语</div>
+          <div class="placeholder-title">每日英语</div>
 
-          <div class="placeholder-desc" data-page-node-id="caVoydu4gBb6VfSewJPYdK">单词乐园、每日短语，标准英语发音，支持Excel导入扩充。</div>
+          <div class="placeholder-desc">单词乐园、每日短语，标准英语发音，支持Excel导入扩充。</div>
 
-          <span class="placeholder-tag" data-page-node-id="uS5eRd2yTQnfTDZA1TwGfa">阶段三实现</span>
+          <span class="placeholder-tag">阶段三实现</span>
 
         </div>
 
@@ -7721,23 +7718,23 @@ html, body {
 
       <!-- ---- 页面：每日运动（v2.2.0 实装） ---->
 
-      <section class="content-page" id="page-sport" data-page-node-id="uBLtBItvuMaiVZnCVvgCMX"></section>
+      <section class="content-page" id="page-sport"></section>
 
 
 
       <!-- ---- 页面：学习日历 ---- -->
 
-      <section class="content-page" id="page-calendar" data-page-node-id="1I8F4MBoYhqJyMMmeSP5H8">
+      <section class="content-page" id="page-calendar">
 
-        <div class="placeholder" data-page-node-id="CsWUZOwq2FLRER3JdH0df0">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="lT8HvjoGFtS1U58zlmOjBG">📅</div>
+          <div class="placeholder-icon">📅</div>
 
-          <div class="placeholder-title" data-page-node-id="49o95YDX4HO7TBMX5vax9o">学习日历与进度</div>
+          <div class="placeholder-title">学习日历与进度</div>
 
-          <div class="placeholder-desc" data-page-node-id="sQsJxCgEoxp5rXeKAbtarL">日历打卡视图、全勤统计、学科进度条、荣誉勋章解锁。</div>
+          <div class="placeholder-desc">日历打卡视图、全勤统计、学科进度条、荣誉勋章解锁。</div>
 
-          <span class="placeholder-tag" data-page-node-id="AJXV4XZ863j1ZBu0S3Cvmn">阶段三实现</span>
+          <span class="placeholder-tag">阶段三实现</span>
 
         </div>
 
@@ -7747,17 +7744,17 @@ html, body {
 
       <!-- ---- 页面：免费资源（智能工具） ---- -->
 
-      <section class="content-page" id="page-tool-resources" data-page-node-id="gInxuSPFzjcIwwuGFs8Wy5">
+      <section class="content-page" id="page-tool-resources">
 
-        <div class="placeholder" data-page-node-id="ZAoGgoB09s45uP92dHObTW">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="1vWFy0iyjstGZXJOUdtDZF">📦</div>
+          <div class="placeholder-icon">📦</div>
 
-          <div class="placeholder-title" data-page-node-id="s9dR1ueDdvkZlrtRCloxia">免费资源库</div>
+          <div class="placeholder-title">免费资源库</div>
 
-          <div class="placeholder-desc" data-page-node-id="0TEtS3WMa10ZKxe3TZNL3N">幼小衔接福利资源：点读包 · 绘本PDF · 练习册PDF 等，免费获取下载。<br data-page-node-id="iQxEzG2oHEeyGSTFkSiM27">资源内容规划中，后续逐步填充。</div>
+          <div class="placeholder-desc">幼小衔接福利资源：点读包 · 绘本PDF · 练习册PDF 等，免费获取下载。<br>资源内容规划中，后续逐步填充。</div>
 
-          <span class="placeholder-tag" data-page-node-id="YkJNbN61FwERuddnOzjNjq">智能工具</span>
+          <span class="placeholder-tag">智能工具</span>
 
         </div>
 
@@ -7767,17 +7764,17 @@ html, body {
 
       <!-- ---- 页面：错题集（智能工具 · 跨模块联动） ---- -->
 
-      <section class="content-page" id="page-errors" data-page-node-id="DojnEAOhCoEc6x8MWxSwZc">
+      <section class="content-page" id="page-errors">
 
-        <div class="placeholder" data-page-node-id="gHgFRuis7j9sH8YzY2yIrj">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="PdoAFpesiThTv6SAyRcIWW">📕</div>
+          <div class="placeholder-icon">📕</div>
 
-          <div class="placeholder-title" data-page-node-id="z40z0itsCUv8ivO9HYYHCp">错题集 · 跨模块联动</div>
+          <div class="placeholder-title">错题集 · 跨模块联动</div>
 
-          <div class="placeholder-desc" data-page-node-id="w9ucEuVPd5sps8hp02Avo0">识字/拼音/古诗/数学/英语等全模块错题自动汇集此处。<br data-page-node-id="mZaxD6z6Mr30ubJ6pv0vrv">支持 当天 / 当周 / 当月 / 季度 维度累计统计，清零、删除、A4打印。</div>
+          <div class="placeholder-desc">识字/拼音/古诗/数学/英语等全模块错题自动汇集此处。<br>支持 当天 / 当周 / 当月 / 季度 维度累计统计，清零、删除、A4打印。</div>
 
-          <span class="placeholder-tag" data-page-node-id="TvZ9cYK5E943Qw0ACb1pOU">联动全模块</span>
+          <span class="placeholder-tag">联动全模块</span>
 
         </div>
 
@@ -7787,17 +7784,17 @@ html, body {
 
       <!-- ---- 页面：盲盒抽卡 ---- -->
 
-      <section class="content-page" id="page-gacha" data-page-node-id="bEbhw4Rl4jHpNpqLDZgKpb">
+      <section class="content-page" id="page-gacha">
 
-        <div class="placeholder" data-page-node-id="UUFDpFuZF3f5DXKiWtoZvm">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="fSwz24Bqstd1F5msWdBAM9">🎁</div>
+          <div class="placeholder-icon">🎁</div>
 
-          <div class="placeholder-title" data-page-node-id="jilLgGjf2duaYQXgw6bBuH">盲盒抽卡与卡牌图鉴</div>
+          <div class="placeholder-title">盲盒抽卡与卡牌图鉴</div>
 
-          <div class="placeholder-desc" data-page-node-id="nB3O7OcwDxL8H8M4vY4GqE">多系列卡牌池（PVZ、小马、爱莎等），自由开关抽卡池。</div>
+          <div class="placeholder-desc">多系列卡牌池（PVZ、小马、爱莎等），自由开关抽卡池。</div>
 
-          <span class="placeholder-tag" data-page-node-id="lntXk9yaDLRn5MWWuSFvw7">阶段五实现</span>
+          <span class="placeholder-tag">阶段五实现</span>
 
         </div>
 
@@ -7807,17 +7804,17 @@ html, body {
 
       <!-- ---- 页面：宠物养成 ---- -->
 
-      <section class="content-page" id="page-pet" data-page-node-id="JEWOSmS901JUf1bg6SKpuM">
+      <section class="content-page" id="page-pet">
 
-        <div class="placeholder" data-page-node-id="LDLNCZuHrHcpN3H2dfiZK0">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="CZ0iqLuGB3ssgMOH5AyaKL">🐾</div>
+          <div class="placeholder-icon">🐾</div>
 
-          <div class="placeholder-title" data-page-node-id="DR0aOxDbaMkGeG9dCJMCsy">小宠物养成</div>
+          <div class="placeholder-title">小宠物养成</div>
 
-          <div class="placeholder-desc" data-page-node-id="aG5VdfEAHiQA1WYRz1UrVW">选择卡牌图鉴中的宠物领养，喂食互动，好感度系统。</div>
+          <div class="placeholder-desc">选择卡牌图鉴中的宠物领养，喂食互动，好感度系统。</div>
 
-          <span class="placeholder-tag" data-page-node-id="Hn8sX8L9rqE3XEwFivvBuU">阶段五实现</span>
+          <span class="placeholder-tag">阶段五实现</span>
 
         </div>
 
@@ -7827,17 +7824,17 @@ html, body {
 
       <!-- ---- 页面：积分商城 ---- -->
 
-      <section class="content-page" id="page-shop" data-page-node-id="j2ZPo40ndwN2oXN3NlPr12">
+      <section class="content-page" id="page-shop">
 
-        <div class="placeholder" data-page-node-id="s7EoTfrLZRA8axxjfGcDwj">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="YHPEWc4VEzKKt077YVs41j">🛍️</div>
+          <div class="placeholder-icon">🛍️</div>
 
-          <div class="placeholder-title" data-page-node-id="2xOb8kOugEvI5o84IulB6m">积分兑换商城</div>
+          <div class="placeholder-title">积分兑换商城</div>
 
-          <div class="placeholder-desc" data-page-node-id="QQtiZDG0GhbdAsCVwwRLLw">用学习积分兑换盲盒抽奖券、主题皮肤、宠物粮等虚拟商品。</div>
+          <div class="placeholder-desc">用学习积分兑换盲盒抽奖券、主题皮肤、宠物粮等虚拟商品。</div>
 
-          <span class="placeholder-tag" data-page-node-id="rqHQP2WUNwp487aK1Ub9B1">阶段五实现</span>
+          <span class="placeholder-tag">阶段五实现</span>
 
         </div>
 
@@ -7847,17 +7844,17 @@ html, body {
 
       <!-- ---- 页面：电商商城 ---- -->
 
-      <section class="content-page" id="page-mall" data-page-node-id="FgGdUoIjeDJOyBLzNvnZyo">
+      <section class="content-page" id="page-mall">
 
-        <div class="placeholder" data-page-node-id="Wzc4a8OwKEEeOyulG8I92V">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="ipCLoIwDQc75DksX3g5ic0">🏪</div>
+          <div class="placeholder-icon">🏪</div>
 
-          <div class="placeholder-title" data-page-node-id="lf2DLF6dwARufg3CJ2bUJq">萌星好物推荐</div>
+          <div class="placeholder-title">萌星好物推荐</div>
 
-          <div class="placeholder-desc" data-page-node-id="lnvAPy32UqjFmiTAmBqUgD">商品详情展示 + 跳转外链购买 + 虚拟订单统计。</div>
+          <div class="placeholder-desc">商品详情展示 + 跳转外链购买 + 虚拟订单统计。</div>
 
-          <span class="placeholder-tag" data-page-node-id="rFGeMWBpvyK7RvDVvK2Ell">阶段五实现</span>
+          <span class="placeholder-tag">阶段五实现</span>
 
         </div>
 
@@ -7867,17 +7864,17 @@ html, body {
 
       <!-- ---- 页面：实用工具箱 ---- -->
 
-      <section class="content-page" id="page-tools" data-page-node-id="3AE9xuHeMDkmOolqYd5xuU">
+      <section class="content-page" id="page-tools">
 
-        <div class="placeholder" data-page-node-id="JV4Gmssc9rjuOTgtJ3PkHP">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="c9hoPabuqnjjohUkwcwPM7">🔧</div>
+          <div class="placeholder-icon">🔧</div>
 
-          <div class="placeholder-title" data-page-node-id="JRlqAfg0btEkpd8gBo9oDa">实用工具箱</div>
+          <div class="placeholder-title">实用工具箱</div>
 
-          <div class="placeholder-desc" data-page-node-id="jMSnVgsbv0ceXBhcPNEBxn">AI智能擦除/标记错题照片、拼音拼读生成器、口算随机生成器、番茄计时器等。</div>
+          <div class="placeholder-desc">AI智能擦除/标记错题照片、拼音拼读生成器、口算随机生成器、番茄计时器等。</div>
 
-          <span class="placeholder-tag" data-page-node-id="UEUchL9WcbuiMJgnRRXNup">阶段五实现</span>
+          <span class="placeholder-tag">阶段五实现</span>
 
         </div>
 
@@ -7887,29 +7884,29 @@ html, body {
 
       <!-- ---- 页面：熏听排期（智能工具 · 排期系统） ---- -->
 
-      <section class="content-page" id="page-listen-schedule" data-page-node-id="0WipOoWbmCSRb54n92WiPB"></section>
+      <section class="content-page" id="page-listen-schedule"></section>
 
 
 
       <!-- ---- 页面：个人日历·日程（智能工具 · v1.7.0） ---- -->
 
-      <section class="content-page" id="page-my-calendar" data-page-node-id="Twvz43FgkMZO6c8EZ2RScX"></section>
+      <section class="content-page" id="page-my-calendar"></section>
 
 
 
       <!-- ---- 页面：系统设置 ---- -->
 
-      <section class="content-page" id="page-settings" data-page-node-id="lq5mLajup1ZPme8x1bfh89">
+      <section class="content-page" id="page-settings">
 
-        <div class="placeholder" data-page-node-id="5HXf4RGjYdDQ3b25Emf8ua">
+        <div class="placeholder">
 
-          <div class="placeholder-icon" data-page-node-id="erC1YxW7C2KWkFuoiEkBwk">⚙️</div>
+          <div class="placeholder-icon">⚙️</div>
 
-          <div class="placeholder-title" data-page-node-id="a3wYv7dotGTDQVpffCGRAA">系统设置</div>
+          <div class="placeholder-title">系统设置</div>
 
-          <div class="placeholder-desc" data-page-node-id="XWLjutHKKhfoSj2XF6Yleo">模块顺序自定义 · 主题切换（V1/V2/V3 共38套） · 账号/数据/公告等已归口家长工作台与管理后台</div>
+          <div class="placeholder-desc">模块顺序自定义 · 主题切换（V1/V2/V3 共38套） · 账号/数据/公告等已归口家长工作台与管理后台</div>
 
-          <span class="placeholder-tag" data-page-node-id="H7Iljw5PbD5T7w4Lv2EoKT">阶段四实现</span>
+          <span class="placeholder-tag">阶段四实现</span>
 
         </div>
 
@@ -7919,27 +7916,25 @@ html, body {
              （公告归管理后台·腾讯文档云端配置；家长后台归家长工作台；导入归资源中心），仅保留模块顺序 -->
 
         <!-- 通用：模块顺序 -->
-        <div class="mx-set-pane" data-pane="general" data-page-node-id="ESvGL0KkS6PQ8b0GLMVNf4">
+        <div class="mx-set-pane" data-pane="general">
 
         <!-- [#391] 旧「家长后台」入口已清理：排期/打卡/成长数据统一在「家长工作台」（左侧栏 👨‍👩‍👧） -->
 
-
-
         <!-- 模块优先级排序（v1.3.0） -->
 
-        <div class="card" id="nav-order-card" style="max-width: 420px; margin: 20px auto;" data-page-node-id="3l0Pman7eUTh4MWxwSPKkY">
+        <div class="card" id="nav-order-card" style="max-width: 420px; margin: 20px auto;">
 
-          <div class="card-title" data-page-node-id="1OJwXiaw7SFGbiDUaC4dry">🗂️ 模块顺序（优先级）</div>
+          <div class="card-title">🗂️ 模块顺序（优先级）</div>
 
-          <p style="font-size: var(--font-size-sm); color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6;" data-page-node-id="rbkgnkHgxUqLEOayCjfN2o">
+          <p style="font-size: var(--font-size-sm); color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6;">
 
-            拖动或点击上下箭头调整<b data-page-node-id="mHYzd7rEZm40euEw5N5rvI">一级菜单</b>显示顺序，<b>越靠前优先级越高</b>，自动保存。<br>二级子菜单顺序已锁定，由管理后台统一设定初始位置。
+            拖动或点击上下箭头调整<b>一级菜单</b>显示顺序，<b>越靠前优先级越高</b>，自动保存。<br>二级子菜单顺序已锁定，由管理后台统一设定初始位置。
 
           </p>
 
-          <div id="nav-order-panel" style="margin-bottom: 12px;" data-page-node-id="C04ist5L1TSkXcoCdh1FFw"></div>
+          <div id="nav-order-panel" style="margin-bottom: 12px;"></div>
 
-          <button class="btn" id="btn-reset-nav-order" style="background: var(--bg-elevated, #eee); color: var(--text-primary, #333);" data-page-node-id="IIZ5shp0IjpHzb61qT6zGw">↺ 恢复默认顺序</button>
+          <button class="btn" id="btn-reset-nav-order" style="background: var(--bg-elevated, #eee); color: var(--text-primary, #333);">↺ 恢复默认顺序</button>
 
         </div>
 
@@ -7948,7 +7943,7 @@ html, body {
         </div>
 
         <!-- [#391] 旧「资源导入已升级」跳转卡与内容标签页已整体清理：导入统一走 家长工作台 → 资源中心；
-             数据备份/清除本机数据/重新输入兑换码 统一归口「账号中心」（原内容pane data-page-node-id=F0T5YpdJxwXP5woEw7Zrol） -->
+             数据备份/清除本机数据/重新输入兑换码 统一归口「账号中心」 -->
 
         <!-- [PY456] 开源与授权：所有可商用第三方素材的统一署名区（后续新增都放这里） -->
         <div id="mx-oss-credits" style="max-width:680px;margin:8px auto 24px;padding:14px 16px;background:#fff;border:1px dashed #c9d7ea;border-radius:14px;">
@@ -7958,6 +7953,7 @@ html, body {
             · 后续所有可商用需署名的第三方素材，统一在此登记。
           </div>
         </div>
+
       </section>
 
 
@@ -7977,7 +7973,7 @@ html, body {
 
   <!-- ===== Toast 提示容器 ===== -->
 
-  <div class="toast-container" id="toast-container" data-page-node-id="N1CIOgSXcUV3goFRrJVjTb"></div>
+  <div class="toast-container" id="toast-container"></div>
 
 
 
@@ -10173,9 +10169,7 @@ async function getResourceBlob(resourceId) {
 
 /** 检查某资源是否已缓存本地 */
 
-async function hasLocalCache(resourceId) {
-
-  const cacheKey = 'res:' + resourceId;
+async function hasLocalCache(resourceId) {  const cacheKey = 'res:' + resourceId;
 
   try {
 
@@ -10568,6 +10562,8 @@ window.DB = {
       id: 'math', label: '数学', icon: '🧮',
 
       children: [
+
+        { id: 'mathpark', label: '数学乐园', icon: '🧮', page: 'page-math' },
 
         { id: 'maththink', label: '数学思维', icon: '🧠', page: 'page-maththink' },
 
@@ -11012,6 +11008,8 @@ window.DB = {
     'page-tool-phonics': { title: '自然拼读单词导入', desc: '家长传一份 CSV（单词,图标,释义）即可生成带 emoji 图标与发音的自然拼读词卡，图标无版权风险。', icon: '🗣️', tag: '家长专属' },
     'page-tool-wlib':  { title: '英语词库管理', desc: '家长自定义词库套组：可命名多套（初级/2026年等），支持 Excel/CSV 导入与手动录入（单词+释义+音标+例句），作为闯关难度题库。', icon: '📚', tag: '家长专属' },
 
+    'page-math':     { title: '数学乐园', desc: '凑十法、破十法、认钟表、口算闯关。内置题库全部算法生成，家长可导入自己的题目（仅存本机）。', icon: '🧮', tag: '已实装' },
+
     'page-maththink':{ title: '数学思维', desc: '数感培养、逻辑推理、图形空间等思维训练。', icon: '🧠', tag: '阶段四实现' },
 
     'page-algo':     { title: '四大算法', desc: '凑十法、破十法、平十法、借十法，20以内加减法每日练习。', icon: '➕', tag: '阶段四实现' },
@@ -11071,7 +11069,7 @@ window.DB = {
     'page-manual':   { title: '使用手册', desc: '家长操作手册：三步上手 · 学习模块 · 资源中心 · 家长工作台 · 账号与数据 · 常见问题。', icon: '📖', tag: '新手必读' },
     'page-feedback': { title: '建议与反馈', desc: '提交使用建议与联系方式，本地留存并可同步云端 Feedback 表。（入口：家长工作台 → 🛠️ 家长工具箱）', icon: '💌', tag: '家长专属' },
     'page-account':  { title: '账号中心', desc: '本地/云端账号、5设备限制、卡密VIP。', icon: '👤', tag: '阶段五实现' },
-        'page-settings': { title: '系统设置', desc: '模块顺序自定义 · 主题切换（V1/V2/V3 共38套） · 账号/数据/公告等已归口家长工作台与管理后台', icon: '⚙️', tag: '阶段四实现' }
+        'page-settings': { title: '系统设置', desc: '多孩切换 · 主题切换（V1/V2/V3 共38套） · 模块自定义开关 · 数据导出/导入 · VIP卡密 · 顶部公告', icon: '⚙️', tag: '阶段四实现' }
 
   };
 
@@ -11274,8 +11272,9 @@ window.DB = {
             if (v !== v2v) { fail('两次输入不一致'); return; }
             try { localStorage.setItem('mx_parent_pin', v); localStorage.setItem('mx_parent_has_pin', '1'); } catch (e) {}
             // [修复#348] forceSetup 模式（忘记密码重置）：设完数字密码后，先弹「新密码设置成功」确认框，确认后再进入手势密码设置
+            // [修复#350] 兜底：无论从手势/数字哪个页签走忘记密码，凡重置后首次设数字密码都弹引导（__mxForgotFlow__ 由两条重置线路统一打标）
             if (forceSetup || window.__mxForgotFlow__) {
-              window.__mxForgotFlow__ = false; // [修复#350] 消费标记，确保只弹一次引导
+              window.__mxForgotFlow__ = false;
               hasPin = true; // 已有 PIN，手势模式显示"或使用密码进入"
               /* 内联弹窗：复用全局 .mxg-overlay/.mxg-modal 样式（与 AI山海经/节奏盒子等弹窗同款），
                  不依赖其他 IIFE 块的 modal 函数（避免跨块未定义）。确认后跳转到「手势密码」页签重设手势。 */
@@ -11514,7 +11513,7 @@ window.DB = {
           PARENT_SEC_DEFAULT_QUESTIONS.map(function (q, j) { return '<option value="' + j + '"' + (selVal === String(j) ? ' selected' : '') + '>' + q + '</option>'; }).join('') +
           '<option value="custom"' + (selVal === 'custom' ? ' selected' : '') + '>自定义问题…</option>' +
           '</select>' +
-          /* ★ 自定义问题文本框：始终渲染，用 display 控制显隐（修复之前动态插入 DOM 不可靠的问题） */
+          /* ★ 自定义问题文本框：始终渲染，用 display 控制显隐 */
           '<input type="text" id="psq-cust-' + i + '" placeholder="请输入你的安全问题"' + (isCustomEq ? ' value="' + eq.q.replace(/"/g, '&quot;') + '"' : '') + ' style="width:100%;padding:8px;border:1px solid #d5e3f7;border-radius:9px;font-size:13px;margin-bottom:4px' + (isCustomEq ? '' : ' display:none') + '">' +
           /* ★ 答案输入框：仅在已选择问题时显示（预设或自定义） */
           '<input type="text" id="psq-ans-' + i + '" placeholder="输入答案' + (i === 0 ? '（必填）' : '（选填）') + '"' + (eq.a ? ' value="' + eq.a.replace(/"/g, '&quot;') + '"' : '') + ' style="width:100%;padding:8px;border:1px solid #d5e3f7;border-radius:9px;font-size:13px' + (selVal ? '' : ' display:none') + '">' +
@@ -12945,20 +12944,17 @@ window.MX_SEED = data;
      ============================================= */
 
   const AUDIO_BASE = './assets/audio/';
-  /* [TTSVIVO604] 音频双源：原站相对路径为主，腾讯云 CDN 兜底（顺序见 MX_CDN_FIRST）。
-     动机（2026-11-02 实测）：github.io 单个 4KB 音频 TTFB=1.05~1.27s，移动网络 2~5s，
+  /* [TTSVIVO604] 音频双源：腾讯云 CDN（国内）优先，原站相对路径兜底。
+     动机（2026-11-02 实测）：github.io 单个 4KB 音频 TTFB=1.05s，移动网络 2~5s，
      而 playAudio 原来每个候选只等 2.5s → 必判失败 → 回退 TTS → vivo/微信 X5 无 Web Speech
      → 弹「当前设备不支持语音」，把网络问题误报成设备问题（真实用户投诉）。
-     CDN 只放已确认上传的目录，poem（200MB）仍走原站。 */
+     CDN 只放已确认上传的目录，poem（192MB）仍走原站，避免吃 CDN 流量额度。 */
   const AUDIO_BASE_CDN = 'https://my-kb-d9grepb0u2ac94dc7-1253756551.tcloudbaseapp.com/assets/audio/';
   const MX_CDN_DIRS = { pinyin: 1, english: 1, sprunki: 1 };
   var MX_CDN_STATE = 0; /* 0=未知 1=可用 -1=已判不可用（连续失败后降级） */
   var MX_CDN_FAIL = 0;
-  /* [STRATEGY605] 开关：是否让 CDN 抢在原站前面。
-     false（默认）＝原站优先、CDN 只做兜底 —— 用户 2026-11-02 明确要求「千万别用腾讯云那个，
-     因为按流量计算」，腾讯云免费额度仅 3000 资源点/月（约 10~14GB 流量），不该拿来扛日常播放。
-     true ＝ CDN 优先（2026-11-02 早前的临时选择，已按用户要求关闭）。
-     注意：本开关只改「谁先试」，不影响兜底——原站 9 秒拿不到仍会自动落到 CDN，不会没声。 */
+  /* [CDNDEMOTE605] 用户 2026-11-02 明确要求：日常播放不得走腾讯云（按流量计费）。
+     故默认「原站优先」，CDN 只在原站拿不到时兜底。要改回 CDN 优先只改这一行。 */
   var MX_CDN_FIRST = false;
 
   const speechSupported = !!(window.SpeechSynthesisUtterance && window.speechSynthesis);
@@ -13209,7 +13205,8 @@ window.MX_SEED = data;
         (m.groups || []).forEach(function (g) { (g.items || []).forEach(function (it) { all.push(it); }); });
         /* [PREFETCH1116] 分批预取：按清单顺序（core → img → poem）累计，单次进站最多下 SESSION_BUDGET，
            额度用完后的条目一律进 pending 留到下次进站（缓存命中即跳过，天然断点续传）。
-           原 [PREFETCH1103] 逻辑为「总量 ≤150MB 就一次下满」，实测清单 92.32MB 从未触顶。 */
+           原 [PREFETCH1103] 逻辑为「总量 ≤150MB 就一次下满」，实测清单 92.32MB 从未触顶；
+           同批移除已废弃的 askMore 弹窗询问（线上 a8df631 早已去掉，源仓此前落后未同步）。 */
         var pending = [], cum = 0, needAsk = false, cachedBytes = 0;
         for (var i = 0; i < all.length; i++) {
           if (_has[pn("./assets/" + all[i][0])]) { done++; cachedBytes += all[i][1]; continue; }
@@ -13225,7 +13222,7 @@ window.MX_SEED = data;
           window.__mxPrefetchPendingCount = pending.length;
           window.__mxPrefetchPendingBytes = pending.reduce(function (s, x) { return s + (x[1] || 0); }, 0);
         } catch (e) {}
-                step();
+        step();
       }).catch(function () { _running = false; });
     }
 
@@ -14291,6 +14288,7 @@ window.MX_SEED = data;
     lines.forEach(function (L) {
       var cells = '', endP = '', hn = 0;
       L.forEach(function (t) { if (t.t === 'h') hn++; });
+      /* 短行跨列摊满全宽（span）：行数不足 N 时按比例合并列，保证各行左右边界严格对齐 */
       var base = Math.floor(N / Math.max(hn, 1)), rem = N % Math.max(hn, 1), hi = 0;
       for (var k = 0; k < L.length; k++) {
         var t = L[k];
@@ -14809,6 +14807,12 @@ window.MX_SEED = data;
 
       <div class="content-section-title">➕ 四大算法闯关 <span class="sub">凑十 / 破十 / 平十 / 借十</span></div>
 
+      <div class="mxm-tools">
+        <button type="button" class="mxm-tool-btn" data-mxm="rush">⚡ 60 秒口算闯关</button>
+        <button type="button" class="mxm-tool-btn ghost" data-mxm="ten">🧩 凑十法 · 分合树</button>
+        <button type="button" class="mxm-tool-btn ghost" data-mxm="break">🧩 破十法 · 分合树</button>
+      </div>
+
       ${methodsCard}
 
       ${senseCards}
@@ -14854,6 +14858,13 @@ window.MX_SEED = data;
     setSectionContent('page-algo', html);
 
     bindQuiz();
+
+    /* [MATH1210M] 四大算法页 → 数学乐园（口算闯关 / 凑十 / 破十），复用同一套引擎 */
+    Array.prototype.forEach.call(document.querySelectorAll('#page-algo [data-mxm]'), function (b) {
+      b.addEventListener('click', function () {
+        if (window.MXM_OPEN) window.MXM_OPEN(b.getAttribute('data-mxm'));
+      });
+    });
 
 
 
@@ -19170,7 +19181,7 @@ var WCH_LV3='elephant,giraffe,squirrel,hedgehog,koala,kangaroo,ladybug,caterpill
   }
 
   /* ==================================================
-     系统设置：公告管理（家长添加/修改公告文字与链接）
+     系统设置：公告管理
      ================================================== */
   /* [#391] 旧「公告栏（全站广播）」设置面板已清理：公告统一在管理后台/腾讯文档配置表
      （CFG::linkage_config.announcement）编辑，云端 3 分钟/回前台自动刷新，本机面板已无存在必要。 */
@@ -19723,7 +19734,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
      用户版(_public_deploy / Netlify)由构建脚本改为 false 并堵万能码，正式上线彻底关闭（?debug=1 入口已移除）。
      注意：仅显示测试控件，不自动激活 VIP，VIP 仍需真实注册或云端核销。 */
   function isDebug() { try { return window.__MX_DEBUG === true; } catch (e) { return false; } }
-  window.__MX_DEBUG = false; /* 正式版关闭测试态（GitHub Pages / 生产环境） */
+  window.__MX_DEBUG = true; /* 测试部署版默认开启测试态；用户版构建脚本会改为 false */
 
   /* ============================================================
      #205 非VIP限开3模块（6选3）：VIP 全开；非VIP 仅可在本地自选 3 个免费玩。
@@ -20320,7 +20331,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     if (gBtn) gBtn.onclick = function () { pvzStartBattle(container); };
   }
   /* [pvzfix-完整规则] 单日推进核心逻辑（与 pvzAdvanceDay 一致）：
-     done=true（当日基础任务全完成）-> 僵尸前进 0.5 格；done=false -> 前进 1 格并随机吃掉 1 株植物。
+     done=true（当日基础任务全完成）→ 僵尸前进 0.5 格；done=false → 前进 1 格并随机吃掉 1 株植物。
      返回被吃掉的植物信息 {emoji,name} 或 null。每行攻击植物当天清除本行 1 只僵尸。 */
   function pvzStepOnce(done) {
     pvz.day++;
@@ -20363,7 +20374,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       return { total: items.length, done: done, allDone: done === items.length };
     }).catch(function () { return { total: 0, done: 0, allDone: true }; });
   }
-  /* 跨自然日：逐日推进（封顶第7天），每天按那天任务完成情况判定；收集被吃植物 */
+  /* 跨自然日：逐日推进（封顶第7天），每天按「那天」任务完成情况判定；收集被吃植物 */
   function pvzRunCrossDays(cid, fromDay, steps) {
     var keys = [];
     /* [pvzfix 2026-09-12] 跨引擎安全解析：lastDay 是 pvzToday() 产出的「YYYY-M-D」不补零格式，
@@ -20393,14 +20404,14 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     /* [pvzcdfix] 返回完整战报（不只是被吃植物）：missedDays 用于「花园里没有植物」时的说明文案 */
     return chain.then(function () { return { eaten: eatenAll, missedDays: missedDays, days: keys.length, from: fromDay }; });
   }
-  /* 进入游戏后弹跨日战报：说明为什么被吃、消掉的是谁 */
+  /* 进入游戏后弹「跨日战报」：说明为什么被吃、消掉的是谁 */
   function pvzShowCrossDayPopup(container, rep) {
     if (!rep || typeof rep !== 'object') return;
     var eaten = rep.eaten || [], missed = rep.missedDays || 0;
     if (!eaten.length && !missed) return;
     if (eaten.length) {
       var lines = eaten.map(function (e) { return '· ' + (e.emoji || '🌱') + (e.name ? ' ' + e.name : ''); });
-      var body = '你离开的日子里，有 <b>' + missed + '</b> 天没完成全部基础任务，僵尸趁机吃掉了花园里的植物：<br><br>' + lines.join('<br>') + '<br><br>💡 每天完成全部基础任务就能保护花园，僵尸也只前进半格哦~';
+      var body = '你离开的日子里，有 <b>' + missed + '</b> 天没完成全部基础任务，僵尸趁机吃掉了花园里的植物：<br><br>' + lines.join('<br>') + '<br><br>💡 每天完成「全部基础任务」就能保护花园，僵尸也只前进半格哦~';
       modal(container, '🧟 跨日战报·花园失守', body);
       return;
     }
@@ -24062,8 +24073,8 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     s.querySelectorAll('[data-ptab]').forEach(function (b) {
       b.onclick = function () { switchParentTab(b.getAttribute('data-ptab')); };
     });
-    /* [资源中心#358] 旧「自主导入」按钮/面板已下线（2026-09-06 用户决策）：统一走家长工作台「📥 资源中心」Tab，
-       避免两个导入入口并存造成困惑。renderImportPanel 保留（设置页仍引用）。 */
+    /* [资源中心#358] 旧「自主导入」按钮/面板已下线（2026-09-06 用户决策）：统一走家长工作台「📥 资源中心」Tab。
+       旧 renderImportPanel（JSON/识字CSV 手工格式）已整体删除，设置页改为跳转提示卡。 */
     (function () {
       var exBox = s.querySelector('#pt-exception-tasks'); if (!exBox) return;
       function esc2(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -25523,6 +25534,35 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
   /* ---------- 认识时钟 ---------- */
   var _clock = { h: 3, m: 0 };
   function clockDeg(h, m) { return { hd: ((h % 12) * 30 + m * 0.5), md: m * 6 }; }
+
+  /* [MATH1210M] 打开内嵌的数学乐园并直达某个游戏（ten/break/clock/rush/ubank/home）
+     同一套引擎，数学乐园、认识时钟、四大算法三个入口都调它，避免三份代码各写一遍。 */
+  function mxmOpen(g) {
+    window.__mxmPending = g || 'home';
+    try { window.navigateTo('page-math', 'mathpark'); } catch (e) {}
+    var f = document.getElementById('mxmFrame');
+    if (!f) return;
+    function post() { try { f.contentWindow.postMessage({ mxm: 'open', g: window.__mxmPending }, '*'); } catch (e) {} }
+    /* iframe 是随主站一起加载的，load 事件多半早就过去了，所以先看 readyState 直接发 */
+    var done = false;
+    try { if (f.contentDocument && f.contentDocument.readyState === 'complete') { post(); done = true; } } catch (e) {}
+    if (!f.__mxmBound) {
+      f.__mxmBound = 1;
+      f.addEventListener('load', function () { post(); });
+    }
+    if (!done) setTimeout(post, 300);
+  }
+  window.MXM_OPEN = mxmOpen;
+
+  /* [MATH1210M] 内嵌页把真实高度报上来，主站按内容撑开，避免「框中框」双滚动条 */
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (!d || d.mxm !== 'height') return;
+    var f = document.getElementById('mxmFrame');
+    if (!f || !(d.h > 200)) return;
+    f.style.height = Math.max(560, Math.min(4000, d.h + 6)) + 'px';
+  });
+
   function renderClockMain() {
     var wrap = el('page-clock');
     if (!wrap) return;
@@ -25537,6 +25577,10 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     var d = clockDeg(_clock.h, _clock.m);
     wrap.innerHTML =
       '<div class="content-section-title">🕐 认识时钟 <span class="sub">整点 / 半点 / 分钟</span></div>' +
+      '<div class="mxm-tools">' +
+        '<button type="button" class="mxm-tool-btn" data-mxm="clock">🎲 随机出题 · 认读练习</button>' +
+        '<button type="button" class="mxm-tool-btn ghost" data-mxm="ubank">📥 导入要练的时刻</button>' +
+      '</div>' +
       '<div class="clock-wrap page-module">' +
         '<div class="clock-face">' + marks +
           '<div class="clock-hand clock-hour" style="transform:rotate(' + d.hd + 'deg)"></div>' +
@@ -25556,6 +25600,10 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     bindClock(wrap);
   }
   function bindClock(wrap) {
+    var tb = wrap.querySelectorAll('[data-mxm]');
+    Array.prototype.forEach.call(tb, function (b) {
+      b.addEventListener('click', function () { mxmOpen(b.getAttribute('data-mxm')); });
+    });
     var pres = wrap.querySelector('#clock-presets');
     if (!pres) return;
     pres.addEventListener('click', function (e) {
@@ -27150,6 +27198,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     }
 
     /* [资源中心#358-阶段二] 模式三：网盘链接粘贴（全员可用，仅存本地） */
+    var step3 = page.querySelector('div[style*="模式三"]') || page.querySelector('#res-link-row') && page.querySelector('#res-link-row').previousElementSibling;
     var linkRow = page.querySelector('#res-link-row');
     var linkInput = page.querySelector('#res-link-input');
     var linkBtn = page.querySelector('#res-btn-link');
@@ -28911,11 +28960,14 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
 
   /* —— 本地演示核销(不入云)：示例码表（仅本地/未连云时生效） —— */
   var DEMO_CODES = {
-    'DEMO2026MX01234A': { vip: 0 },    // 普通码    /* [1024投稿安全修复] 示例 VIP 码已移除 */
+    'DEMO2026MX01234A': { vip: 0 },    // 普通码
+    'MXVIP2026000000A': { vip: 1 }     // VIP码
   };
   /* —— 永久测试码（开发者反复测试用，云端模式也可本地放行）——
      不绑定设备上限、可反复激活，专供测试。正式发布请走云端核销。 */
-  var TEST_CODES = {};  /* [1024投稿安全修复] 永久测试码已移除，正式卡密一律走云端核销 */
+  var TEST_CODES = {
+    'MENGXINGTEST0001': { vip: 1 }     // 永久测试码（VIP全功能）
+  };
   function localRedeem(code, devId) {
     var c = (code || '').trim();
     if (!/^[!-~]{16,}$/.test(c)) return Promise.resolve({ ok: false, msg: '请输入有效的卡密' });
@@ -29136,7 +29188,6 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       mxSignIn(acc, isEmail, pwd).then(function (j) {
         loginBtn.disabled = false; loginBtn.textContent = '登录';
         lsSet(STORAGE.activated, '1');
-        try { if (typeof window.mxApiProxy === 'function' && j && j.uid) { window.mxApiProxy('mxAdmin', { action: 'track', data: { cat: 'login', uid: j.uid, deviceId: (typeof window.deviceId === 'function') ? window.deviceId() : '' } }).catch(function () {}); } } catch (e) {}
         enterApp(!!(j && j.vip), '✅ 登录成功，欢迎回来！');
       }).catch(function (err) {
         loginBtn.disabled = false; loginBtn.textContent = '登录';
@@ -29556,11 +29607,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     if (uid) { window.__mx_uid__ = uid; return Promise.resolve(uid); }
     /* token 缺失/过期 → 清除 stale 状态 */
     window.__mx_uid__ = null;
-    /* [rootfix 2026-09-07] 旧逻辑只看 mx_token，但本函数下一行就会 removeItem('mx_token')，
-       于是「登录过期」只能被判定一次：第二次起 _hadTok=false → __mx_uid_none__='missing'
-       → 角标从「🔑 登录过期·点击重登」退化成「💾 仅本地」，用户彻底失去恢复入口。
-       改用持久化标记 mx_had_login 记录「本机曾经登录过」。 */
-    var _hadTok = false; try { _hadTok = !!localStorage.getItem('mx_token') || localStorage.getItem('mx_had_login') === '1'; } catch (e) {}
+    var _hadTok = false; try { _hadTok = !!localStorage.getItem('mx_token'); } catch (e) {}
     window.__mx_uid_none__ = _hadTok ? 'expired' : 'missing';   /* [badgefix] 记录原因供角标区分展示 */
     try { localStorage.removeItem('mx_token'); localStorage.removeItem('mx_user'); } catch (e) {}
     return Promise.resolve(null);
@@ -30483,7 +30530,7 @@ function downloadResourceFromCloud(resId) {
     /* [#418fix] 密码登录账号本地无卡密 code，但服务端 getVipStatus 支持按 uid 查；
        放开「无 code 即跳过」的早退，让这类账号也能看到过期横幅（避免「同步静默失败却不知原因」） */
     if (!code && !_uid) return;
-    window.mxApiProxy('getVipStatus', { code: code, uid: window.__mx_uid__ }).then(function (res) {
+    window.mxApiProxy('getVipStatus', { code: code, uid: window.__mx_uid__ || '' }).then(function (res) {
       /* [LOCK480] 名下有正式卡 → 回填卡种 formal（本地使用权永久保留），必须在 expire 早退之前 */
       if (res && res.ok && res.formal) { try { lsSet('mengxing_card_kind', 'formal'); } catch (eK) {} }
       if (!res || !res.ok || !res.expire_at) return;
@@ -31486,7 +31533,7 @@ function downloadResourceFromCloud(resId) {
 /* ===== 萌星宝宝 v2.4.0 增强（测试码登录记录面板） ===== */
 (function () {
   'use strict';
-  var TEST_CODE = '__REMOVED_1024__';  /* 测试码激活时显示测试面板 */
+  var TEST_CODE = 'MENGXINGTEST0001';  /* 测试码激活时显示测试面板 */
   var KEY_ALLOWED = 'mx_test_allowed';
   var KEY_LOG = 'mx_test_log';
   var KEY_CODE = 'mengxing_activated_code';
@@ -36080,7 +36127,7 @@ window.MX_SPRITE_COORDS = {
   if (window.console) console.log('[mx-pwa] SW / 版本更新 / 同步提醒模块加载完成 (http=' + IS_HTTP + ')');
 })();
 </script>
-<script id="mx-pool-index-data" type="application/json">{"ver":1,"ts":1789294175814,"base":"assets/","poolBase":"assets/pool/","count":124,"bytes":135404177,"items":[{"p":"audio/sprunki/sprunki_ensemble.mp3","n":"sprunki_ensemble.mp3","k":"sprunkiensemble","s":101189,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_fun_computer.mp3","n":"sprunki_fun_computer.mp3","k":"sprunkifuncomputer","s":65244,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_funbot.mp3","n":"sprunki_funbot.mp3","k":"sprunkifunbot","s":58139,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_gray.mp3","n":"sprunki_gray.mp3","k":"sprunkigray","s":114145,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_phase123.mp3","n":"sprunki_phase123.mp3","k":"sprunkiphase123","s":116235,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_pinki.mp3","n":"sprunki_pinki.mp3","k":"sprunkipinki","s":56049,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_simon.mp3","n":"sprunki_simon.mp3","k":"sprunkisimon","s":61065,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_sun_concerto.mp3","n":"sprunki_sun_concerto.mp3","k":"sprunkisunconcerto","s":88232,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_tree_fantasy.mp3","n":"sprunki_tree_fantasy.mp3","k":"sprunkitreefantasy","s":110384,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_wenda.mp3","n":"sprunki_wenda.mp3","k":"sprunkiwenda","s":102025,"t":"audio","z":"A"},{"p":"icons/apple-touch-icon.png","n":"apple-touch-icon.png","k":"appletouchicon","s":1646,"t":"image","z":"A"},{"p":"icons/icon-192.png","n":"icon-192.png","k":"icon192","s":1758,"t":"image","z":"A"},{"p":"icons/icon-512.png","n":"icon-512.png","k":"icon512","s":4532,"t":"image","z":"A"},{"p":"images/rhythm_chars_reference.webp","n":"rhythm_chars_reference.webp","k":"rhythmcharsreference","s":137570,"t":"image","z":"A"},{"p":"images/characters/ai山海经1.webp","n":"ai山海经1.webp","k":"ai山海经1","s":62210,"t":"image","z":"A"},{"p":"images/characters/ai山海经2.webp","n":"ai山海经2.webp","k":"ai山海经2","s":199726,"t":"image","z":"A"},{"p":"images/characters/rhythm_aolun.webp","n":"rhythm_aolun.webp","k":"rhythmaolun","s":55012,"t":"image","z":"A"},{"p":"images/characters/rhythm_aomu.webp","n":"rhythm_aomu.webp","k":"rhythmaomu","s":47928,"t":"image","z":"A"},{"p":"images/characters/rhythm_black.webp","n":"rhythm_black.webp","k":"rhythmblack","s":42338,"t":"image","z":"A"},{"p":"images/characters/rhythm_brude.webp","n":"rhythm_brude.webp","k":"rhythmbrude","s":58048,"t":"image","z":"A"},{"p":"images/characters/rhythm_dashu.webp","n":"rhythm_dashu.webp","k":"rhythmdashu","s":53808,"t":"image","z":"A"},{"p":"images/characters/rhythm_deprule.webp","n":"rhythm_deprule.webp","k":"rhythmdeprule","s":52396,"t":"image","z":"A"},{"p":"images/characters/rhythm_ganuode.webp","n":"rhythm_ganuode.webp","k":"rhythmganuode","s":5236,"t":"image","z":"A"},{"p":"images/characters/rhythm_greylei.webp","n":"rhythm_greylei.webp","k":"rhythmgreylei","s":39112,"t":"image","z":"A"},{"p":"images/characters/rhythm_jiewen.webp","n":"rhythm_jiewen.webp","k":"rhythmjiewen","s":46634,"t":"image","z":"A"},{"p":"images/characters/rhythm_kelake.webp","n":"rhythm_kelake.webp","k":"rhythmkelake","s":51240,"t":"image","z":"A"},{"p":"images/characters/rhythm_pcman.webp","n":"rhythm_pcman.webp","k":"rhythmpcman","s":54366,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_aolun.webp","n":"rhythm_rh_aolun.webp","k":"rhythmrhaolun","s":92824,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_aomu.webp","n":"rhythm_rh_aomu.webp","k":"rhythmrhaomu","s":66724,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_blake.webp","n":"rhythm_rh_blake.webp","k":"rhythmrhblake","s":63168,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_brude.webp","n":"rhythm_rh_brude.webp","k":"rhythmrhbrude","s":75658,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_clark.webp","n":"rhythm_rh_clark.webp","k":"rhythmrhclark","s":86472,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_depler.webp","n":"rhythm_rh_depler.webp","k":"rhythmrhdepler","s":79922,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_funbot.webp","n":"rhythm_rh_funbot.webp","k":"rhythmrhfunbot","s":108580,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_ganord.webp","n":"rhythm_rh_ganord.webp","k":"rhythmrhganord","s":75610,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_gelei.webp","n":"rhythm_rh_gelei.webp","k":"rhythmrhgelei","s":72152,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_jiewen.webp","n":"rhythm_rh_jiewen.webp","k":"rhythmrhjiewen","s":72528,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_pc.webp","n":"rhythm_rh_pc.webp","k":"rhythmrhpc","s":89002,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_ruidi.webp","n":"rhythm_rh_ruidi.webp","k":"rhythmrhruidi","s":71660,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_shouji.webp","n":"rhythm_rh_shouji.webp","k":"rhythmrhshouji","s":8108,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_sun.webp","n":"rhythm_rh_sun.webp","k":"rhythmrhsun","s":86528,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_tanu.webp","n":"rhythm_rh_tanu.webp","k":"rhythmrhtanu","s":80628,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_tengxuan.webp","n":"rhythm_rh_tengxuan.webp","k":"rhythmrhtengxuan","s":117626,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_tree.webp","n":"rhythm_rh_tree.webp","k":"rhythmrhtree","s":75646,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_wenda.webp","n":"rhythm_rh_wenda.webp","k":"rhythmrhwenda","s":72334,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_xiaotian.webp","n":"rhythm_rh_xiaotian.webp","k":"rhythmrhxiaotian","s":86868,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_ximeng.webp","n":"rhythm_rh_ximeng.webp","k":"rhythmrhximeng","s":93868,"t":"image","z":"A"},{"p":"images/characters/rhythm_robot.webp","n":"rhythm_robot.webp","k":"rhythmrobot","s":66354,"t":"image","z":"A"},{"p":"images/characters/rhythm_ruidi.webp","n":"rhythm_ruidi.webp","k":"rhythmruidi","s":44700,"t":"image","z":"A"},{"p":"images/characters/rhythm_shouji.webp","n":"rhythm_shouji.webp","k":"rhythmshouji","s":46240,"t":"image","z":"A"},{"p":"images/characters/rhythm_simon.webp","n":"rhythm_simon.webp","k":"rhythmsimon","s":42800,"t":"image","z":"A"},{"p":"images/characters/rhythm_sunman.webp","n":"rhythm_sunman.webp","k":"rhythmsunman","s":50128,"t":"image","z":"A"},{"p":"images/characters/rhythm_tanu.webp","n":"rhythm_tanu.webp","k":"rhythmtanu","s":51298,"t":"image","z":"A"},{"p":"images/characters/rhythm_tengxuan.webp","n":"rhythm_tengxuan.webp","k":"rhythmtengxuan","s":75082,"t":"image","z":"A"},{"p":"images/characters/rhythm_wenda.webp","n":"rhythm_wenda.webp","k":"rhythmwenda","s":37796,"t":"image","z":"A"},{"p":"images/characters/rhythm_xiaotian.webp","n":"rhythm_xiaotian.webp","k":"rhythmxiaotian","s":46584,"t":"image","z":"A"},{"p":"images/characters/sprite_coords.json","n":"sprite_coords.json","k":"spritecoords","s":9368,"t":"json","z":"A"},{"p":"images/characters/节奏盒子.webp","n":"节奏盒子.webp","k":"节奏盒子","s":190616,"t":"image","z":"A"},{"p":"images/literacy/识字启蒙200字_p05.png","n":"识字启蒙200字_p05.png","k":"识字启蒙200字p05","s":111446,"t":"image","z":"A"},{"p":"images/shanhai/sh_banana.webp","n":"sh_banana.webp","k":"shbanana","s":37728,"t":"image","z":"A"},{"p":"images/shanhai/sh_bigfoot.webp","n":"sh_bigfoot.webp","k":"shbigfoot","s":9334,"t":"image","z":"A"},{"p":"images/shanhai/sh_bird.webp","n":"sh_bird.webp","k":"shbird","s":9648,"t":"image","z":"A"},{"p":"images/shanhai/sh_bomber.webp","n":"sh_bomber.webp","k":"shbomber","s":10746,"t":"image","z":"A"},{"p":"images/shanhai/sh_camel.webp","n":"sh_camel.webp","k":"shcamel","s":9594,"t":"image","z":"A"},{"p":"images/shanhai/sh_capybara.webp","n":"sh_capybara.webp","k":"shcapybara","s":84444,"t":"image","z":"A"},{"p":"images/shanhai/sh_catfish.webp","n":"sh_catfish.webp","k":"shcatfish","s":9660,"t":"image","z":"A"},{"p":"images/shanhai/sh_cow.webp","n":"sh_cow.webp","k":"shcow","s":9722,"t":"image","z":"A"},{"p":"images/shanhai/sh_croco.webp","n":"sh_croco.webp","k":"shcroco","s":12874,"t":"image","z":"A"},{"p":"images/shanhai/sh_crocoboy.webp","n":"sh_crocoboy.webp","k":"shcrocoboy","s":9544,"t":"image","z":"A"},{"p":"images/shanhai/sh_deer.webp","n":"sh_deer.webp","k":"shdeer","s":9582,"t":"image","z":"A"},{"p":"images/shanhai/sh_elephant.webp","n":"sh_elephant.webp","k":"shelephant","s":11728,"t":"image","z":"A"},{"p":"images/shanhai/sh_fish.webp","n":"sh_fish.webp","k":"shfish","s":8898,"t":"image","z":"A"},{"p":"images/shanhai/sh_gorilla.webp","n":"sh_gorilla.webp","k":"shgorilla","s":12650,"t":"image","z":"A"},{"p":"images/shanhai/sh_gorilla3.webp","n":"sh_gorilla3.webp","k":"shgorilla3","s":12980,"t":"image","z":"A"},{"p":"images/shanhai/sh_hippo.webp","n":"sh_hippo.webp","k":"shhippo","s":9408,"t":"image","z":"A"},{"p":"images/shanhai/sh_honey.webp","n":"sh_honey.webp","k":"shhoney","s":10154,"t":"image","z":"A"},{"p":"images/shanhai/sh_melondeer.webp","n":"sh_melondeer.webp","k":"shmelondeer","s":11662,"t":"image","z":"A"},{"p":"images/shanhai/sh_mouse.webp","n":"sh_mouse.webp","k":"shmouse","s":10470,"t":"image","z":"A"},{"p":"images/shanhai/sh_ninja.webp","n":"sh_ninja.webp","k":"shninja","s":10472,"t":"image","z":"A"},{"p":"images/shanhai/sh_octopus.webp","n":"sh_octopus.webp","k":"shoctopus","s":11524,"t":"image","z":"A"},{"p":"images/shanhai/sh_peach.webp","n":"sh_peach.webp","k":"shpeach","s":9686,"t":"image","z":"A"},{"p":"images/shanhai/sh_pig.webp","n":"sh_pig.webp","k":"shpig","s":12876,"t":"image","z":"A"},{"p":"images/shanhai/sh_salt.webp","n":"sh_salt.webp","k":"shsalt","s":9592,"t":"image","z":"A"},{"p":"images/shanhai/sh_shark.webp","n":"sh_shark.webp","k":"shshark","s":12444,"t":"image","z":"A"},{"p":"images/shanhai/sh_stick.webp","n":"sh_stick.webp","k":"shstick","s":6958,"t":"image","z":"A"},{"p":"images/shanhai/sh_strawberry.webp","n":"sh_strawberry.webp","k":"shstrawberry","s":9756,"t":"image","z":"A"},{"p":"images/shanhai/sh_teacup.webp","n":"sh_teacup.webp","k":"shteacup","s":8906,"t":"image","z":"A"},{"p":"images/shanhai/sh_teapot.webp","n":"sh_teapot.webp","k":"shteapot","s":10428,"t":"image","z":"A"},{"p":"images/shanhai/sh_tire.webp","n":"sh_tire.webp","k":"shtire","s":9166,"t":"image","z":"A"},{"p":"images/shanhai/sh_zebra.webp","n":"sh_zebra.webp","k":"shzebra","s":14144,"t":"image","z":"A"},{"p":"images/stage/rhythm_stage_bg.svg","n":"rhythm_stage_bg.svg","k":"rhythmstagebg","s":3432,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0001.webp","n":"IMAG0001.webp","k":"imag0001","s":530640,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0002.webp","n":"IMAG0002.webp","k":"imag0002","s":143582,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0004.webp","n":"IMAG0004.webp","k":"imag0004","s":2332994,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0005.webp","n":"IMAG0005.webp","k":"imag0005","s":2444282,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0006.webp","n":"IMAG0006.webp","k":"imag0006","s":2777522,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0007.webp","n":"IMAG0007.webp","k":"imag0007","s":2080450,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0008.webp","n":"IMAG0008.webp","k":"imag0008","s":1792410,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0009.webp","n":"IMAG0009.webp","k":"imag0009","s":2333012,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0010.webp","n":"IMAG0010.webp","k":"imag0010","s":2119552,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0011.webp","n":"IMAG0011.webp","k":"imag0011","s":2126102,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0012.webp","n":"IMAG0012.webp","k":"imag0012","s":1759798,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0013.webp","n":"IMAG0013.webp","k":"imag0013","s":2837552,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0014.webp","n":"IMAG0014.webp","k":"imag0014","s":2870038,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0015.webp","n":"IMAG0015.webp","k":"imag0015","s":2026956,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0016.webp","n":"IMAG0016.webp","k":"imag0016","s":2049494,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0017.webp","n":"IMAG0017.webp","k":"imag0017","s":1078218,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0018.webp","n":"IMAG0018.webp","k":"imag0018","s":1180546,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0019.webp","n":"IMAG0019.webp","k":"imag0019","s":242022,"t":"image","z":"A"},{"p":"pdf/english/level10.pdf","n":"level10.pdf","k":"level10","s":1229439,"t":"pdf","z":"A"},{"p":"pdf/english/自然拼读学习法_游戏10.pdf","n":"自然拼读学习法_游戏10.pdf","k":"自然拼读学习法游戏10","s":1104898,"t":"pdf","z":"A"},{"p":"pdf/lchinese/理解240句小古文.pdf","n":"理解240句小古文.pdf","k":"理解240句小古文","s":1245354,"t":"pdf","z":"A"},{"p":"pdf/literacy/转盘部首.pdf","n":"转盘部首.pdf","k":"转盘部首","s":447766,"t":"pdf","z":"A"},{"p":"pdf/math/摩比爱数学_萌芽篇1.pdf","n":"摩比爱数学_萌芽篇1.pdf","k":"摩比爱数学萌芽篇1","s":32444279,"t":"pdf","z":"A"},{"p":"pdf/math/第三关_破十法.pdf","n":"第三关_破十法.pdf","k":"第三关破十法","s":1352902,"t":"pdf","z":"A"},{"p":"pdf/pinyin/前鼻韵母.pdf","n":"前鼻韵母.pdf","k":"前鼻韵母","s":1571626,"t":"pdf","z":"A"},{"p":"pdf/pinyin/单韵母.pdf","n":"单韵母.pdf","k":"单韵母","s":1779421,"t":"pdf","z":"A"},{"p":"pdf/pinyin/后鼻韵母.pdf","n":"后鼻韵母.pdf","k":"后鼻韵母","s":1174406,"t":"pdf","z":"A"},{"p":"pdf/pinyin/复韵母.pdf","n":"复韵母.pdf","k":"复韵母","s":2444887,"t":"pdf","z":"A"},{"p":"pdf/pinyin/幼小衔接拼音专项汇总.pdf","n":"幼小衔接拼音专项汇总.pdf","k":"幼小衔接拼音专项汇总","s":1571180,"t":"pdf","z":"A"},{"p":"pdf/pinyin/拼音77首.pdf","n":"拼音77首.pdf","k":"拼音77首","s":27734599,"t":"pdf","z":"A"},{"p":"pdf/pinyin/拼音复韵母+鼻韵母+整体认读拼音.pdf","n":"拼音复韵母+鼻韵母+整体认读拼音.pdf","k":"拼音复韵母鼻韵母整体认读拼音","s":5964031,"t":"pdf","z":"A"},{"p":"pdf/story/保罗大叔分比萨绘本.ppt","n":"保罗大叔分比萨绘本.ppt","k":"保罗大叔分比萨绘本","s":17714688,"t":"ppt","z":"A"},{"p":"pdf/workbook/练习1_回答问题找不同_p4.webp","n":"练习1_回答问题找不同_p4.webp","k":"练习1回答问题找不同p4","s":334736,"t":"image","z":"A"}]}</script>
+<script id="mx-pool-index-data" type="application/json">{"ver":1,"ts":1789350581245,"base":"assets/","poolBase":"assets/pool/","count":124,"bytes":135404177,"items":[{"p":"audio/sprunki/sprunki_ensemble.mp3","n":"sprunki_ensemble.mp3","k":"sprunkiensemble","s":101189,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_fun_computer.mp3","n":"sprunki_fun_computer.mp3","k":"sprunkifuncomputer","s":65244,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_funbot.mp3","n":"sprunki_funbot.mp3","k":"sprunkifunbot","s":58139,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_gray.mp3","n":"sprunki_gray.mp3","k":"sprunkigray","s":114145,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_phase123.mp3","n":"sprunki_phase123.mp3","k":"sprunkiphase123","s":116235,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_pinki.mp3","n":"sprunki_pinki.mp3","k":"sprunkipinki","s":56049,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_simon.mp3","n":"sprunki_simon.mp3","k":"sprunkisimon","s":61065,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_sun_concerto.mp3","n":"sprunki_sun_concerto.mp3","k":"sprunkisunconcerto","s":88232,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_tree_fantasy.mp3","n":"sprunki_tree_fantasy.mp3","k":"sprunkitreefantasy","s":110384,"t":"audio","z":"A"},{"p":"audio/sprunki/sprunki_wenda.mp3","n":"sprunki_wenda.mp3","k":"sprunkiwenda","s":102025,"t":"audio","z":"A"},{"p":"icons/apple-touch-icon.png","n":"apple-touch-icon.png","k":"appletouchicon","s":1646,"t":"image","z":"A"},{"p":"icons/icon-192.png","n":"icon-192.png","k":"icon192","s":1758,"t":"image","z":"A"},{"p":"icons/icon-512.png","n":"icon-512.png","k":"icon512","s":4532,"t":"image","z":"A"},{"p":"images/rhythm_chars_reference.webp","n":"rhythm_chars_reference.webp","k":"rhythmcharsreference","s":137570,"t":"image","z":"A"},{"p":"images/characters/ai山海经1.webp","n":"ai山海经1.webp","k":"ai山海经1","s":62210,"t":"image","z":"A"},{"p":"images/characters/ai山海经2.webp","n":"ai山海经2.webp","k":"ai山海经2","s":199726,"t":"image","z":"A"},{"p":"images/characters/rhythm_aolun.webp","n":"rhythm_aolun.webp","k":"rhythmaolun","s":55012,"t":"image","z":"A"},{"p":"images/characters/rhythm_aomu.webp","n":"rhythm_aomu.webp","k":"rhythmaomu","s":47928,"t":"image","z":"A"},{"p":"images/characters/rhythm_black.webp","n":"rhythm_black.webp","k":"rhythmblack","s":42338,"t":"image","z":"A"},{"p":"images/characters/rhythm_brude.webp","n":"rhythm_brude.webp","k":"rhythmbrude","s":58048,"t":"image","z":"A"},{"p":"images/characters/rhythm_dashu.webp","n":"rhythm_dashu.webp","k":"rhythmdashu","s":53808,"t":"image","z":"A"},{"p":"images/characters/rhythm_deprule.webp","n":"rhythm_deprule.webp","k":"rhythmdeprule","s":52396,"t":"image","z":"A"},{"p":"images/characters/rhythm_ganuode.webp","n":"rhythm_ganuode.webp","k":"rhythmganuode","s":5236,"t":"image","z":"A"},{"p":"images/characters/rhythm_greylei.webp","n":"rhythm_greylei.webp","k":"rhythmgreylei","s":39112,"t":"image","z":"A"},{"p":"images/characters/rhythm_jiewen.webp","n":"rhythm_jiewen.webp","k":"rhythmjiewen","s":46634,"t":"image","z":"A"},{"p":"images/characters/rhythm_kelake.webp","n":"rhythm_kelake.webp","k":"rhythmkelake","s":51240,"t":"image","z":"A"},{"p":"images/characters/rhythm_pcman.webp","n":"rhythm_pcman.webp","k":"rhythmpcman","s":54366,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_aolun.webp","n":"rhythm_rh_aolun.webp","k":"rhythmrhaolun","s":92824,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_aomu.webp","n":"rhythm_rh_aomu.webp","k":"rhythmrhaomu","s":66724,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_blake.webp","n":"rhythm_rh_blake.webp","k":"rhythmrhblake","s":63168,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_brude.webp","n":"rhythm_rh_brude.webp","k":"rhythmrhbrude","s":75658,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_clark.webp","n":"rhythm_rh_clark.webp","k":"rhythmrhclark","s":86472,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_depler.webp","n":"rhythm_rh_depler.webp","k":"rhythmrhdepler","s":79922,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_funbot.webp","n":"rhythm_rh_funbot.webp","k":"rhythmrhfunbot","s":108580,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_ganord.webp","n":"rhythm_rh_ganord.webp","k":"rhythmrhganord","s":75610,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_gelei.webp","n":"rhythm_rh_gelei.webp","k":"rhythmrhgelei","s":72152,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_jiewen.webp","n":"rhythm_rh_jiewen.webp","k":"rhythmrhjiewen","s":72528,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_pc.webp","n":"rhythm_rh_pc.webp","k":"rhythmrhpc","s":89002,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_ruidi.webp","n":"rhythm_rh_ruidi.webp","k":"rhythmrhruidi","s":71660,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_shouji.webp","n":"rhythm_rh_shouji.webp","k":"rhythmrhshouji","s":8108,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_sun.webp","n":"rhythm_rh_sun.webp","k":"rhythmrhsun","s":86528,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_tanu.webp","n":"rhythm_rh_tanu.webp","k":"rhythmrhtanu","s":80628,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_tengxuan.webp","n":"rhythm_rh_tengxuan.webp","k":"rhythmrhtengxuan","s":117626,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_tree.webp","n":"rhythm_rh_tree.webp","k":"rhythmrhtree","s":75646,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_wenda.webp","n":"rhythm_rh_wenda.webp","k":"rhythmrhwenda","s":72334,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_xiaotian.webp","n":"rhythm_rh_xiaotian.webp","k":"rhythmrhxiaotian","s":86868,"t":"image","z":"A"},{"p":"images/characters/rhythm_rh_ximeng.webp","n":"rhythm_rh_ximeng.webp","k":"rhythmrhximeng","s":93868,"t":"image","z":"A"},{"p":"images/characters/rhythm_robot.webp","n":"rhythm_robot.webp","k":"rhythmrobot","s":66354,"t":"image","z":"A"},{"p":"images/characters/rhythm_ruidi.webp","n":"rhythm_ruidi.webp","k":"rhythmruidi","s":44700,"t":"image","z":"A"},{"p":"images/characters/rhythm_shouji.webp","n":"rhythm_shouji.webp","k":"rhythmshouji","s":46240,"t":"image","z":"A"},{"p":"images/characters/rhythm_simon.webp","n":"rhythm_simon.webp","k":"rhythmsimon","s":42800,"t":"image","z":"A"},{"p":"images/characters/rhythm_sunman.webp","n":"rhythm_sunman.webp","k":"rhythmsunman","s":50128,"t":"image","z":"A"},{"p":"images/characters/rhythm_tanu.webp","n":"rhythm_tanu.webp","k":"rhythmtanu","s":51298,"t":"image","z":"A"},{"p":"images/characters/rhythm_tengxuan.webp","n":"rhythm_tengxuan.webp","k":"rhythmtengxuan","s":75082,"t":"image","z":"A"},{"p":"images/characters/rhythm_wenda.webp","n":"rhythm_wenda.webp","k":"rhythmwenda","s":37796,"t":"image","z":"A"},{"p":"images/characters/rhythm_xiaotian.webp","n":"rhythm_xiaotian.webp","k":"rhythmxiaotian","s":46584,"t":"image","z":"A"},{"p":"images/characters/sprite_coords.json","n":"sprite_coords.json","k":"spritecoords","s":9368,"t":"json","z":"A"},{"p":"images/characters/节奏盒子.webp","n":"节奏盒子.webp","k":"节奏盒子","s":190616,"t":"image","z":"A"},{"p":"images/literacy/识字启蒙200字_p05.png","n":"识字启蒙200字_p05.png","k":"识字启蒙200字p05","s":111446,"t":"image","z":"A"},{"p":"images/shanhai/sh_banana.webp","n":"sh_banana.webp","k":"shbanana","s":37728,"t":"image","z":"A"},{"p":"images/shanhai/sh_bigfoot.webp","n":"sh_bigfoot.webp","k":"shbigfoot","s":9334,"t":"image","z":"A"},{"p":"images/shanhai/sh_bird.webp","n":"sh_bird.webp","k":"shbird","s":9648,"t":"image","z":"A"},{"p":"images/shanhai/sh_bomber.webp","n":"sh_bomber.webp","k":"shbomber","s":10746,"t":"image","z":"A"},{"p":"images/shanhai/sh_camel.webp","n":"sh_camel.webp","k":"shcamel","s":9594,"t":"image","z":"A"},{"p":"images/shanhai/sh_capybara.webp","n":"sh_capybara.webp","k":"shcapybara","s":84444,"t":"image","z":"A"},{"p":"images/shanhai/sh_catfish.webp","n":"sh_catfish.webp","k":"shcatfish","s":9660,"t":"image","z":"A"},{"p":"images/shanhai/sh_cow.webp","n":"sh_cow.webp","k":"shcow","s":9722,"t":"image","z":"A"},{"p":"images/shanhai/sh_croco.webp","n":"sh_croco.webp","k":"shcroco","s":12874,"t":"image","z":"A"},{"p":"images/shanhai/sh_crocoboy.webp","n":"sh_crocoboy.webp","k":"shcrocoboy","s":9544,"t":"image","z":"A"},{"p":"images/shanhai/sh_deer.webp","n":"sh_deer.webp","k":"shdeer","s":9582,"t":"image","z":"A"},{"p":"images/shanhai/sh_elephant.webp","n":"sh_elephant.webp","k":"shelephant","s":11728,"t":"image","z":"A"},{"p":"images/shanhai/sh_fish.webp","n":"sh_fish.webp","k":"shfish","s":8898,"t":"image","z":"A"},{"p":"images/shanhai/sh_gorilla.webp","n":"sh_gorilla.webp","k":"shgorilla","s":12650,"t":"image","z":"A"},{"p":"images/shanhai/sh_gorilla3.webp","n":"sh_gorilla3.webp","k":"shgorilla3","s":12980,"t":"image","z":"A"},{"p":"images/shanhai/sh_hippo.webp","n":"sh_hippo.webp","k":"shhippo","s":9408,"t":"image","z":"A"},{"p":"images/shanhai/sh_honey.webp","n":"sh_honey.webp","k":"shhoney","s":10154,"t":"image","z":"A"},{"p":"images/shanhai/sh_melondeer.webp","n":"sh_melondeer.webp","k":"shmelondeer","s":11662,"t":"image","z":"A"},{"p":"images/shanhai/sh_mouse.webp","n":"sh_mouse.webp","k":"shmouse","s":10470,"t":"image","z":"A"},{"p":"images/shanhai/sh_ninja.webp","n":"sh_ninja.webp","k":"shninja","s":10472,"t":"image","z":"A"},{"p":"images/shanhai/sh_octopus.webp","n":"sh_octopus.webp","k":"shoctopus","s":11524,"t":"image","z":"A"},{"p":"images/shanhai/sh_peach.webp","n":"sh_peach.webp","k":"shpeach","s":9686,"t":"image","z":"A"},{"p":"images/shanhai/sh_pig.webp","n":"sh_pig.webp","k":"shpig","s":12876,"t":"image","z":"A"},{"p":"images/shanhai/sh_salt.webp","n":"sh_salt.webp","k":"shsalt","s":9592,"t":"image","z":"A"},{"p":"images/shanhai/sh_shark.webp","n":"sh_shark.webp","k":"shshark","s":12444,"t":"image","z":"A"},{"p":"images/shanhai/sh_stick.webp","n":"sh_stick.webp","k":"shstick","s":6958,"t":"image","z":"A"},{"p":"images/shanhai/sh_strawberry.webp","n":"sh_strawberry.webp","k":"shstrawberry","s":9756,"t":"image","z":"A"},{"p":"images/shanhai/sh_teacup.webp","n":"sh_teacup.webp","k":"shteacup","s":8906,"t":"image","z":"A"},{"p":"images/shanhai/sh_teapot.webp","n":"sh_teapot.webp","k":"shteapot","s":10428,"t":"image","z":"A"},{"p":"images/shanhai/sh_tire.webp","n":"sh_tire.webp","k":"shtire","s":9166,"t":"image","z":"A"},{"p":"images/shanhai/sh_zebra.webp","n":"sh_zebra.webp","k":"shzebra","s":14144,"t":"image","z":"A"},{"p":"images/stage/rhythm_stage_bg.svg","n":"rhythm_stage_bg.svg","k":"rhythmstagebg","s":3432,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0001.webp","n":"IMAG0001.webp","k":"imag0001","s":530640,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0002.webp","n":"IMAG0002.webp","k":"imag0002","s":143582,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0004.webp","n":"IMAG0004.webp","k":"imag0004","s":2332994,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0005.webp","n":"IMAG0005.webp","k":"imag0005","s":2444282,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0006.webp","n":"IMAG0006.webp","k":"imag0006","s":2777522,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0007.webp","n":"IMAG0007.webp","k":"imag0007","s":2080450,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0008.webp","n":"IMAG0008.webp","k":"imag0008","s":1792410,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0009.webp","n":"IMAG0009.webp","k":"imag0009","s":2333012,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0010.webp","n":"IMAG0010.webp","k":"imag0010","s":2119552,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0011.webp","n":"IMAG0011.webp","k":"imag0011","s":2126102,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0012.webp","n":"IMAG0012.webp","k":"imag0012","s":1759798,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0013.webp","n":"IMAG0013.webp","k":"imag0013","s":2837552,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0014.webp","n":"IMAG0014.webp","k":"imag0014","s":2870038,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0015.webp","n":"IMAG0015.webp","k":"imag0015","s":2026956,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0016.webp","n":"IMAG0016.webp","k":"imag0016","s":2049494,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0017.webp","n":"IMAG0017.webp","k":"imag0017","s":1078218,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0018.webp","n":"IMAG0018.webp","k":"imag0018","s":1180546,"t":"image","z":"A"},{"p":"images/story/保罗大叔分比萨/IMAG0019.webp","n":"IMAG0019.webp","k":"imag0019","s":242022,"t":"image","z":"A"},{"p":"pdf/english/level10.pdf","n":"level10.pdf","k":"level10","s":1229439,"t":"pdf","z":"A"},{"p":"pdf/english/自然拼读学习法_游戏10.pdf","n":"自然拼读学习法_游戏10.pdf","k":"自然拼读学习法游戏10","s":1104898,"t":"pdf","z":"A"},{"p":"pdf/lchinese/理解240句小古文.pdf","n":"理解240句小古文.pdf","k":"理解240句小古文","s":1245354,"t":"pdf","z":"A"},{"p":"pdf/literacy/转盘部首.pdf","n":"转盘部首.pdf","k":"转盘部首","s":447766,"t":"pdf","z":"A"},{"p":"pdf/math/摩比爱数学_萌芽篇1.pdf","n":"摩比爱数学_萌芽篇1.pdf","k":"摩比爱数学萌芽篇1","s":32444279,"t":"pdf","z":"A"},{"p":"pdf/math/第三关_破十法.pdf","n":"第三关_破十法.pdf","k":"第三关破十法","s":1352902,"t":"pdf","z":"A"},{"p":"pdf/pinyin/前鼻韵母.pdf","n":"前鼻韵母.pdf","k":"前鼻韵母","s":1571626,"t":"pdf","z":"A"},{"p":"pdf/pinyin/单韵母.pdf","n":"单韵母.pdf","k":"单韵母","s":1779421,"t":"pdf","z":"A"},{"p":"pdf/pinyin/后鼻韵母.pdf","n":"后鼻韵母.pdf","k":"后鼻韵母","s":1174406,"t":"pdf","z":"A"},{"p":"pdf/pinyin/复韵母.pdf","n":"复韵母.pdf","k":"复韵母","s":2444887,"t":"pdf","z":"A"},{"p":"pdf/pinyin/幼小衔接拼音专项汇总.pdf","n":"幼小衔接拼音专项汇总.pdf","k":"幼小衔接拼音专项汇总","s":1571180,"t":"pdf","z":"A"},{"p":"pdf/pinyin/拼音77首.pdf","n":"拼音77首.pdf","k":"拼音77首","s":27734599,"t":"pdf","z":"A"},{"p":"pdf/pinyin/拼音复韵母+鼻韵母+整体认读拼音.pdf","n":"拼音复韵母+鼻韵母+整体认读拼音.pdf","k":"拼音复韵母鼻韵母整体认读拼音","s":5964031,"t":"pdf","z":"A"},{"p":"pdf/story/保罗大叔分比萨绘本.ppt","n":"保罗大叔分比萨绘本.ppt","k":"保罗大叔分比萨绘本","s":17714688,"t":"ppt","z":"A"},{"p":"pdf/workbook/练习1_回答问题找不同_p4.webp","n":"练习1_回答问题找不同_p4.webp","k":"练习1回答问题找不同p4","s":334736,"t":"image","z":"A"}]}</script>
 <script id="mx-pomoplus">
 /* =============================================================
    #450 番茄时钟 · 全模块学习计时（2026-09-15）
@@ -36112,7 +36159,7 @@ window.MX_SPRITE_COORDS = {
     shanhai: '🌈 AI山海经', rhythm: '🎵 节奏盒子',
     'page-games': '🎮 游戏互动大厅', 'page-pinyin': '🔤 拼音拼读', 'page-literacy': '✍️ 识字启蒙',
     'page-poem': '📜 古诗', 'page-story': '📚 绘本', 'page-abc': '🔠 英文字母',
-    'page-phonics': '🗣️ 自然拼读', 'page-algo': '➕ 数学思维', 'page-maththink': '🧠 认知拓展',
+    'page-phonics': '🗣️ 自然拼读', 'page-algo': '➕ 数学思维', 'page-maththink': '🧠 认知拓展', 'page-math': '🧮 数学乐园',
     'page-listen': '🎧 熏听', 'page-listen-schedule': '🎧 熏听排期', 'page-daily': '🌟 日常表现',
     'page-shop': '⭐ 积分兑换', 'page-gacha': '🎁 盲盒卡牌', 'page-achievements': '🏆 成就墙',
     'page-pet': '🐾 宠物养成', 'page-mall': '🏪 萌星好物',

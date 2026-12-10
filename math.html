@@ -18,57 +18,72 @@ body{
   background:linear-gradient(180deg,#eef7e2 0%,#fdfbf2 45%,#f7fbf1 100%);
   color:var(--ink);-webkit-font-smoothing:antialiased;
 }
-.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:16px 18px 26px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:14px 16px 22px}
+/* 被主站 iframe 内嵌时不要撑满 100vh，否则高度会「自锁」导致底部选项被切 */
+html.mx-embed .app{min-height:0;padding-bottom:14px}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.brand{display:flex;align-items:center;gap:8px}
-.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--green-d));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}
-.title{font-size:19px;font-weight:800;letter-spacing:.4px}
-.stars{background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 13px;font-weight:800;font-size:14px;box-shadow:0 2px 0 #e3eed5}
-.sec{font-size:13px;color:var(--ink2);margin:18px 0 10px;font-weight:800;display:flex;align-items:center;gap:7px}
-.sec:before{content:"";width:6px;height:15px;border-radius:3px;background:var(--green)}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green-d));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}
+.title{font-size:23px;font-weight:800;letter-spacing:.4px}
+.stars{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 15px;font-weight:800;font-size:16px;box-shadow:0 2px 0 #e3eed5}
+.sec{font-size:16px;color:var(--ink2);margin:18px 0 11px;font-weight:800;display:flex;align-items:center;gap:8px}
+.sec:before{content:"";width:7px;height:18px;border-radius:4px;background:var(--green)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:15px 12px 13px;text-align:center;box-shadow:var(--shadow);transition:transform .12s}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 12px 14px;text-align:center;box-shadow:var(--shadow);transition:transform .12s}
 .card:active{transform:scale(.965)}
-.card .ic{width:56px;height:56px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:#f2fae8;font-size:26px;font-weight:800;color:var(--green-d)}
-.card h3{font-size:14.5px;margin:0 0 5px;font-weight:800}
-.card p{font-size:11.5px;color:var(--ink2);margin:0 0 9px;line-height:1.45;height:33px;overflow:hidden}
-.tag{display:inline-block;font-size:11px;padding:3px 11px;border-radius:999px;background:#e8f5d8;color:#3f6b23;font-weight:800}
+.card .ic{width:64px;height:64px;margin:0 auto 10px;border-radius:19px;display:flex;align-items:center;justify-content:center;background:#f2fae8;font-size:30px;font-weight:800;color:var(--green-d)}
+.card h3{font-size:18px;margin:0 0 6px;font-weight:800}
+.card p{font-size:13px;color:var(--ink2);margin:0 0 10px;line-height:1.45;height:37px;overflow:hidden}
+.tag{display:inline-block;font-size:12.5px;padding:4px 12px;border-radius:999px;background:#e8f5d8;color:#3f6b23;font-weight:800}
 .tag.new{background:var(--yellow);color:#6b5300}
 .tag.dash{background:#fff;border:1.5px dashed var(--line);color:var(--ink2)}
 .card.bank{border-style:dashed;background:#fcfdf8}
 
-.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.xbtn{width:40px;height:40px;border-radius:13px;border:2px solid var(--line);background:#fff;font-size:19px;color:var(--ink2);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #e3eed5;flex:0 0 auto}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.xbtn{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:21px;color:var(--ink2);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #e3eed5;flex:0 0 auto}
 .dots{display:flex;gap:6px;flex:1;align-items:center}
-.dot{width:17px;height:9px;border-radius:5px;background:#e2ecd6;transition:.2s}
+.dot{width:19px;height:10px;border-radius:5px;background:#e2ecd6;transition:.2s}
 .dot.on{background:var(--yellow)}
 .dot.ok{background:var(--green)}
-.timer{flex:1;font-size:14px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:8px}
-.tbar{flex:1;height:10px;border-radius:6px;background:#e2ecd6;overflow:hidden}
+.timer{flex:1;font-size:17px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.tbar{flex:1;height:11px;border-radius:6px;background:#e2ecd6;overflow:hidden}
 .tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--yellow));width:100%;transition:width .3s linear}
 
-.bubble{background:#fff;border:2px solid var(--line);border-radius:16px;padding:11px 15px;font-size:13.5px;color:#3f5f2a;margin-bottom:8px;line-height:1.55;box-shadow:0 2px 0 #eaf3dd}
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;padding:6px 0}
-.eq{font-size:42px;font-weight:800;letter-spacing:2px;color:var(--ink);display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
-.ansbox{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:60px;border-radius:16px;background:#fff8d9;border:3px solid var(--yellow);color:#8a6a00}
+/* 气泡：文字放大 + 右侧朗读按钮 */
+.bubble{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-size:17px;color:#35521f;margin-bottom:8px;line-height:1.5;box-shadow:0 2px 0 #eaf3dd;display:flex;align-items:center;gap:10px}
+.bubble .bt{flex:1;font-weight:700}
+.speak{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#ffe97a,var(--yellow));border:2px solid #e0bf22;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #d8b71c;color:#6b5300}
+.speak:active{transform:translateY(2px);box-shadow:0 1px 0 #d8b71c}
+.speak.off{background:#f0f0ea;border-color:#dcdcd0;box-shadow:0 3px 0 #dcdcd0;color:#9a9a8e}
+
+/* 步骤提示条：明确「这一步该填哪个框」 */
+.step{display:inline-flex;align-items:center;gap:7px;background:#eef7e2;border:2px dashed var(--line);border-radius:999px;padding:5px 15px;font-size:14.5px;font-weight:800;color:#4a7a28;margin-bottom:6px}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;padding:4px 0}
+.eq{font-size:56px;font-weight:800;letter-spacing:2px;color:var(--ink);display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.ansbox{display:inline-flex;align-items:center;justify-content:center;min-width:82px;height:78px;border-radius:18px;background:#fff8d9;border:4px solid var(--yellow);color:#8a6a00}
+.ansbox.blink{animation:blk 1.1s ease-in-out infinite}
+.ansbox.wait{background:#fdfbef;border-color:#e9e1b9;color:#c3b98f}
+@keyframes blk{0%,100%{box-shadow:0 0 0 0 rgba(245,215,66,.65)}50%{box-shadow:0 0 0 9px rgba(245,215,66,0)}}
 .ansbox.ok{background:#e8f5d8;border-color:var(--green);color:#2f7d12}
-.subeq{font-size:15px;color:var(--ink2);margin-top:12px;font-weight:800;opacity:0;transition:.25s}
+.subeq{font-size:21px;color:#3f6b23;margin-top:14px;font-weight:800;opacity:0;transition:.25s}
 .subeq.show{opacity:1}
 
-.tree{position:relative;width:100%;max-width:330px;margin:16px auto 0;padding-top:4px}
-.tnode{width:58px;height:58px;border-radius:50%;border:3px solid var(--green);background:#fff;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800;box-shadow:0 3px 0 #e3eed5}
+.tree{position:relative;width:100%;max-width:340px;margin:10px auto 0;padding-top:2px}
+.tnode{width:64px;height:64px;border-radius:50%;border:3px solid var(--green);background:#fff;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:800;box-shadow:0 3px 0 #e3eed5}
 .tnode.top{margin:0 auto;background:#f7fdf0}
 .tnode.dash{border-style:dashed;border-color:#c3daa8;color:#a9bf92;background:#fcfdf8}
+.tnode.dash.blink{animation:blk2 1.1s ease-in-out infinite}
+@keyframes blk2{0%,100%{border-color:#c3daa8;box-shadow:0 0 0 0 rgba(126,200,80,.55)}50%{border-color:var(--green);box-shadow:0 0 0 9px rgba(126,200,80,0)}}
 .tnode.fill{background:#e8f5d8;border-color:var(--green);color:#2f7d12}
-.trow{display:flex;justify-content:space-between;margin-top:30px;padding:0 18px}
-.tlines{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:196px;height:34px}
+.trow{display:flex;justify-content:space-between;margin-top:26px;padding:0 20px}
+.tlines{position:absolute;left:50%;top:66px;transform:translateX(-50%);width:186px;height:34px}
 
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
 .opts.three{grid-template-columns:1fr 1fr 1fr}
-.opts.three .opt{font-size:21px}
-.opt{height:70px;border-radius:18px;border:2px solid var(--line);background:#fff;font-size:27px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #e3eed5;transition:transform .1s,background .15s;font-variant-numeric:tabular-nums}
+.opts.three .opt{font-size:24px}
+.opt{height:80px;border-radius:20px;border:2px solid var(--line);background:#fff;font-size:34px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #e3eed5;transition:transform .1s,background .15s;font-variant-numeric:tabular-nums}
 .opt:active{transform:translateY(3px);box-shadow:0 1px 0 #e3eed5}
 .opt.good{background:#e8f5d8;border-color:var(--green);color:#2f7d12;box-shadow:0 4px 0 #cfe8b8}
 .opt.bad{background:#ffecec;border-color:#f0a0a0;color:#b23a3a;box-shadow:0 4px 0 #f6d0d0;animation:sh .3s}
@@ -77,14 +92,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:2%;width:8px;height:13px;border-radius:2px;animation:fall 1.15s ease-out forwards}
 @keyframes fall{to{transform:translateY(300px) rotate(240deg);opacity:0}}
-.msg{font-size:12.5px;font-weight:800;margin-top:9px;min-height:18px}
+.msg{font-size:14.5px;font-weight:800;margin-top:9px;min-height:20px}
 .msg.ok{color:#2f7d12}
 .msg.err{color:#b23a3a}
 
-.result{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
-.big{font-size:56px;font-weight:800;color:var(--green-d)}
-.rline{font-size:14px;color:var(--ink2)}
-.btn{height:56px;border-radius:18px;background:linear-gradient(180deg,var(--green),var(--green-d));color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #3d7f26;padding:0 26px;margin-top:8px}
+.result{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px}
+.big{font-size:68px;font-weight:800;color:var(--green-d)}
+.rline{font-size:17px;color:var(--ink2)}
+.btn{height:62px;border-radius:20px;background:linear-gradient(180deg,var(--green),var(--green-d));color:#fff;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #3d7f26;padding:0 28px;margin-top:8px}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3d7f26}
 .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #e3eed5}
 .row{display:flex;gap:12px;margin-top:14px}
@@ -99,12 +114,34 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .plist{max-height:150px;overflow:auto;font-size:12.5px;line-height:1.9;color:var(--ink2);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
 .plist b{color:var(--ink)}
 .foot{font-size:11px;color:#8a9a80;text-align:center;line-height:1.8;margin-top:18px}
+
+/* 小屏（老机型 640~700 高）自动收紧，保证选项不用滚动就能看到 */
+@media (max-height:720px){
+  .app{padding:10px 14px 14px}
+  .bubble{font-size:15.5px;padding:9px 12px;margin-bottom:6px}
+  .speak{width:40px;height:40px;font-size:19px}
+  .step{font-size:13px;padding:4px 12px;margin-bottom:4px}
+  .stage{min-height:140px}
+  .eq{font-size:46px}
+  .ansbox{min-width:66px;height:62px;border-width:3px}
+  .subeq{font-size:17px;margin-top:8px}
+  .tree{margin-top:6px}
+  .tnode{width:54px;height:54px;font-size:25px}
+  .trow{margin-top:20px;padding:0 16px}
+  .tlines{top:56px;width:160px;height:28px}
+  .opt{height:66px;font-size:29px}
+  .opts{gap:9px;margin-top:9px}
+  .opts.three .opt{font-size:21px}
+  .big{font-size:56px}
+}
 </style>
 </head>
 <body>
 <div class="app" id="app"></div>
 <script>
 "use strict";
+/* [MATH1210M] 在 iframe 里时关掉 100vh 撑高，高度改由内容决定 */
+if(window.parent!==window){document.documentElement.className+=' mx-embed';}
 var $=function(s,r){return (r||document).querySelector(s);};
 function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
@@ -115,6 +152,16 @@ var LS={
 };
 var stars=LS.get('mx_math_stars',0);
 var UBANK=LS.get('mx_math_ubank',[]);
+/* [MATH1210C] 家长自建「时间题库」：要练哪几个时刻就导入哪几个，同样只存本机 */
+var CLOCKBANK=LS.get('mx_math_clockbank',[]);
+/* 从用户题库里筛出「纯算式」的题，供 60 秒口算闯关使用 */
+var RUSHPOOL=[];
+function refreshRushPool(){
+  RUSHPOOL=UBANK.filter(function(it){
+    return /^[\d\s+\-×÷*\/()（）]+$/.test(String(it.q))&&/^-?\d+(\.\d+)?$/.test(String(it.a));
+  });
+}
+refreshRushPool();
 
 /* ---------- 音效：Web Audio 程序化合成，零素材零版权 ---------- */
 var ac=null;
@@ -134,6 +181,53 @@ function tone(f,t0,dur,type,vol){
 function sfxOk(){tone(880,0,.12);tone(1174,.08,.16);}
 function sfxBad(){tone(196,0,.18,'triangle',.1);}
 function sfxWin(){[523,659,784,1046].forEach(function(f,i){tone(f,i*.1,.2);});}
+
+/* ---------- 朗读 [MATH1210R] ----------
+   红线 30 遵守方式：朗读只是「辅助通道」，题干文字始终完整显示、可独立作答；
+   系统没有语音合成时按钮直接置灰并提示家长读一遍，绝不假装能读。 */
+var TTS=(function(){
+  var ok=('speechSynthesis' in window)&&(typeof window.SpeechSynthesisUtterance==='function');
+  var voice=null;
+  function pick(){
+    try{
+      var vs=window.speechSynthesis.getVoices()||[];
+      for(var i=0;i<vs.length;i++){if(/^zh/i.test(vs[i].lang)){voice=vs[i];return;}}
+    }catch(e){}
+  }
+  if(ok){pick();try{window.speechSynthesis.onvoiceschanged=pick;}catch(e){}}
+  function speak(text){
+    if(!ok||!text)return false;
+    try{
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang='zh-CN';u.rate=.82;u.pitch=1.18;u.volume=1;
+      if(voice)u.voice=voice;
+      window.speechSynthesis.speak(u);
+      return true;
+    }catch(e){return false;}
+  }
+  return {ok:ok,speak:speak};
+})();
+
+/* 把题目变成「人话」，避免 TTS 把 + - = 读成符号 */
+function speakText(){
+  if(!S||!S.q)return '';
+  var q=S.q;
+  if(q.kind==='tree'){
+    if(S.phase===2){
+      return q.op==='+'
+        ? (q.a+'加'+q.step1+'等于十，十再加'+q.rest+'是多少？')
+        : (q.a+'减'+q.step1+'等于十，十再减'+q.rest+'是多少？');
+    }
+    return q.b+'可以分成几和几？先凑成十，再算一算。';
+  }
+  if(q.kind==='clock')return '现在是几点？看看时针和分针。';
+  if(q.text){
+    var t=String(q.text).replace(/\+/g,'加').replace(/-/g,'减').replace(/=/g,'等于').replace(/\?/g,'').trim();
+    return t.indexOf('等于')<0?(t+'等于几？'):(t+'几？');
+  }
+  return '';
+}
 
 function confetti(){
   var box=document.createElement('div');box.className='confetti';
@@ -163,10 +257,24 @@ function qBreak(){
     tip:b+' 可以分成几和几？先减到 10 再减'};
 }
 function qClock(){
-  var h=rnd(1,12),m=pick([0,30]);
-  return {kind:'clock',h:h,m:m,ans:h+':'+(m===0?'00':'30'),tip:'现在是几点？'};
+  var h,m;
+  if(CLOCKBANK.length){
+    var it=CLOCKBANK[S.i%CLOCKBANK.length];
+    h=it.h;m=it.m;
+  }else{
+    h=rnd(1,12);
+    /* 整点/半点为主，偶尔来一个 5 分刻度，循序渐进 */
+    m=pick([0,30,0,30,0,30,5,10,15,20,25,35,40,45,50,55]);
+  }
+  return {kind:'clock',h:h,m:m,ans:fmtTime(h,m),tip:'现在是几点？',fromBank:!!CLOCKBANK.length};
 }
+function fmtTime(h,m){return h+':'+(m<10?'0'+m:''+m);}
 function qRush(){
+  /* 家长导入的纯算式题优先用于限时闯关（应用题不掺进来） */
+  if(RUSHPOOL.length){
+    var it=RUSHPOOL[S.i%RUSHPOOL.length];
+    return {kind:'sel',text:it.q,ans:it.a,opts:it.opts,tip:''};
+  }
   if(Math.random()<0.5){
     var a=rnd(1,12),b=rnd(1,20-a);
     return {kind:'sel',text:a+' + '+b+' = ?',ans:a+b,tip:''};
@@ -193,13 +301,17 @@ function makeOpts(ans,near){
 }
 function clockOpts(q){
   var set=[q.ans],guard=0;
-  var mm=q.m===0?'00':'30';
-  while(set.length<3&&guard++<80){
-    var hh=q.h+rnd(-3,3);
+  while(set.length<3&&guard++<160){
+    var hh=q.h+pick([-2,-1,1,2]);
     if(hh<1)hh+=12;if(hh>12)hh-=12;
-    var t=hh+':'+mm;
+    var m2=q.m;
+    /* 一半概率只错时针，一半概率连分针一起错，避免「只看时针就能蒙对」 */
+    if(Math.random()<0.55){m2=(q.m+pick([5,-5,30,-30])+60)%60;}
+    var t=fmtTime(hh,m2);
     if(set.indexOf(t)<0)set.push(t);
   }
+  var k=0;
+  while(set.length<3){set.push(fmtTime(((q.h+k)%12)+1,0));k++;}
   return shuffle(set);
 }
 
@@ -236,6 +348,7 @@ function newQ(){
   else {S.q=qBank();}
   S.phase=1;S.locked=false;S._k='';
   paint();
+  if(S.i===0&&TTS.ok)setTimeout(function(){if(S&&S.i===0)TTS.speak(speakText());},300);
 }
 
 function ensureOpts(){
@@ -260,7 +373,7 @@ function clockSVG(h,m){
   var ma=(m*6-90)*Math.PI/180;
   var hx=cx+Math.cos(ha)*44,hy=cy+Math.sin(ha)*44;
   var mx=cx+Math.cos(ma)*68,my=cy+Math.sin(ma)*68;
-  return '<svg viewBox="0 0 200 200" width="228" height="228" role="img" aria-label="钟表">'+
+  return '<svg viewBox="0 0 200 200" width="262" height="262" role="img" aria-label="钟表">'+
     '<circle cx="100" cy="100" r="94" fill="#ffffff" stroke="#f0a04b" stroke-width="5"/>'+ticks+
     '<line x1="100" y1="100" x2="'+hx.toFixed(1)+'" y2="'+hy.toFixed(1)+'" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/>'+
     '<line x1="100" y1="100" x2="'+mx.toFixed(1)+'" y2="'+my.toFixed(1)+'" stroke="#2b6cb0" stroke-width="5" stroke-linecap="round"/>'+
@@ -269,16 +382,32 @@ function clockSVG(h,m){
 
 function paint(){
   var q=S.q;
-  var bubble=$('#bubble');
-  if(bubble){
-    if(q.kind==='tree'&&S.phase===2){
-      bubble.textContent=q.op==='+'?(q.a+' + '+q.step1+' = 10，10 再加 '+q.rest+' 是多少？'):(q.a+' - '+q.step1+' = 10，10 再减 '+q.rest+' 是多少？');
-    }else if(S.id==='rush'&&S.combo>=2){
-      bubble.textContent='🔥 '+S.combo+' 连击！算一算等于几？';
+  var bubble=$('#bubble'),step=$('#step');
+  var bt='',st='';
+  if(q.kind==='tree'){
+    if(S.phase===1){
+      bt='先想一想：'+q.b+' 可以分成几和几？把它拆开，先凑成 10 才好算。';
+      st='① 把 '+q.b+' 拆开 · 点下面的数字，填进虚线框';
     }else{
-      bubble.textContent=q.tip||'算一算等于几？';
+      bt=q.op==='+'
+        ? (q.a+' + '+q.step1+' = 10，10 再加 '+q.rest+' 是多少？')
+        : (q.a+' - '+q.step1+' = 10，10 再减 '+q.rest+' 是多少？');
+      st='② 算出最后结果 · 点下面的数字';
     }
+  }else if(q.kind==='clock'){
+    bt='现在是几点？先看时针指着几，再看分针指着几。';
+    st='看表盘 · 选一个时间';
+  }else if(S.id==='rush'&&S.combo>=2){
+    bt='🔥 '+S.combo+' 连击！算一算等于几？';
+    st='点下面算对的答案';
+  }else{
+    bt=q.tip||'算一算等于几？';
+    st='点下面算对的答案';
   }
+  if(bubble)bubble.textContent=bt;
+  if(step)step.textContent=st;
+  var spk=$('#spk');
+  if(spk)spk.setAttribute('data-say',bt);
   var dots=$('#dots');
   if(dots&&S.id!=='rush'){
     var h='';
@@ -293,20 +422,20 @@ function paint(){
   if(q.kind==='tree'){
     var filled=S.phase===2;
     stage.innerHTML=
-      '<div class="eq">'+q.a+' '+q.op+' '+q.b+' = <span class="ansbox" id="ansbox">?</span></div>'+
+      '<div class="eq">'+q.a+' '+q.op+' '+q.b+' = <span class="ansbox '+(filled?'blink':'wait')+'" id="ansbox">?</span></div>'+
       '<div class="tree">'+
         '<div class="tnode top">'+q.b+'</div>'+
-        '<svg class="tlines" viewBox="0 0 196 34"><path d="M98 2 L34 32" stroke="#c5e0a8" stroke-width="2.5" fill="none"/><path d="M98 2 L162 32" stroke="#c5e0a8" stroke-width="2.5" fill="none"/></svg>'+
+        '<svg class="tlines" viewBox="0 0 200 38"><path d="M100 2 L34 36" stroke="#c5e0a8" stroke-width="2.5" fill="none"/><path d="M100 2 L166 36" stroke="#c5e0a8" stroke-width="2.5" fill="none"/></svg>'+
         '<div class="trow">'+
-          '<div class="tnode '+(filled?'fill':'dash')+'" id="t1">'+(filled?q.step1:'?')+'</div>'+
-          '<div class="tnode '+(filled?'fill':'dash')+'" id="t2">'+(filled?q.rest:'?')+'</div>'+
+          '<div class="tnode '+(filled?'fill':'dash blink')+'" id="t1">'+(filled?q.step1:'?')+'</div>'+
+          '<div class="tnode '+(filled?'fill':'dash blink')+'" id="t2">'+(filled?q.rest:'?')+'</div>'+
         '</div>'+
       '</div>'+
       '<div class="subeq'+(filled?' show':'')+'">'+(q.op==='+'?(q.a+' + '+q.step1+' = 10'):(q.a+' - '+q.step1+' = 10'))+'</div>';
   }else if(q.kind==='clock'){
     stage.innerHTML=clockSVG(q.h,q.m);
   }else{
-    stage.innerHTML='<div class="eq" style="font-size:38px">'+q.text+'</div>';
+    stage.innerHTML='<div class="eq" style="font-size:46px">'+q.text+'</div>';
   }
   ensureOpts();
   var ob=$('#opts');
@@ -334,7 +463,7 @@ function onPick(v){
     if(S.phase===1){
       if(v===String(q.step1)){
         sfxOk();S.phase=2;S.locked=true;mark(btn,'good');
-        setTimeout(function(){S.locked=false;paint();},560);
+        setTimeout(function(){S.locked=false;paint();if(TTS.ok)TTS.speak(speakText());},560);
       }else{
         sfxBad();S.combo=0;mark(btn,'bad');
         setTimeout(function(){if(btn)btn.classList.remove('bad');},700);
@@ -411,9 +540,12 @@ function renderHome(){
   S=null;
   var app=$('#app');
   var cards=GAMES.map(function(g){
+    var desc=g.desc;
+    if(g.id==='clock'&&CLOCKBANK.length)desc='按你导入的 '+CLOCKBANK.length+' 个时刻出题';
+    if(g.id==='rush'&&RUSHPOOL.length)desc='用你导入的题库，60 秒连答';
     return '<div class="card" data-g="'+g.id+'">'+
       '<div class="ic">'+g.ic+'</div>'+
-      '<h3>'+g.name+'</h3><p>'+g.desc+'</p>'+
+      '<h3>'+g.name+'</h3><p>'+desc+'</p>'+
       '<span class="tag new">'+g.tag+'</span></div>';
   }).join('');
   app.innerHTML=
@@ -442,13 +574,49 @@ function renderPlay(){
   app.innerHTML=
     '<div class="bar"><button class="xbtn" id="back">×</button>'+mid+
     '<div class="stars">⭐ <span id="starN">'+stars+'</span></div></div>'+
-    '<div class="bubble" id="bubble"></div>'+
+    '<div class="bubble"><div class="bt" id="bubble"></div><button class="speak" id="spk" aria-label="读一读题目">🔊</button></div>'+
+    '<div style="text-align:center"><span class="step" id="step"></span></div>'+
     '<div class="stage" id="stage"></div>'+
     '<div class="opts" id="opts"></div>';
+  var spk=$('#spk');
+  if(!TTS.ok){spk.classList.add('off');spk.textContent='🔇';spk.title='这台设备不支持朗读';}
+  spk.addEventListener('click',function(){
+    initAudio();
+    if(!TTS.ok){flashStep('这台设备不支持朗读，请家长读一遍～');return;}
+    if(!TTS.speak(speakText()))flashStep('朗读没启动，请再点一次或让家长读～');
+  });
   $('#back').addEventListener('click',function(){
     if(timerId){clearInterval(timerId);timerId=null;}
+    try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
     S=null;renderHome();
   });
+}
+
+function flashStep(text){
+  var s=$('#step');
+  if(!s)return;
+  var old=s.textContent;
+  s.textContent=text;
+  setTimeout(function(){if(s&&document.body.contains(s))s.textContent=old;},2400);
+}
+
+/* [MATH1210M] 被主站 iframe 内嵌时，把真实内容高度告诉父页面，避免出现「框中框」双滚动条 */
+var _fitT=null;
+function notifyHeight(){
+  if(window.parent===window)return;
+  if(_fitT)clearTimeout(_fitT);
+  _fitT=setTimeout(function(){
+    try{
+      var h=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);
+      window.parent.postMessage({mxm:'height',h:h},'*');
+    }catch(e){}
+  },40);
+}
+/* 内容一变就重新报高度，省得每处 render 都手动调一次 */
+if(window.parent!==window&&window.MutationObserver){
+  try{new MutationObserver(notifyHeight).observe($('#app'),{childList:true,subtree:true});}catch(e){}
+  window.addEventListener('load',notifyHeight);
+  setTimeout(notifyHeight,120);
 }
 
 /* ---------- 用户自建题库（本地，不上传） ---------- */
@@ -478,6 +646,27 @@ function parseBank(text){
   return out2.length?{ok:true,list:out2}:{ok:false,msg:'没读到题目，检查是不是「题目,答案」每行一条'};
 }
 
+/* [MATH1210C] 解析「时间题库」：接受 3:00 / 3：00 / 15:30 混写，统一成 12 小时制 + 5 分刻度 */
+function parseClockBank(text){
+  var t=(text||'').trim();
+  if(!t)return {ok:false,msg:'内容为空'};
+  var parts=t.split(/[\s,，;；、\n\r\t]+/),out=[],bad=[];
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i].trim();
+    if(!p)continue;
+    var mm=p.match(/^(\d{1,2})[:：](\d{1,2})$/);
+    if(!mm){bad.push(p);continue;}
+    var h=parseInt(mm[1],10),m=parseInt(mm[2],10);
+    if(h>23||m>59){bad.push(p);continue;}
+    if(h>12)h-=12;
+    if(h===0)h=12;
+    if(m%5!==0){m=Math.round(m/5)*5;if(m>=60)m=55;}
+    out.push({h:h,m:m});
+  }
+  if(!out.length)return {ok:false,msg:'没读到时间，格式要像 3:00、6:30 这样'};
+  return {ok:true,list:out,bad:bad};
+}
+
 function renderBank(){
   var app=$('#app');
   var list=UBANK.slice(0,8).map(function(it){
@@ -501,6 +690,17 @@ function renderBank(){
       '<div class="msg" id="msg"></div>'+
       '<div class="note">题目只保存在你本机浏览器（不会上传服务器，不会同步给任何人）。<br>请确认你有权使用这些题目——平台不提供、不转售任何教材或教辅内容。</div>'+
     '</div>'+
+    '<div class="bankbox">'+
+      '<h4>⏰ 时间题库（认钟表专用）</h4>'+
+      '<p>孩子哪几个时刻总认错，就把哪几个写进来，用逗号或换行隔开：<br>例：3:00、6:30、9:15、12:00</p>'+
+      '<textarea id="pasteClock" style="height:76px" placeholder="3:00, 6:30, 9:15"></textarea>'+
+      '<div>'+
+        '<button class="mini pri" id="doClock">导入时间</button>'+
+        '<button class="mini" id="clearClock">清空时间题库</button>'+
+      '</div>'+
+      '<div class="msg" id="msgClock"></div>'+
+      '<div class="note">'+(CLOCKBANK.length?('当前时间题库：'+CLOCKBANK.length+' 个时刻，认钟表会按这些时刻出题。'):'还没导入时，认钟表自动随机出题。')+'</div>'+
+    '</div>'+
     (UBANK.length?
       '<div class="bankbox"><h4>当前题库：'+UBANK.length+' 题</h4>'+
         '<div class="plist">'+list+(UBANK.length>8?'<div>…还有 '+(UBANK.length-8)+' 题</div>':'')+'</div>'+
@@ -519,6 +719,18 @@ function renderBank(){
     r.readAsText(f,'utf-8');
   });
   $('#doPaste').addEventListener('click',function(){importText($('#paste').value);});
+  $('#doClock').addEventListener('click',function(){importClock($('#pasteClock').value);});
+  $('#clearClock').addEventListener('click',function(){
+    var b=$('#clearClock');
+    if(b.getAttribute('data-armed')!=='1'){
+      b.setAttribute('data-armed','1');
+      b.textContent='再点一次确认清空';
+      b.style.color='#b23a3a';
+      setTimeout(function(){if(!document.body.contains(b))return;b.removeAttribute('data-armed');b.textContent='清空时间题库';b.style.color='';},3000);
+      return;
+    }
+    CLOCKBANK=[];LS.set('mx_math_clockbank',CLOCKBANK);renderBank();
+  });
   $('#tpl').addEventListener('click',function(){
     var txt='# 每行一条：题目,正确答案,干扰项1,干扰项2,干扰项3\n3+4,7,5,6,8\n9-2,7,6,8,5\n6+6,12,11,13,10\n';
     var a=document.createElement('a');
@@ -539,7 +751,7 @@ function renderBank(){
         setTimeout(function(){if(!document.body.contains(b))return;b.removeAttribute('data-armed');b.textContent='清空题库';b.style.color='';},3000);
         return;
       }
-      UBANK=[];LS.set('mx_math_ubank',UBANK);renderBank();
+      UBANK=[];LS.set('mx_math_ubank',UBANK);refreshRushPool();renderBank();
     });
   }
 }
@@ -556,11 +768,47 @@ function importText(text){
   if(!r.ok){setMsg('导入失败：'+r.msg,'err');return;}
   UBANK=r.list.slice(0,500);
   LS.set('mx_math_ubank',UBANK);
+  refreshRushPool();
   renderBank();
   setMsg('已导入 '+UBANK.length+' 题，只保存在本机。','ok');
 }
 
+function importClock(text){
+  var r=parseClockBank(text);
+  var m=$('#msgClock');
+  function say(t,cls){if(m){m.className='msg '+(cls||'');m.textContent=t;}}
+  if(!r.ok){say('导入失败：'+r.msg,'err');return;}
+  CLOCKBANK=r.list.slice(0,200);
+  LS.set('mx_math_clockbank',CLOCKBANK);
+  renderBank();
+  var m2=$('#msgClock');
+  if(m2){
+    m2.className='msg ok';
+    m2.textContent='已导入 '+CLOCKBANK.length+' 个时刻'+(r.bad&&r.bad.length?('（跳过 '+r.bad.length+' 个看不懂的：'+r.bad.slice(0,3).join(' ')+'）'):'')+'，只保存在本机。';
+  }
+}
+
 document.addEventListener('click',function once(){initAudio();document.removeEventListener('click',once);});
+
+/* [MATH1210E] 主站嵌入用：?g=ten|break|clock|rush|ubank 直达；也可用 postMessage 唤起 */
+function openFromOutside(g){
+  if(!g)return;
+  if(g==='home'){renderHome();return;}
+  if(g==='ubank'){renderBank();return;}
+  if(S&&S.id===g)return;   /* 已经在玩这一关，别把进度重置掉 */
+  for(var i=0;i<GAMES.length;i++){if(GAMES[i].id===g){startGame(g);return;}}
+}
+(function(){
+  try{
+    var g=new URLSearchParams(location.search).get('g');
+    if(g)setTimeout(function(){openFromOutside(g);},50);
+  }catch(e){}
+})();
+window.addEventListener('message',function(e){
+  var d=e.data||{};
+  if(d&&d.mxm==='open'&&d.g)openFromOutside(d.g);
+});
+
 renderHome();
 </script>
 </body>
