@@ -5049,12 +5049,34 @@ html, body {
 .mx-fixbar{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
 /* [MATH1210M] 数学乐园内嵌容器：主站直接跑 math.html，一套引擎三处入口（数学乐园/认识时钟/四大算法） */
 .mxm-frame-wrap{width:100%;max-width:560px;margin:0 auto;border-radius:20px;overflow:hidden;background:#fdfbf2;border:2px solid #c5e0a8;box-shadow:0 8px 22px rgba(126,200,80,.18)}
-.mxm-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:620px;border:0;background:#fdfbf2}
+.mxm-frame{display:block;width:100%;height:calc(100dvh - 150px);min-height:460px;border:0;background:#fdfbf2}
 .mxm-tools{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
 .mxm-tool-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#8fd962,#6cbb3f);color:#fff;border:none;border-radius:14px;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #4f9428;font-family:inherit}
 .mxm-tool-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4f9428}
 .mxm-tool-btn.ghost{background:#fff;color:#3f6b23;border:2px solid #c5e0a8;box-shadow:0 3px 0 #e3eed5}
-@media (max-width:520px){.mxm-frame{height:calc(100dvh - 120px);min-height:560px}}
+@media (max-width:520px){.mxm-frame{height:calc(100dvh - 120px);min-height:420px}}
+
+/* [ALGO1210] 四大算法页：去掉计算器，改成四张「直接进闯关」的卡 */
+.algo-entry{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.algo-card{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:2px solid #c5e0a8;border-radius:18px;padding:14px 10px 12px;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #e3eed5;transition:transform .12s}
+.algo-card:active{transform:scale(.97)}
+.algo-card-ic{width:56px;height:56px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#3f6b23;margin-bottom:2px}
+.algo-card-name{font-size:16px;font-weight:800;color:#2d5016}
+.algo-card-hint{font-size:11.5px;color:#7b8f6c;line-height:1.4;text-align:center}
+.algo-card-go{font-size:12px;font-weight:800;color:#4a9e2f;margin-top:2px}
+
+/* [CLOCK1210] 认识时钟页：先学后玩 */
+.clock-teach{background:#fff;border:2px solid #c5e0a8;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(126,200,80,.14)}
+.clock-teach-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.clock-teach-title{font-size:15px;font-weight:800;color:#2d5016}
+.clock-speak{width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#ffe97a,#f5d742);border:2px solid #e0bf22;font-size:20px;cursor:pointer;box-shadow:0 3px 0 #d8b71c;color:#6b5300;flex:0 0 auto}
+.clock-speak:active{transform:translateY(2px);box-shadow:0 1px 0 #d8b71c}
+.clock-teach-body{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.clock-teach-svg{flex:0 0 auto;width:170px;height:170px}
+.clock-teach-text{flex:1;min-width:190px;font-size:13.5px;line-height:1.85;color:#3f5f2a}
+.clock-teach-text b{color:#2d5016}
+.hand-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.clock-teach-eq{margin-top:6px;padding-top:6px;border-top:1px dashed #c5e0a8;font-weight:800;color:#2d5016}
 
 /* 口算纸 */
 .mx-paper{background:#fff;border:2px solid #e6ecf4;border-radius:14px;padding:20px;margin-bottom:16px}
@@ -10569,9 +10591,7 @@ window.DB = {
 
         { id: 'algo',      label: '四大算法', icon: '➕', page: 'page-algo' },
 
-        { id: 'clock',     label: '认识时钟', icon: '🕐', page: 'page-clock' },
-
-        { id: 'sudoku',    label: '数独游戏', icon: '🧩', page: 'page-sudoku' }
+        { id: 'clock',     label: '认识时钟', icon: '🕐', page: 'page-clock' }
 
       ]
 
@@ -11008,15 +11028,15 @@ window.DB = {
     'page-tool-phonics': { title: '自然拼读单词导入', desc: '家长传一份 CSV（单词,图标,释义）即可生成带 emoji 图标与发音的自然拼读词卡，图标无版权风险。', icon: '🗣️', tag: '家长专属' },
     'page-tool-wlib':  { title: '英语词库管理', desc: '家长自定义词库套组：可命名多套（初级/2026年等），支持 Excel/CSV 导入与手动录入（单词+释义+音标+例句），作为闯关难度题库。', icon: '📚', tag: '家长专属' },
 
-    'page-math':     { title: '数学乐园', desc: '凑十法、破十法、认钟表、口算闯关。内置题库全部算法生成，家长可导入自己的题目（仅存本机）。', icon: '🧮', tag: '已实装' },
+    'page-math':     { title: '数学乐园', desc: '闯关游戏合集：凑十/破十/平十/借十、认钟表、数独、口算闯关。内置题库全部算法生成，家长可导入自己的题目（仅存本机）。', icon: '🧮', tag: '已实装' },
 
-    'page-maththink':{ title: '数学思维', desc: '数感培养、逻辑推理、图形空间等思维训练。', icon: '🧠', tag: '阶段四实现' },
+    'page-maththink':{ title: '数学思维', desc: '数感训练 + 数感小练习，答对加积分。也可一键跳进数学乐园玩数感类闯关。', icon: '🧠', tag: '已实装' },
 
-    'page-algo':     { title: '四大算法', desc: '凑十法、破十法、平十法、借十法，20以内加减法每日练习。', icon: '➕', tag: '阶段四实现' },
+    'page-algo':     { title: '四大算法', desc: '凑十法、破十法、平十法、借十法。点一张卡直接进闯关，带算理引导线。', icon: '➕', tag: '已实装' },
 
-    'page-clock':    { title: '认识时钟', desc: '认识整点、半点、分钟，时间认知互动练习。', icon: '🕐', tag: '阶段四实现' },
+    'page-clock':    { title: '认识时钟', desc: '先学时针分针秒针与时间换算，再直接玩认钟表闯关，支持导入要练的时刻。', icon: '🕐', tag: '已实装' },
 
-    'page-sudoku':   { title: '数独游戏', desc: '四宫格/六宫格数独，逻辑推理启蒙游戏。', icon: '🧩', tag: '阶段四实现' },
+    'page-sudoku':   { title: '数独游戏', desc: '四宫格数独已并入数学乐园（🧮 数学乐园 → 数独）。', icon: '🧩', tag: '已并入数学乐园' },
 
     'page-sport':    { title: '每日运动', desc: '约15分钟运动清单，语音播报动作要领。', icon: '🏃', tag: '已实装' },
 
@@ -14731,163 +14751,58 @@ window.MX_SEED = data;
 
 
 
+  /* [ALGO1210] 四大算法页改成纯入口：计算器按用户要求去掉，
+     四张卡直接进数学乐园对应的算理闯关；数感小练习整体搬到「数学思维」页。 */
   function renderQuiz() {
-
-    if (!quizState.inited) {
-
-      quizState.inited = true;
-
-      generateQuestion(0);
-
-    }
-
-    const m = ALG_MODES[quizState.mode];
-
-    // 口诀卡片 + 数感练习（数据来自 window.MX_SEED.math 内联）
-
-    const math = (window.MX_SEED && window.MX_SEED.math) || { methods: [], sense: [] };
-
+    const math = (window.MX_SEED && window.MX_SEED.math) || { methods: [] };
     const methodsCard = (math.methods && math.methods.length)
-
       ? `<div class="dash-block">
-
-           <div class="dash-block-title">🧮 四大算法口诀</div>
-
+           <div class="dash-block-title">🧮 四大算法口诀（先看口诀，再进去闯关）</div>
            <div class="algo-methods">
-
              ${math.methods.map(mt => `
-
                <details class="algo-method open" data-id="${mt.id}">
-
                  <summary><span class="algo-name">${mt.emoji} ${mt.name}</span><span class="algo-type">${mt.type} · ${mt.gist}</span></summary>
-
                  <div class="algo-koujue">口诀：${mt.koujue}</div>
-
                  <div class="algo-song">💡 顺口溜：${mt.song}</div>
-
                  <div class="algo-steps">${(mt.steps || []).map((s, i) => `<div class="algo-step">${i + 1}. ${s}</div>`).join('')}</div>
-
                  <div class="algo-example">例：${mt.example.exp} → <b>${mt.example.answer}</b>
-
                    <div class="algo-solve">${(mt.example.solve || []).map(s => `<div>· ${s}</div>`).join('')}</div>
-
                  </div>
-
                </details>`).join('')}
-
            </div>
-
          </div>` : '';
 
-    const senseCards = (math.sense && math.sense.length)
-
-      ? `<div class="dash-block">
-
-           <div class="dash-block-title">🔢 数感小练习（认识数字 · 比大小 · 排序）</div>
-
-           <div class="sense-list">
-
-             ${math.sense.map((s, i) => `
-
-               <div class="sense-item" data-idx="${i}">
-
-                 <div class="sense-q"><span class="sense-type">${s.type === 'count' ? '数一数' : s.type === 'compare' ? '比大小' : '排序'}</span>${s.q || (s.type === 'compare' ? `${s.a} 与 ${s.b}，用 > < = 填空` : '')}</div>
-
-                 <button class="mini-btn sense-answer" data-idx="${i}">显示答案</button>
-
-                 <div class="sense-a" id="sense-a-${i}" style="display:none">✅ ${s.answer}${s.tip ? '<div class="sense-tip">' + s.tip + '</div>' : ''}</div>
-
-               </div>`).join('')}
-
-           </div>
-
-         </div>` : '';
+    const ENTRY = [
+      { g: 'ten',   ic: '10',  name: '凑十法', hint: '9 + 7：先凑成 10 再加', bg: '#e8f5d8' },
+      { g: 'break', ic: '−10', name: '破十法', hint: '17 − 8：先拆出 10 再减', bg: '#fff3d6' },
+      { g: 'ping',  ic: '→10', name: '平十法', hint: '17 − 8：先减到 10 再减', bg: '#e6f2ff' },
+      { g: 'jie',   ic: '借',  name: '借十法', hint: '32 − 8：向十位借 1 个十', bg: '#ffeef2' }
+    ];
 
     const html = `
-
-      <div class="content-section-title">➕ 四大算法闯关 <span class="sub">凑十 / 破十 / 平十 / 借十</span></div>
-
+      <div class="content-section-title">➕ 四大算法闯关 <span class="sub">点一张卡，直接进去玩</span></div>
+      <div class="algo-entry">
+        ${ENTRY.map(e => `
+          <button type="button" class="algo-card" data-mxm="${e.g}">
+            <span class="algo-card-ic" style="background:${e.bg}">${e.ic}</span>
+            <span class="algo-card-name">${e.name}</span>
+            <span class="algo-card-hint">${e.hint}</span>
+            <span class="algo-card-go">去闯关 →</span>
+          </button>`).join('')}
+      </div>
       <div class="mxm-tools">
         <button type="button" class="mxm-tool-btn" data-mxm="rush">⚡ 60 秒口算闯关</button>
-        <button type="button" class="mxm-tool-btn ghost" data-mxm="ten">🧩 凑十法 · 分合树</button>
-        <button type="button" class="mxm-tool-btn ghost" data-mxm="break">🧩 破十法 · 分合树</button>
+        <button type="button" class="mxm-tool-btn ghost" data-mxm="home">🧮 打开数学乐园</button>
       </div>
-
-      ${methodsCard}
-
-      ${senseCards}
-
-      <div class="quiz-card">
-
-        <div class="quiz-progress">
-
-          <span>第 ${quizState.count} 题</span>
-
-          <span class="quiz-alg-tag">${m.name}</span>
-
-          <span>✅ ${quizState.correct}</span>
-
-        </div>
-
-        <div class="quiz-question-box">
-
-          <div class="quiz-question" id="quiz-question">${quizState.text || ''}</div>
-
-        </div>
-
-        <div class="quiz-feedback" id="quiz-fb"></div>
-
-        <div class="quiz-answer-display" id="quiz-answer">${quizState.input || '&nbsp;'}</div>
-
-        <div class="quiz-result-line" id="quiz-result"></div>
-
-        <div class="num-pad" id="quiz-pad">
-
-          ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="num-key" data-num="${n}">${n}</button>`).join('')}
-
-          <button class="num-key" data-num="0">0</button>
-
-          <button class="num-key special" data-act="back">⌫</button>
-
-          <button class="num-key confirm" data-act="ok">确认</button>
-
-        </div>
-
-      </div>`;
+      ${methodsCard}`;
 
     setSectionContent('page-algo', html);
 
-    bindQuiz();
-
-    /* [MATH1210M] 四大算法页 → 数学乐园（口算闯关 / 凑十 / 破十），复用同一套引擎 */
     Array.prototype.forEach.call(document.querySelectorAll('#page-algo [data-mxm]'), function (b) {
       b.addEventListener('click', function () {
         if (window.MXM_OPEN) window.MXM_OPEN(b.getAttribute('data-mxm'));
       });
     });
-
-
-
-    // 数感练习：显示/隐藏答案
-
-    document.querySelectorAll('.sense-answer').forEach(btn => {
-
-      btn.addEventListener('click', () => {
-
-        const i = btn.dataset.idx;
-
-        const el = document.getElementById('sense-a-' + i);
-
-        const show = el.style.display === 'none';
-
-        el.style.display = show ? '' : 'none';
-
-        btn.textContent = show ? '隐藏答案' : '显示答案';
-
-      });
-
-    });
-
   }
 
 
@@ -25466,12 +25381,36 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       inner = '<div class="num-q">🍎 有 ' + s.cA + ' 个，🍌 有 ' + s.cB + ' 个。<br>苹果比香蕉多几个？</div>' +
         '<div class="num-opts" id="sense-sel">' + s.opts.map(function (o) { return '<button type="button" class="num-opt" data-v="' + o + '">' + o + '</button>'; }).join('') + '</div>';
     }
+    /* [ALGO1210] 数感小练习从「四大算法」搬到这里，跟数感训练合并；
+       同时给一个入口直达数学乐园里的数感 / 思维类闯关。 */
+    var mathSeed = (window.MX_SEED && window.MX_SEED.math) || { sense: [] };
+    var senseList = (mathSeed.sense && mathSeed.sense.length)
+      ? '<div class="dash-block">' +
+          '<div class="dash-block-title">🔢 数感小练习（认识数字 · 比大小 · 排序）</div>' +
+          '<div class="sense-list">' +
+            mathSeed.sense.map(function (x, i) {
+              var tp = x.type === 'count' ? '数一数' : x.type === 'compare' ? '比大小' : '排序';
+              return '<div class="sense-item" data-idx="' + i + '">' +
+                '<div class="sense-q"><span class="sense-type">' + tp + '</span>' + (x.q || (x.type === 'compare' ? x.a + ' 与 ' + x.b + '，用 &gt; &lt; = 填空' : '')) + '</div>' +
+                '<button class="mini-btn sense-answer" data-idx="' + i + '">显示答案</button>' +
+                '<div class="sense-a" id="sense-a-' + i + '" style="display:none">✅ ' + x.answer + (x.tip ? '<div class="sense-tip">' + x.tip + '</div>' : '') + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      : '';
     wrap.innerHTML =
       '<div class="content-section-title">🧠 数学思维 · 数感训练 <span class="sub">' + senseTitle(s) + ' · 答对加积分 ⭐</span></div>' +
+      '<div class="mxm-tools">' +
+        '<button type="button" class="mxm-tool-btn" data-mxm="home">🧮 去数学乐园玩闯关</button>' +
+        '<button type="button" class="mxm-tool-btn ghost" data-mxm="sudoku">🧩 数独</button>' +
+        '<button type="button" class="mxm-tool-btn ghost" data-mxm="clock">⏱ 认钟表</button>' +
+      '</div>' +
       '<div class="num-card">' + inner +
         '<div class="num-fb" id="sense-fb">点一点，选出你的答案吧～</div>' +
         '<div style="margin-top:16px"><button type="button" class="btn" id="sense-next" style="background:var(--accent-primary,#7ec850);color:#fff;border:none;">下一题 ➡️</button></div>' +
-      '</div>';
+      '</div>' +
+      senseList;
     var sel = wrap.querySelector('#sense-sel');
     if (sel) sel.addEventListener('click', function (e) { var b = e.target.closest('.num-opt'); if (b && !_sense.answered) sensePickOpt(b.dataset.v, b); });
     if (s.type === 1) {
@@ -25486,6 +25425,21 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     }
     var nx = wrap.querySelector('#sense-next');
     if (nx) nx.onclick = function () { renderSenseMain(); };
+    Array.prototype.forEach.call(wrap.querySelectorAll('[data-mxm]'), function (b) {
+      b.addEventListener('click', function () {
+        if (window.MXM_OPEN) window.MXM_OPEN(b.getAttribute('data-mxm'));
+      });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll('.sense-answer'), function (btn) {
+      btn.addEventListener('click', function () {
+        var i = btn.dataset.idx;
+        var box = document.getElementById('sense-a-' + i);
+        if (!box) return;
+        var show = box.style.display === 'none';
+        box.style.display = show ? '' : 'none';
+        btn.textContent = show ? '隐藏答案' : '显示答案';
+      });
+    });
   }
   async function senseRight() {
     try { var cid = (await DB.getActiveChildId()) || 'default'; await DB.addPoints(cid, 5, '数感训练答对'); if (window.refreshCoinBanner) window.refreshCoinBanner(); } catch (e) {}
@@ -25554,69 +25508,92 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
   }
   window.MXM_OPEN = mxmOpen;
 
-  /* [MATH1210M] 内嵌页把真实高度报上来，主站按内容撑开，避免「框中框」双滚动条 */
+  /* [MATH1210M] 内嵌页把真实高度报上来，主站按内容撑开，避免「框中框」双滚动条。
+     [CLOCK1210] 认识时钟页也有一个内嵌框，按 e.source 区分是谁报的，别互相顶高度。 */
   window.addEventListener('message', function (e) {
     var d = e.data || {};
-    if (!d || d.mxm !== 'height') return;
-    var f = document.getElementById('mxmFrame');
-    if (!f || !(d.h > 200)) return;
-    f.style.height = Math.max(560, Math.min(4000, d.h + 6)) + 'px';
+    if (!d || d.mxm !== 'height' || !(d.h > 200)) return;
+    var px = Math.max(440, Math.min(4000, d.h + 6)) + 'px';
+    ['mxmFrame', 'clockFrame'].forEach(function (id) {
+      var f = document.getElementById(id);
+      if (!f) return;
+      try { if (e.source && f.contentWindow && e.source !== f.contentWindow) return; } catch (err) {}
+      f.style.height = px;
+    });
   });
 
+  /* [CLOCK1210] 认识时钟页：先学（三针标注 + 时间换算 + 朗读），再直接玩认钟表闯关。
+     游戏 UI 用数学乐园那套（同一个 math.html），老的「拨一拨指针」被替换掉。
+     注意：iframe 只建一次（data-ready 标记），切页回来不会重新加载、不丢进度。 */
+  var CLOCK_TEACH_TTS = '表盘上有三根针。最短最粗的是时针，它指着几就是几点。长一点的是分针，它指着十二就是整点，指着六就是半点。最细最快的是秒针，一直在跑。一小时等于六十分钟，一分钟等于六十秒。';
+  function clockTeachSVG() {
+    var ticks = '';
+    for (var i = 1; i <= 12; i++) {
+      var a = (i * 30 - 90) * Math.PI / 180;
+      var x = 85 + Math.cos(a) * 65, y = 85 + Math.sin(a) * 65;
+      ticks += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="12" font-weight="700" fill="#4a6b30" text-anchor="middle" dominant-baseline="central">' + i + '</text>';
+    }
+    return '<svg class="clock-teach-svg" viewBox="0 0 170 170" role="img" aria-label="表盘示意图">' +
+      '<circle cx="85" cy="85" r="78" fill="#fff" stroke="#f0a04b" stroke-width="4"/>' + ticks +
+      /* 时针：最短最粗，指着 3 */
+      '<line x1="85" y1="85" x2="113" y2="85" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/>' +
+      /* 分针：长一点，指着 12 */
+      '<line x1="85" y1="85" x2="85" y2="24" stroke="#2b6cb0" stroke-width="4.5" stroke-linecap="round"/>' +
+      /* 秒针：最细，在跑 */
+      '<line x1="85" y1="85" x2="129" y2="101" stroke="#e8892b" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="85" cy="85" r="5" fill="#2d5016"/></svg>';
+  }
   function renderClockMain() {
     var wrap = el('page-clock');
     if (!wrap) return;
-    var presets = [{ t: '3:00', h: 3, m: 0 }, { t: '6:00', h: 6, m: 0 }, { t: '9:00', h: 9, m: 0 }, { t: '12:00', h: 12, m: 0 }, { t: '6:30', h: 6, m: 30 }, { t: '9:30', h: 9, m: 30 }];
-    var marks = '';
-    for (var i = 1; i <= 12; i++) {
-      var ang = i * 30 * Math.PI / 180;
-      var r = 96;
-      var x = 120 + r * Math.sin(ang), y = 120 - r * Math.cos(ang);
-      marks += '<span class="clock-mark" style="left:' + x + 'px;top:' + y + 'px;transform:translate(-50%,-50%)">' + i + '</span>';
-    }
-    var d = clockDeg(_clock.h, _clock.m);
+    if (wrap.getAttribute('data-ready') === '1') return;
+    wrap.setAttribute('data-ready', '1');
     wrap.innerHTML =
-      '<div class="content-section-title">🕐 认识时钟 <span class="sub">整点 / 半点 / 分钟</span></div>' +
-      '<div class="mxm-tools">' +
-        '<button type="button" class="mxm-tool-btn" data-mxm="clock">🎲 随机出题 · 认读练习</button>' +
-        '<button type="button" class="mxm-tool-btn ghost" data-mxm="ubank">📥 导入要练的时刻</button>' +
-      '</div>' +
-      '<div class="clock-wrap page-module">' +
-        '<div class="clock-face">' + marks +
-          '<div class="clock-hand clock-hour" style="transform:rotate(' + d.hd + 'deg)"></div>' +
-          '<div class="clock-hand clock-min" style="transform:rotate(' + d.md + 'deg)"></div>' +
-          '<div class="clock-center"></div>' +
+      '<div class="content-section-title">🕐 认识时钟 <span class="sub">先学一学，再闯一闯</span></div>' +
+      '<div class="clock-teach">' +
+        '<div class="clock-teach-head">' +
+          '<div class="clock-teach-title">🎓 三根针，各管一件事</div>' +
+          '<button type="button" class="clock-speak" id="clock-speak" aria-label="读一读时间知识">🔊</button>' +
         '</div>' +
-        '<div>' +
-          '<div class="dash-block-title">🎯 拨一拨指针</div>' +
-          '<div class="clock-presets" id="clock-presets">' + presets.map(function (p) { return '<button type="button" class="btn clock-preset' + (_clock.h === p.h && _clock.m === p.m ? ' on' : '') + '" data-h="' + p.h + '" data-m="' + p.m + '">' + p.t + '</button>'; }).join('') + '</div>' +
-          '<div class="clock-quiz">' +
-            '<p>🤔 考考你：<b>' + (_clock.m === 0 ? _clock.h + ':00' : _clock.h + ':' + (_clock.m < 10 ? '0' : '') + _clock.m) + '</b> 的时候：</p>' +
-            '<p>❓ 分针指向几？ <span class="ans" id="clock-ans-min">点击时间再揭示</span></p>' +
-            '<p>❓ 时针指向几？ <span class="ans" id="clock-ans-hour">点击时间再揭示</span></p>' +
+        '<div class="clock-teach-body">' +
+          clockTeachSVG() +
+          '<div class="clock-teach-text">' +
+            '<div><span class="hand-dot" style="background:#c0392b"></span><b>时针</b>：最短最粗，指着几就是几点。</div>' +
+            '<div><span class="hand-dot" style="background:#2b6cb0"></span><b>分针</b>：长一点，指着 12 是整点，指着 6 是半点。</div>' +
+            '<div><span class="hand-dot" style="background:#e8892b"></span><b>秒针</b>：最细最快，滴答滴答一直在跑。</div>' +
+            '<div class="clock-teach-eq">1 小时 = 60 分钟　·　1 分钟 = 60 秒</div>' +
           '</div>' +
         '</div>' +
-      '</div>';
-    bindClock(wrap);
-  }
-  function bindClock(wrap) {
-    var tb = wrap.querySelectorAll('[data-mxm]');
-    Array.prototype.forEach.call(tb, function (b) {
-      b.addEventListener('click', function () { mxmOpen(b.getAttribute('data-mxm')); });
+      '</div>' +
+      '<div class="mxm-tools">' +
+        '<button type="button" class="mxm-tool-btn" id="clock-go">🎲 换一题 · 认读练习</button>' +
+        '<button type="button" class="mxm-tool-btn ghost" id="clock-bank">📥 导入要练的时刻</button>' +
+      '</div>' +
+      '<div class="mxm-frame-wrap"><iframe id="clockFrame" class="mxm-frame" src="math.html?g=clock" title="认钟表闯关"></iframe></div>';
+
+    var sp = wrap.querySelector('#clock-speak');
+    if (sp) sp.addEventListener('click', function () {
+      if (window.speakTTS) { window.speakTTS(CLOCK_TEACH_TTS, 'zh-CN'); return; }
+      if (!window.speechSynthesis) { sp.textContent = '🔇'; sp.title = '这台设备不支持朗读'; return; }
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(CLOCK_TEACH_TTS);
+        u.lang = 'zh-CN'; u.rate = .85; window.speechSynthesis.speak(u);
+      } catch (e) {}
     });
-    var pres = wrap.querySelector('#clock-presets');
-    if (!pres) return;
-    pres.addEventListener('click', function (e) {
-      var b = e.target.closest('.clock-preset'); if (!b) return;
-      _clock.h = +b.dataset.h; _clock.m = +b.dataset.m;
-      renderClockMain();
-      var d = clockDeg(_clock.h, _clock.m);
-      var minA = el('clock-ans-min'), hourA = el('clock-ans-hour');
-      if (minA) minA.innerHTML = _clock.m === 0 ? '12' + '（整点，分针指向 12）' : String(_clock.m) + '（指向数字位置）';
-      if (hourA) hourA.innerHTML = _clock.m === 0 ? String(_clock.h === 12 ? 12 : _clock.h) + ' 点' : String(_clock.h) + ' 点多';
-      /* 时钟练习完成 → 积分+任务 */
-      try { (window.DB.getActiveChildId()||Promise.resolve('default')).then(function(cid){ return (window.DB.addPoints(cid||'default',5,'时钟练习完成')); }); if(window.linkTask) window.linkTask('时钟'); if(window.__refreshCoinBanner) window.__refreshCoinBanner(); }catch(e){}
+    function post(msg) {
+      var f = document.getElementById('clockFrame');
+      if (!f) return;
+      try { f.contentWindow.postMessage(msg, '*'); } catch (e) {}
+    }
+    var go = wrap.querySelector('#clock-go');
+    if (go) go.addEventListener('click', function () {
+      post({ mxm: 'restart', g: 'clock' });
+      try { (window.DB.getActiveChildId() || Promise.resolve('default')).then(function (cid) { return window.DB.addPoints(cid || 'default', 5, '时钟练习完成'); }); } catch (e) {}
+      if (window.linkTask) { try { window.linkTask('时钟'); } catch (e) {} }
     });
+    var bk = wrap.querySelector('#clock-bank');
+    if (bk) bk.addEventListener('click', function () { post({ mxm: 'open', g: 'ubank' }); });
   }
 
   /* ---------- 数独（四宫格入门 · 多题库版） ---------- */
