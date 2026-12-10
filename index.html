@@ -5057,13 +5057,46 @@ html, body {
 @media (max-width:520px){.mxm-frame{height:calc(100dvh - 120px);min-height:420px}}
 
 /* [ALGO1210] 四大算法页：去掉计算器，改成四张「直接进闯关」的卡 */
-.algo-entry{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
-.algo-card{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:2px solid #c5e0a8;border-radius:18px;padding:14px 10px 12px;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #e3eed5;transition:transform .12s}
-.algo-card:active{transform:scale(.97)}
-.algo-card-ic{width:56px;height:56px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#3f6b23;margin-bottom:2px}
-.algo-card-name{font-size:16px;font-weight:800;color:#2d5016}
-.algo-card-hint{font-size:11.5px;color:#7b8f6c;line-height:1.4;text-align:center}
-.algo-card-go{font-size:12px;font-weight:800;color:#4a9e2f;margin-top:2px}
+.algo-entry{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 12px}
+.algo-card{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px solid #c5e0a8;border-radius:14px;padding:11px 8px;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #e3eed5;transition:transform .12s}
+.algo-card:active{transform:translateY(2px);box-shadow:0 1px 0 #e3eed5}
+.algo-card-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#3f6b23;flex:0 0 auto}
+.algo-card-name{font-size:15px;font-weight:800;color:#2d5016;white-space:nowrap}
+.algo-card-hint{display:none}
+.algo-card-go{display:none}
+@media (max-width:560px){.algo-entry{grid-template-columns:repeat(2,1fr)}}
+/* [ALGOLEARN1210] 四大算法：先学口诀（展开教学 + 朗读 + 算理图示） */
+.alg-learn{background:#fff;border:2px solid #c5e0a8;border-radius:18px;padding:14px 16px 12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(126,200,80,.12)}
+.alg-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.alg-name{font-size:20px;font-weight:800;color:#2d5016}
+.alg-tag{font-size:13px;color:#5f7a4a;background:#f3faeb;border-radius:999px;padding:3px 11px}
+.alg-say{margin-left:auto;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ffe97a,#f5d742);border:2px solid #e0bf22;border-radius:999px;padding:8px 15px;font-size:14.5px;font-weight:800;color:#6b5300;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #d8b71c}
+.alg-say:active{transform:translateY(2px);box-shadow:0 1px 0 #d8b71c}
+.alg-say.on{animation:algPulse .9s ease-in-out infinite}
+@keyframes algPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.alg-koujue{font-size:22px;font-weight:800;color:#8a4b00;background:#fff8e6;border:1.5px solid #f0dfae;border-radius:12px;padding:11px 14px;line-height:1.65;margin-bottom:9px;letter-spacing:.5px}
+.alg-koujue b{font-size:14px;color:#c98a1a;margin-right:9px;font-weight:800;letter-spacing:0}
+.alg-song{font-size:17.5px;color:#a96a1f;line-height:1.75;margin-bottom:12px}
+.alg-figs{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.alg-fig{flex:1 1 240px;min-width:210px;margin:0;background:#fbfdf7;border:1.5px solid #e3eed5;border-radius:14px;padding:8px 6px 6px}
+.alg-fig figcaption{font-size:13.5px;font-weight:800;color:#5f7a4a;text-align:center;margin-bottom:2px}
+.alg-g{display:block;width:100%;max-width:300px;margin:0 auto;height:auto}
+.alg-g .gl{stroke:#bcd79c;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.alg-g .nb{fill:#fff;stroke:#7ec850;stroke-width:3.2}
+.alg-g .nb.soft{fill:#f3faeb}
+.alg-g .nb.hot{fill:#fff8d9;stroke:#e8b400}
+.alg-g .nb.ans{fill:#fff8d9;stroke:#e0bf22;stroke-width:3.6}
+.alg-g .nt{font-size:30px;font-weight:800;fill:#2d5016}
+.alg-g .nt.warn{fill:#b58b00}
+.alg-g .ct{font-size:21px;font-weight:800;fill:#3f6b23}
+.alg-g .eqt{font-size:33px;font-weight:800;fill:#2d5016;letter-spacing:1px}
+.alg-g .tagbg{fill:#fff;stroke:#cfe4b4;stroke-width:2.4}
+.alg-steps{list-style:none;counter-reset:algs;padding:0;margin:0 0 11px}
+.alg-steps li{counter-increment:algs;position:relative;padding-left:36px;font-size:17px;color:#3b4a63;line-height:2;font-weight:600}
+.alg-steps li:before{content:counter(algs);position:absolute;left:0;top:6px;width:25px;height:25px;border-radius:50%;background:#7ec850;color:#fff;font-size:14.5px;font-weight:800;text-align:center;line-height:25px}
+.alg-ex{background:#f7fbf2;border:1.5px dashed #cfe4b4;border-radius:12px;padding:11px 14px;font-size:18.5px;color:#2d5016;font-weight:700}
+.alg-ex .alg-ans{color:#e0533d;font-size:25px}
+.alg-solve{display:block;margin-top:7px;font-size:16.5px;color:#5a6b4a;font-weight:600;line-height:1.95}
 
 /* [CLOCK1210] 认识时钟页：先学后玩 */
 .clock-teach{background:#fff;border:2px solid #c5e0a8;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(126,200,80,.14)}
@@ -14751,56 +14784,154 @@ window.MX_SEED = data;
 
 
 
-  /* [ALGO1210] 四大算法页改成纯入口：计算器按用户要求去掉，
-     四张卡直接进数学乐园对应的算理闯关；数感小练习整体搬到「数学思维」页。 */
+  /* [ALGOLEARN1210] 四大算法页：先学口诀（展开教学 + 整段朗读 + 算理图示），
+     下一行四个闯关快捷按钮。用户 12-10：四张大卡太大、口诀没图没朗读、字太小。 */
+  var ALG_DATA = [
+    {
+      g: 'ten', name: '凑十法', type: '加法', gist: '20以内进位加法', emoji: '🧮', bg: '#e8f5d8', ic: '10',
+      koujue: '看大数，分小数，凑成十，加剩数',
+      song: '一九一九好朋友，二八二八手拉手，三七三七真亲密，四六四六一起走，五五凑成一双手',
+      steps: ['看大数，想凑成 10 还差几', '把小数拆成「差的数 + 剩下」', '大数 + 拆出的数 = 10', '10 + 剩数 = 结果'],
+      a: 9, op: '+', b: 5, ans: 14,
+      solve: ['9 + (1+4)', '9 + 1 = 10', '10 + 4 = 14'],
+      split: { from: 5, x: 1, y: 4 }, chain: { in1: 9, op1: '+', in2: 1, mid: 10, tailOp: '+', tail: 4 },
+      say: '凑十法。口诀是：看大数，分小数，凑成十，加剩数。顺口溜：一九一九好朋友，二八二八手拉手，三七三七真亲密，四六四六一起走，五五凑成一双手。分四步：第一步，看大数，想凑成十还差几；第二步，把小数拆成差几和剩下；第三步，大数和拆出来的数凑成十；第四步，十加剩数就是结果。举个例子，九加五。先看大数九，凑成十还差一。把五拆成一和四。九加一等于十。十再加四，等于十四。'
+    },
+    {
+      g: 'break', name: '破十法', type: '减法', gist: '20以内退位减法 · 口算', emoji: '✂️', bg: '#fff3d6', ic: '−10',
+      koujue: '看大数，分出10，减小数，加剩数',
+      song: '十几退几我会算，先拆十再减，剩下别忘了加',
+      steps: ['大数个位不够减', '把大数分成「10 + 个位数」', '用 10 减去减数', '结果 + 个位数 = 最终答案'],
+      a: 15, op: '−', b: 8, ans: 7,
+      solve: ['15 = 10 + 5', '10 − 8 = 2', '2 + 5 = 7'],
+      split: { from: 15, x: 10, y: 5 }, chain: { in1: 10, op1: '−', in2: 8, mid: 2, tailOp: '+', tail: 5 },
+      say: '破十法。口诀是：看大数，分出十，减小数，加剩数。顺口溜：十几退几我会算，先拆十再减，剩下别忘了加。分四步：第一步，大数个位不够减；第二步，把大数分成十和个位数；第三步，用十减去减数；第四步，结果再加个位数就是答案。举个例子，十五减八。把十五分成十和五。十减八等于二。二再加五，等于七。'
+    },
+    {
+      g: 'ping', name: '平十法', type: '减法', gist: '20以内退位减法 · 分步到10', emoji: '🪜', bg: '#e6f2ff', ic: '→10',
+      koujue: '看大数，拆小数，连续减，得结果',
+      song: '盯着大数的个位拆小尾巴，先减到10，再减剩下的',
+      steps: ['看大数个位是几', '把减数拆成「个位数 + 剩下的」', '先减个位数：大数 − 个位 = 10', '再减剩下的：10 − 剩下的 = 结果'],
+      a: 14, op: '−', b: 6, ans: 8,
+      solve: ['14 的个位是 4，把 6 拆成 (4+2)', '14 − 4 = 10', '10 − 2 = 8'],
+      split: { from: 6, x: 4, y: 2 }, chain: { in1: 14, op1: '−', in2: 4, mid: 10, tailOp: '−', tail: 2 },
+      say: '平十法。口诀是：看大数，拆小数，连续减，得结果。顺口溜：盯着大数的个位拆小尾巴，先减到十，再减剩下的。分四步：第一步，看大数个位是几；第二步，把减数拆成个位数和剩下的；第三步，先减个位数，大数减个位等于十；第四步，十再减剩下的，就是结果。举个例子，十四减六。十四的个位是四，把六拆成四和二。十四减四等于十。十再减二，等于八。'
+    },
+    {
+      g: 'jie', name: '借十法', type: '减法', gist: '退位减法 · 竖式借位', emoji: '🎫', bg: '#ffeef2', ic: '借',
+      koujue: '个位不够减，向十位借1当10，减完要还账',
+      song: '借1当10，十位记得减1，标好借位点不错算',
+      steps: ['个位不够减', '向十位借 1 当 10（十位减 1，标借位点）', '个位变成 10 + 个位，减去减数', '结果写个位，十位还账后抄写'],
+      a: 15, op: '−', b: 9, ans: 6,
+      solve: ['15 = 10 + 5（向十位借 1 当 10）', '10 − 9 = 1', '1 + 5 = 6'],
+      split: { from: 15, x: 10, y: 5 }, chain: { in1: 10, op1: '−', in2: 9, mid: 1, tailOp: '+', tail: 5 },
+      say: '借十法。口诀是：个位不够减，向十位借一当十，减完要还账。顺口溜：借一当十，十位记得减一，标好借位点不错算。分四步：第一步，个位不够减；第二步，向十位借一当十，十位要减一，标好借位点；第三步，个位变成十加个位，减去减数；第四步，结果写个位，十位还账后抄下来。举个例子，十五减九。十五分成十和五。十减九等于一。一再加五，等于六。'
+    }
+  ];
+
+  /* 算理图小工具（教学用：直接给答案，不留空） */
+  function algGbox(cx, cy, w, h, cls, txt, tcls, fs) {
+    return '<rect class="nb ' + cls + '" x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="15"/>' +
+      '<text class="' + (fs >= 26 ? 'nt' : 'ct') + ' ' + tcls + '" x="' + cx + '" y="' + cy + '" dy=".35em" text-anchor="middle">' + txt + '</text>';
+  }
+  /* ① 分合图：被拆的数在顶上（黄），两条线分到拆出的两个数 */
+  function algSplitSVG(sp) {
+    var s = '<svg class="alg-g" viewBox="0 0 300 178" role="img" aria-label="分合图：' + sp.from + ' 拆成 ' + sp.x + ' 和 ' + sp.y + '">';
+    s += '<path class="gl" d="M150 70 L86 114"/><path class="gl" d="M150 70 L214 114"/>';
+    s += algGbox(150, 44, 74, 50, 'hot', String(sp.from), 'warn', 28);
+    s += algGbox(86, 136, 74, 52, 'soft', String(sp.x), '', 30);
+    s += algGbox(214, 136, 74, 52, 'soft', String(sp.y), '', 30);
+    return s + '</svg>';
+  }
+  /* ② 算理链：左边两数夹运算符 → 中间结果 → 右侧 ±几 → 线往右再往上推进答案框 */
+  function algChainSVG(q) {
+    var s = '<svg class="alg-g" viewBox="0 0 360 250" role="img" aria-label="算理链">';
+    s += '<text class="eqt" x="12" y="56">' + q.a + ' ' + q.op + ' ' + q.b + ' =</text>';
+    s += algGbox(302, 44, 92, 62, 'ans', String(q.ans), '', 36);
+    s += '<path class="gl" d="M302 75 V152"/><path class="gl" d="M194 152 H302"/>';
+    s += '<rect class="tagbg" x="212" y="132" width="68" height="40" rx="13"/>';
+    s += '<text class="ct" x="246" y="152" dy=".35em" text-anchor="middle">' + q.tailOp + q.tail + '</text>';
+    s += algGbox(152, 152, 82, 58, 'soft', String(q.mid), '', 32);
+    s += '<path class="gl" d="M77 106 H100 V152"/><path class="gl" d="M77 198 H100 V152"/><path class="gl" d="M100 152 H111"/>';
+    s += algGbox(48, 106, 58, 52, 'soft', String(q.in1), '', 29);
+    s += algGbox(48, 198, 58, 52, 'soft', String(q.in2), '', 29);
+    s += '<text class="ct" x="48" y="152" dy=".35em" text-anchor="middle">' + q.op1 + '</text>';
+    return s + '</svg>';
+  }
+
   function renderQuiz() {
-    const math = (window.MX_SEED && window.MX_SEED.math) || { methods: [] };
-    const methodsCard = (math.methods && math.methods.length)
-      ? `<div class="dash-block">
-           <div class="dash-block-title">🧮 四大算法口诀（先看口诀，再进去闯关）</div>
-           <div class="algo-methods">
-             ${math.methods.map(mt => `
-               <details class="algo-method open" data-id="${mt.id}">
-                 <summary><span class="algo-name">${mt.emoji} ${mt.name}</span><span class="algo-type">${mt.type} · ${mt.gist}</span></summary>
-                 <div class="algo-koujue">口诀：${mt.koujue}</div>
-                 <div class="algo-song">💡 顺口溜：${mt.song}</div>
-                 <div class="algo-steps">${(mt.steps || []).map((s, i) => `<div class="algo-step">${i + 1}. ${s}</div>`).join('')}</div>
-                 <div class="algo-example">例：${mt.example.exp} → <b>${mt.example.answer}</b>
-                   <div class="algo-solve">${(mt.example.solve || []).map(s => `<div>· ${s}</div>`).join('')}</div>
-                 </div>
-               </details>`).join('')}
-           </div>
-         </div>` : '';
+    var learnHTML = ALG_DATA.map(function (m) {
+      return '<div class="alg-learn" data-alg="' + m.g + '">' +
+        '<div class="alg-head">' +
+          '<span class="alg-name">' + m.emoji + ' ' + m.name + '</span>' +
+          '<span class="alg-tag">' + m.type + ' · ' + m.gist + '</span>' +
+          '<button type="button" class="alg-say" data-say="' + m.g + '" title="把这段口诀念给我听">🔊 听一听</button>' +
+        '</div>' +
+        '<div class="alg-koujue"><b>口诀</b>' + m.koujue + '</div>' +
+        '<div class="alg-song">💡 顺口溜：' + m.song + '</div>' +
+        '<div class="alg-figs">' +
+          '<figure class="alg-fig"><figcaption>① 先拆开</figcaption>' + algSplitSVG(m.split) + '</figure>' +
+          '<figure class="alg-fig"><figcaption>② 顺着线算</figcaption>' + algChainSVG({ a: m.a, op: m.op, b: m.b, ans: m.ans, in1: m.chain.in1, op1: m.chain.op1, in2: m.chain.in2, mid: m.chain.mid, tailOp: m.chain.tailOp, tail: m.chain.tail }) + '</figure>' +
+        '</div>' +
+        '<ol class="alg-steps">' + m.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+        '<div class="alg-ex"><b>例：</b>' + m.a + ' ' + m.op + ' ' + m.b + ' = <b class="alg-ans">' + m.ans + '</b>' +
+          '<span class="alg-solve">' + m.solve.map(function (s) { return '→ ' + s; }).join('　') + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
 
-    const ENTRY = [
-      { g: 'ten',   ic: '10',  name: '凑十法', hint: '9 + 7：先凑成 10 再加', bg: '#e8f5d8' },
-      { g: 'break', ic: '−10', name: '破十法', hint: '17 − 8：先拆出 10 再减', bg: '#fff3d6' },
-      { g: 'ping',  ic: '→10', name: '平十法', hint: '17 − 8：先减到 10 再减', bg: '#e6f2ff' },
-      { g: 'jie',   ic: '借',  name: '借十法', hint: '32 − 8：向十位借 1 个十', bg: '#ffeef2' }
-    ];
-
-    const html = `
-      <div class="content-section-title">➕ 四大算法闯关 <span class="sub">点一张卡，直接进去玩</span></div>
+    var html = `
+      <div class="content-section-title">➕ 四大算法 <span class="sub">先看口诀，看懂了下楼去闯关</span></div>
+      <div class="dash-block-title" style="margin:2px 0 10px">📖 先学口诀 <span style="font-size:13px;font-weight:600;color:#7b8f6c">（字不认识没关系，点「🔊 听一听」会念给你听）</span></div>
+      ${learnHTML}
+      <div class="dash-block-title" style="margin:14px 0 8px">🎮 看懂了？点一个去闯关</div>
       <div class="algo-entry">
-        ${ENTRY.map(e => `
-          <button type="button" class="algo-card" data-mxm="${e.g}">
-            <span class="algo-card-ic" style="background:${e.bg}">${e.ic}</span>
-            <span class="algo-card-name">${e.name}</span>
-            <span class="algo-card-hint">${e.hint}</span>
-            <span class="algo-card-go">去闯关 →</span>
-          </button>`).join('')}
+        ${ALG_DATA.map(function (m) {
+          return '<button type="button" class="algo-card" data-mxm="' + m.g + '">' +
+            '<span class="algo-card-ic" style="background:' + m.bg + '">' + m.ic + '</span>' +
+            '<span class="algo-card-name">' + m.name + '</span>' +
+          '</button>';
+        }).join('')}
       </div>
       <div class="mxm-tools">
         <button type="button" class="mxm-tool-btn" data-mxm="rush">⚡ 60 秒口算闯关</button>
         <button type="button" class="mxm-tool-btn ghost" data-mxm="home">🧮 打开数学乐园</button>
-      </div>
-      ${methodsCard}`;
+      </div>`;
 
     setSectionContent('page-algo', html);
 
     Array.prototype.forEach.call(document.querySelectorAll('#page-algo [data-mxm]'), function (b) {
       b.addEventListener('click', function () {
         if (window.MXM_OPEN) window.MXM_OPEN(b.getAttribute('data-mxm'));
+      });
+    });
+
+    /* 整段朗读：口诀 + 顺口溜 + 四步 + 例题（红线 30：文字始终完整可读，朗读只是辅助通道） */
+    Array.prototype.forEach.call(document.querySelectorAll('#page-algo .alg-say'), function (b) {
+      b.addEventListener('click', function () {
+        var g = b.getAttribute('data-say'), m = null;
+        for (var i = 0; i < ALG_DATA.length; i++) { if (ALG_DATA[i].g === g) m = ALG_DATA[i]; }
+        if (!m) return;
+        var reset = function () { b.classList.remove('on'); b.innerHTML = '🔊 听一听'; };
+        if (b.classList.contains('on')) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} reset(); return; }
+        b.classList.add('on'); b.innerHTML = '🔊 朗读中…';
+        var guard = setTimeout(reset, Math.min(120000, m.say.length * 320));
+        if (window.speakTTS) {
+          try { window.speakTTS(m.say, 'zh-CN', function () { clearTimeout(guard); reset(); }); return; } catch (e) {}
+        }
+        if (!window.speechSynthesis) {
+          clearTimeout(guard); reset();
+          if (window.showToast) window.showToast('🔈 这台设备不能朗读，请家长念给孩子听');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(m.say);
+          u.lang = 'zh-CN'; u.rate = .82; u.pitch = 1.08;
+          u.onend = function () { clearTimeout(guard); reset(); };
+          u.onerror = function () { clearTimeout(guard); reset(); };
+          window.speechSynthesis.speak(u);
+        } catch (e) { clearTimeout(guard); reset(); }
       });
     });
   }
