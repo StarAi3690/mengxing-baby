@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<!-- [MATH1210] 数学乐园独立页：凑十法/破十法/认钟表/口算闯关 + 用户自建题库导入。不改主站入口，不动 index.html。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>数学乐园 · 萌星宝宝</title>
+<style>
+:root{
+  --cream:#fdfbf2; --bg:#f0f7e6; --green:#7ec850; --green-d:#4a9e2f;
+  --yellow:#f5d742; --ink:#2d5016; --ink2:#5a7a3a; --line:#c5e0a8;
+  --shadow:0 8px 22px rgba(126,200,80,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+  background:linear-gradient(180deg,#eef7e2 0%,#fdfbf2 45%,#f7fbf1 100%);
+  color:var(--ink);-webkit-font-smoothing:antialiased;
+}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:16px 18px 26px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--green-d));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}
+.title{font-size:19px;font-weight:800;letter-spacing:.4px}
+.stars{background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 13px;font-weight:800;font-size:14px;box-shadow:0 2px 0 #e3eed5}
+.sec{font-size:13px;color:var(--ink2);margin:18px 0 10px;font-weight:800;display:flex;align-items:center;gap:7px}
+.sec:before{content:"";width:6px;height:15px;border-radius:3px;background:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:15px 12px 13px;text-align:center;box-shadow:var(--shadow);transition:transform .12s}
+.card:active{transform:scale(.965)}
+.card .ic{width:56px;height:56px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:#f2fae8;font-size:26px;font-weight:800;color:var(--green-d)}
+.card h3{font-size:14.5px;margin:0 0 5px;font-weight:800}
+.card p{font-size:11.5px;color:var(--ink2);margin:0 0 9px;line-height:1.45;height:33px;overflow:hidden}
+.tag{display:inline-block;font-size:11px;padding:3px 11px;border-radius:999px;background:#e8f5d8;color:#3f6b23;font-weight:800}
+.tag.new{background:var(--yellow);color:#6b5300}
+.tag.dash{background:#fff;border:1.5px dashed var(--line);color:var(--ink2)}
+.card.bank{border-style:dashed;background:#fcfdf8}
+
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.xbtn{width:40px;height:40px;border-radius:13px;border:2px solid var(--line);background:#fff;font-size:19px;color:var(--ink2);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #e3eed5;flex:0 0 auto}
+.dots{display:flex;gap:6px;flex:1;align-items:center}
+.dot{width:17px;height:9px;border-radius:5px;background:#e2ecd6;transition:.2s}
+.dot.on{background:var(--yellow)}
+.dot.ok{background:var(--green)}
+.timer{flex:1;font-size:14px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.tbar{flex:1;height:10px;border-radius:6px;background:#e2ecd6;overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--yellow));width:100%;transition:width .3s linear}
+
+.bubble{background:#fff;border:2px solid var(--line);border-radius:16px;padding:11px 15px;font-size:13.5px;color:#3f5f2a;margin-bottom:8px;line-height:1.55;box-shadow:0 2px 0 #eaf3dd}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;padding:6px 0}
+.eq{font-size:42px;font-weight:800;letter-spacing:2px;color:var(--ink);display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.ansbox{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:60px;border-radius:16px;background:#fff8d9;border:3px solid var(--yellow);color:#8a6a00}
+.ansbox.ok{background:#e8f5d8;border-color:var(--green);color:#2f7d12}
+.subeq{font-size:15px;color:var(--ink2);margin-top:12px;font-weight:800;opacity:0;transition:.25s}
+.subeq.show{opacity:1}
+
+.tree{position:relative;width:100%;max-width:330px;margin:16px auto 0;padding-top:4px}
+.tnode{width:58px;height:58px;border-radius:50%;border:3px solid var(--green);background:#fff;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800;box-shadow:0 3px 0 #e3eed5}
+.tnode.top{margin:0 auto;background:#f7fdf0}
+.tnode.dash{border-style:dashed;border-color:#c3daa8;color:#a9bf92;background:#fcfdf8}
+.tnode.fill{background:#e8f5d8;border-color:var(--green);color:#2f7d12}
+.trow{display:flex;justify-content:space-between;margin-top:30px;padding:0 18px}
+.tlines{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:196px;height:34px}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.opts.three{grid-template-columns:1fr 1fr 1fr}
+.opts.three .opt{font-size:21px}
+.opt{height:70px;border-radius:18px;border:2px solid var(--line);background:#fff;font-size:27px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #e3eed5;transition:transform .1s,background .15s;font-variant-numeric:tabular-nums}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 #e3eed5}
+.opt.good{background:#e8f5d8;border-color:var(--green);color:#2f7d12;box-shadow:0 4px 0 #cfe8b8}
+.opt.bad{background:#ffecec;border-color:#f0a0a0;color:#b23a3a;box-shadow:0 4px 0 #f6d0d0;animation:sh .3s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:2%;width:8px;height:13px;border-radius:2px;animation:fall 1.15s ease-out forwards}
+@keyframes fall{to{transform:translateY(300px) rotate(240deg);opacity:0}}
+.msg{font-size:12.5px;font-weight:800;margin-top:9px;min-height:18px}
+.msg.ok{color:#2f7d12}
+.msg.err{color:#b23a3a}
+
+.result{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.big{font-size:56px;font-weight:800;color:var(--green-d)}
+.rline{font-size:14px;color:var(--ink2)}
+.btn{height:56px;border-radius:18px;background:linear-gradient(180deg,var(--green),var(--green-d));color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #3d7f26;padding:0 26px;margin-top:8px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3d7f26}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 #e3eed5}
+.row{display:flex;gap:12px;margin-top:14px}
+
+.bankbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:var(--shadow)}
+.bankbox h4{margin:0 0 8px;font-size:14px;font-weight:800}
+.bankbox p{margin:0 0 10px;font-size:12px;color:var(--ink2);line-height:1.7}
+.bankbox textarea{width:100%;height:110px;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink);resize:vertical;background:#fcfdf8}
+.mini{height:44px;border-radius:12px;background:#f2fae8;border:2px solid var(--line);color:#3f6b23;font-size:13.5px;font-weight:800;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;margin:6px 8px 0 0}
+.mini.pri{background:var(--green);border-color:var(--green);color:#fff}
+.note{font-size:11.5px;color:#8a9a80;line-height:1.7;margin-top:10px}
+.plist{max-height:150px;overflow:auto;font-size:12.5px;line-height:1.9;color:var(--ink2);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.plist b{color:var(--ink)}
+.foot{font-size:11px;color:#8a9a80;text-align:center;line-height:1.8;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){return a.map(function(v){return [Math.random(),v];}).sort(function(x,y){return x[0]-y[0];}).map(function(x){return x[1];});}
+var LS={
+  get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+var stars=LS.get('mx_math_stars',0);
+var UBANK=LS.get('mx_math_ubank',[]);
+
+/* ---------- 音效：Web Audio 程序化合成，零素材零版权 ---------- */
+var ac=null;
+function initAudio(){
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(ac&&ac.state==='suspended'){ac.resume();}
+}
+function tone(f,t0,dur,type,vol){
+  if(!ac)return;
+  var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.linearRampToValueAtTime(vol||0.14,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.03);
+}
+function sfxOk(){tone(880,0,.12);tone(1174,.08,.16);}
+function sfxBad(){tone(196,0,.18,'triangle',.1);}
+function sfxWin(){[523,659,784,1046].forEach(function(f,i){tone(f,i*.1,.2);});}
+
+function confetti(){
+  var box=document.createElement('div');box.className='confetti';
+  var cols=['#7ec850','#f5d742','#ff9f43','#6ec1e4','#ff7b9c'];
+  for(var i=0;i<18;i++){
+    var s=document.createElement('i');
+    s.style.left=(8+Math.random()*84)+'%';
+    s.style.background=cols[i%cols.length];
+    s.style.animationDelay=(Math.random()*.18)+'s';
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){box.remove();},1300);
+}
+
+/* ---------- 出题：全部算法生成，零教材内容 ---------- */
+function qTen(){
+  var a,b,need,rest,guard=0;
+  do{a=rnd(5,9);b=rnd(2,9);need=10-a;rest=b-need;}while((a+b<=10||rest<=0)&&guard++<100);
+  return {kind:'tree',op:'+',a:a,b:b,step1:need,rest:rest,ans:a+b,
+    tip:b+' 可以分成几和几？先凑成 10 再加'};
+}
+function qBreak(){
+  var a,b,u,rest,guard=0;
+  do{a=rnd(11,18);b=rnd(2,9);u=a-10;rest=b-u;}while(rest<=0&&guard++<100);
+  return {kind:'tree',op:'-',a:a,b:b,step1:u,rest:rest,ans:a-b,
+    tip:b+' 可以分成几和几？先减到 10 再减'};
+}
+function qClock(){
+  var h=rnd(1,12),m=pick([0,30]);
+  return {kind:'clock',h:h,m:m,ans:h+':'+(m===0?'00':'30'),tip:'现在是几点？'};
+}
+function qRush(){
+  if(Math.random()<0.5){
+    var a=rnd(1,12),b=rnd(1,20-a);
+    return {kind:'sel',text:a+' + '+b+' = ?',ans:a+b,tip:''};
+  }
+  var c=rnd(2,20),d=rnd(1,c);
+  return {kind:'sel',text:c+' - '+d+' = ?',ans:c-d,tip:''};
+}
+function qBank(){
+  var it=UBANK[S.i%UBANK.length];
+  return {kind:'sel',text:it.q,ans:it.a,opts:it.opts,tip:'来自我的题库'};
+}
+
+function makeOpts(ans,near){
+  near=near||5;
+  var s=[ans],guard=0;
+  while(s.length<4&&guard++<120){
+    var d=ans+rnd(-near,near);
+    if(d<0||d===ans||s.indexOf(d)>=0)continue;
+    s.push(d);
+  }
+  var n=0;
+  while(s.length<4){if(s.indexOf(n)<0&&n!==ans)s.push(n);n++;}
+  return shuffle(s);
+}
+function clockOpts(q){
+  var set=[q.ans],guard=0;
+  var mm=q.m===0?'00':'30';
+  while(set.length<3&&guard++<80){
+    var hh=q.h+rnd(-3,3);
+    if(hh<1)hh+=12;if(hh>12)hh-=12;
+    var t=hh+':'+mm;
+    if(set.indexOf(t)<0)set.push(t);
+  }
+  return shuffle(set);
+}
+
+/* ---------- 会话 ---------- */
+var S=null,timerId=null;
+
+function startGame(id){
+  initAudio();
+  if(id==='ubank'){renderBank();return;}
+  if(id==='ten'||id==='break'||id==='clock'){
+    S={id:id,i:0,total:5,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:''};
+  }else{
+    S={id:'rush',i:0,total:0,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:'',timeLeft:60};
+  }
+  renderPlay();
+  if(S.id==='rush'){
+    timerId=setInterval(function(){
+      S.timeLeft--;
+      var t=$('#tnum'),b=$('#tfill');
+      if(t)t.textContent=S.timeLeft+'s';
+      if(b)b.style.width=Math.max(0,S.timeLeft/60*100)+'%';
+      if(S.timeLeft<=0){clearInterval(timerId);timerId=null;endGame();}
+    },1000);
+  }
+  newQ();
+}
+
+function newQ(){
+  if(!S)return;
+  if(S.id==='rush'){S.q=qRush();}
+  else if(S.id==='ten'){S.q=qTen();}
+  else if(S.id==='break'){S.q=qBreak();}
+  else if(S.id==='clock'){S.q=qClock();}
+  else {S.q=qBank();}
+  S.phase=1;S.locked=false;S._k='';
+  paint();
+}
+
+function ensureOpts(){
+  var key=S.i+'-'+S.phase;
+  if(S._k===key)return;
+  S._k=key;
+  var q=S.q;
+  if(q.kind==='clock'){S.opts=clockOpts(q);}
+  else if(q.kind==='tree'){S.opts=S.phase===1?makeOpts(q.step1,4):makeOpts(q.ans,5);}
+  else if(q.opts&&q.opts.length>=3){S.opts=shuffle([q.ans].concat(q.opts.slice(0,3)));}
+  else{S.opts=makeOpts(q.ans,6);}
+}
+
+function clockSVG(h,m){
+  var cx=100,cy=100,r=94,ticks='';
+  for(var i=1;i<=12;i++){
+    var a=(i*30-90)*Math.PI/180;
+    var x=cx+Math.cos(a)*(r-22),y=cy+Math.sin(a)*(r-22);
+    ticks+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="15" font-weight="700" fill="#4a6b30" text-anchor="middle" dominant-baseline="central">'+i+'</text>';
+  }
+  var ha=((h%12)*30+m*0.5-90)*Math.PI/180;
+  var ma=(m*6-90)*Math.PI/180;
+  var hx=cx+Math.cos(ha)*44,hy=cy+Math.sin(ha)*44;
+  var mx=cx+Math.cos(ma)*68,my=cy+Math.sin(ma)*68;
+  return '<svg viewBox="0 0 200 200" width="228" height="228" role="img" aria-label="钟表">'+
+    '<circle cx="100" cy="100" r="94" fill="#ffffff" stroke="#f0a04b" stroke-width="5"/>'+ticks+
+    '<line x1="100" y1="100" x2="'+hx.toFixed(1)+'" y2="'+hy.toFixed(1)+'" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/>'+
+    '<line x1="100" y1="100" x2="'+mx.toFixed(1)+'" y2="'+my.toFixed(1)+'" stroke="#2b6cb0" stroke-width="5" stroke-linecap="round"/>'+
+    '<circle cx="100" cy="100" r="6" fill="#2d5016"/></svg>';
+}
+
+function paint(){
+  var q=S.q;
+  var bubble=$('#bubble');
+  if(bubble){
+    if(q.kind==='tree'&&S.phase===2){
+      bubble.textContent=q.op==='+'?(q.a+' + '+q.step1+' = 10，10 再加 '+q.rest+' 是多少？'):(q.a+' - '+q.step1+' = 10，10 再减 '+q.rest+' 是多少？');
+    }else if(S.id==='rush'&&S.combo>=2){
+      bubble.textContent='🔥 '+S.combo+' 连击！算一算等于几？';
+    }else{
+      bubble.textContent=q.tip||'算一算等于几？';
+    }
+  }
+  var dots=$('#dots');
+  if(dots&&S.id!=='rush'){
+    var h='';
+    for(var i=0;i<S.total;i++){
+      var c=i<S.i?'dot ok':(i===S.i?'dot on':'dot');
+      h+='<span class="'+c+'"></span>';
+    }
+    dots.innerHTML=h;
+  }
+  var stage=$('#stage');
+  if(!stage)return;
+  if(q.kind==='tree'){
+    var filled=S.phase===2;
+    stage.innerHTML=
+      '<div class="eq">'+q.a+' '+q.op+' '+q.b+' = <span class="ansbox" id="ansbox">?</span></div>'+
+      '<div class="tree">'+
+        '<div class="tnode top">'+q.b+'</div>'+
+        '<svg class="tlines" viewBox="0 0 196 34"><path d="M98 2 L34 32" stroke="#c5e0a8" stroke-width="2.5" fill="none"/><path d="M98 2 L162 32" stroke="#c5e0a8" stroke-width="2.5" fill="none"/></svg>'+
+        '<div class="trow">'+
+          '<div class="tnode '+(filled?'fill':'dash')+'" id="t1">'+(filled?q.step1:'?')+'</div>'+
+          '<div class="tnode '+(filled?'fill':'dash')+'" id="t2">'+(filled?q.rest:'?')+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="subeq'+(filled?' show':'')+'">'+(q.op==='+'?(q.a+' + '+q.step1+' = 10'):(q.a+' - '+q.step1+' = 10'))+'</div>';
+  }else if(q.kind==='clock'){
+    stage.innerHTML=clockSVG(q.h,q.m);
+  }else{
+    stage.innerHTML='<div class="eq" style="font-size:38px">'+q.text+'</div>';
+  }
+  ensureOpts();
+  var ob=$('#opts');
+  if(!ob)return;
+  var three=(q.kind==='clock');
+  ob.className='opts'+(three?' three':'');
+  ob.innerHTML=S.opts.map(function(v){
+    return '<button class="opt" data-v="'+String(v).replace(/"/g,'&quot;')+'">'+v+'</button>';
+  }).join('');
+  Array.prototype.forEach.call(ob.children,function(b){
+    b.addEventListener('click',function(){onPick(b.getAttribute('data-v'));});
+  });
+}
+
+function mark(btn,cls){
+  if(!btn)return;
+  btn.classList.add(cls);
+}
+
+function onPick(v){
+  if(!S||S.locked)return;
+  initAudio();
+  var q=S.q,btn=document.querySelector('.opt[data-v="'+v.replace(/"/g,'')+'"]');
+  if(q.kind==='tree'){
+    if(S.phase===1){
+      if(v===String(q.step1)){
+        sfxOk();S.phase=2;S.locked=true;mark(btn,'good');
+        setTimeout(function(){S.locked=false;paint();},560);
+      }else{
+        sfxBad();S.combo=0;mark(btn,'bad');
+        setTimeout(function(){if(btn)btn.classList.remove('bad');},700);
+      }
+      return;
+    }
+    if(v===String(q.ans)){correct(btn);}
+    else{wrong(btn);}
+    return;
+  }
+  if(q.kind==='clock'){
+    if(v===q.ans){correct(btn);}else{wrong(btn);}
+    return;
+  }
+  if(v===String(q.ans)){correct(btn);}else{wrong(btn);}
+}
+
+function correct(btn){
+  sfxOk();confetti();
+  S.ok++;S.combo++;if(S.combo>S.best)S.best=S.combo;
+  stars++;LS.set('mx_math_stars',stars);
+  var st=$('#starN');if(st)st.textContent=stars;
+  mark(btn,'good');
+  var box=$('#ansbox');if(box){box.textContent=S.q.ans;box.classList.add('ok');}
+  S.locked=true;
+  if(S.id==='rush'){
+    setTimeout(function(){S.i++;S.locked=false;newQ();},330);
+    return;
+  }
+  setTimeout(function(){
+    S.locked=false;S.i++;
+    if(S.i>=S.total){endGame();}else{newQ();}
+  },760);
+}
+
+function wrong(btn){
+  sfxBad();S.combo=0;mark(btn,'bad');
+  setTimeout(function(){if(btn)btn.classList.remove('bad');},680);
+}
+
+function endGame(){
+  if(timerId){clearInterval(timerId);timerId=null;}
+  if(!S)return;
+  sfxWin();
+  var total=S.id==='rush'?S.ok:Math.max(S.total,1);
+  var rate=S.id==='rush'?(S.ok>0?100:0):Math.round(S.ok/S.total*100);
+  var app=$('#app');
+  app.innerHTML=
+    '<div class="bar"><button class="xbtn" id="home">×</button><div class="dots"></div><div class="stars">⭐ <span>'+stars+'</span></div></div>'+
+    '<div class="result">'+
+      '<div class="big">'+(S.id==='rush'?S.ok:S.ok+' / '+S.total)+'</div>'+
+      '<div class="rline">'+(S.id==='rush'?'60 秒答对题数':'本关答对题数')+'</div>'+
+      '<div class="rline">最高连击 '+S.best+' 连'+(S.id!=='rush'?'　正确率 '+rate+'%':'')+'</div>'+
+      '<div class="row">'+
+        '<button class="btn" id="again">再来一局</button>'+
+        '<button class="btn ghost" id="home2">回首页</button>'+
+      '</div>'+
+    '</div>';
+  $('#home').addEventListener('click',renderHome);
+  $('#home2').addEventListener('click',renderHome);
+  $('#again').addEventListener('click',function(){startGame(S.id);});
+}
+
+/* ---------- 界面 ---------- */
+var GAMES=[
+  {id:'ten',name:'凑十法',desc:'8+7 先凑成 10 再加',tag:'新上线',ic:'10'},
+  {id:'break',name:'破十法',desc:'17-8 先减到 10 再减',tag:'新上线',ic:'−10'},
+  {id:'clock',name:'认钟表',desc:'看表盘说出几点',tag:'新上线',ic:'⏱'},
+  {id:'rush',name:'口算闯关',desc:'60 秒连答，看你能对几道',tag:'新上线',ic:'⚡'}
+];
+
+function renderHome(){
+  if(timerId){clearInterval(timerId);timerId=null;}
+  S=null;
+  var app=$('#app');
+  var cards=GAMES.map(function(g){
+    return '<div class="card" data-g="'+g.id+'">'+
+      '<div class="ic">'+g.ic+'</div>'+
+      '<h3>'+g.name+'</h3><p>'+g.desc+'</p>'+
+      '<span class="tag new">'+g.tag+'</span></div>';
+  }).join('');
+  app.innerHTML=
+    '<div class="top"><div class="brand"><div class="logo">萌</div><div class="title">数学乐园</div></div>'+
+    '<div class="stars">⭐ <span id="starN">'+stars+'</span></div></div>'+
+    '<div class="sec">数与运算 · 第一辑</div>'+
+    '<div class="grid">'+cards+'</div>'+
+    '<div class="sec">我的题库</div>'+
+    '<div class="grid"><div class="card bank" data-g="ubank" style="grid-column:1/-1">'+
+      '<div class="ic" style="background:#fff8d9;color:#b58b00">＋</div>'+
+      '<h3>导入我自己的题目</h3>'+
+      '<p style="height:auto">支持 CSV / JSON，题目只存在你自己手机里，不上传</p>'+
+      '<span class="tag dash">'+(UBANK.length?('已有 '+UBANK.length+' 题'):'还没导入')+'</span>'+
+    '</div></div>'+
+    '<div class="foot">全部题目由算法随机生成，不含任何教材、教辅内容<br>练习记录与星星只保存在本机浏览器</div>';
+  Array.prototype.forEach.call(app.querySelectorAll('.card'),function(c){
+    c.addEventListener('click',function(){startGame(c.getAttribute('data-g'));});
+  });
+}
+
+function renderPlay(){
+  var app=$('#app');
+  var mid=S.id==='rush'
+    ? '<div class="timer"><span id="tnum">60s</span><div class="tbar"><i id="tfill" style="width:100%"></i></div></div>'
+    : '<div class="dots" id="dots"></div>';
+  app.innerHTML=
+    '<div class="bar"><button class="xbtn" id="back">×</button>'+mid+
+    '<div class="stars">⭐ <span id="starN">'+stars+'</span></div></div>'+
+    '<div class="bubble" id="bubble"></div>'+
+    '<div class="stage" id="stage"></div>'+
+    '<div class="opts" id="opts"></div>';
+  $('#back').addEventListener('click',function(){
+    if(timerId){clearInterval(timerId);timerId=null;}
+    S=null;renderHome();
+  });
+}
+
+/* ---------- 用户自建题库（本地，不上传） ---------- */
+function parseBank(text){
+  var t=(text||'').trim();
+  if(!t)return {ok:false,msg:'内容为空'};
+  if(t.charAt(0)==='['){
+    try{
+      var arr=JSON.parse(t),out=[];
+      for(var i=0;i<arr.length;i++){
+        var it=arr[i];
+        if(!it||!it.q||it.a===undefined||it.a===null)continue;
+        out.push({q:String(it.q),a:String(it.a),opts:(it.opts||[]).map(String)});
+      }
+      return out.length?{ok:true,list:out}:{ok:false,msg:'JSON 里没有有效题目'};
+    }catch(e){return {ok:false,msg:'JSON 格式不对：'+e.message};}
+  }
+  var lines=t.split(/\r?\n/),out2=[];
+  for(var j=0;j<lines.length;j++){
+    var line=lines[j].trim();
+    if(!line||line.charAt(0)==='#')continue;
+    var cells=line.split(/[,\t，]/).map(function(s){return s.trim();});
+    if(cells.length<2||!cells[0]||!cells[1])continue;
+    if(/^(题目|题干|question)$/i.test(cells[0]))continue;
+    out2.push({q:cells[0],a:cells[1],opts:cells.slice(2,5).filter(function(x){return x!=='';})});
+  }
+  return out2.length?{ok:true,list:out2}:{ok:false,msg:'没读到题目，检查是不是「题目,答案」每行一条'};
+}
+
+function renderBank(){
+  var app=$('#app');
+  var list=UBANK.slice(0,8).map(function(it){
+    return '<div><b>'+it.q+'</b> → '+it.a+(it.opts&&it.opts.length?('　干扰项：'+it.opts.join(' / ')):'')+'</div>';
+  }).join('');
+  app.innerHTML=
+    '<div class="bar"><button class="xbtn" id="back">×</button><div class="dots"></div><div class="stars">⭐ <span id="starN">'+stars+'</span></div></div>'+
+    '<div class="sec" style="margin-top:0">导入我自己的题目</div>'+
+    '<div class="bankbox">'+
+      '<h4>格式一：CSV（每行一条）</h4>'+
+      '<p>题目,正确答案,干扰项1,干扰项2,干扰项3<br>例：3+4,7,5,6,8<br>干扰项可以不写，不写就自动生成。</p>'+
+      '<h4>格式二：JSON</h4>'+
+      '<p>[{"q":"3+4","a":"7","opts":["5","6","8"]}]</p>'+
+      '<textarea id="paste" placeholder="把题目粘贴到这里，或点下面的按钮选文件…"></textarea>'+
+      '<div>'+
+        '<button class="mini pri" id="doPaste">导入粘贴内容</button>'+
+        '<button class="mini" id="pickFile">选择文件</button>'+
+        '<button class="mini" id="tpl">下载模板</button>'+
+        '<input type="file" id="file" accept=".csv,.txt,.json" style="display:none">'+
+      '</div>'+
+      '<div class="msg" id="msg"></div>'+
+      '<div class="note">题目只保存在你本机浏览器（不会上传服务器，不会同步给任何人）。<br>请确认你有权使用这些题目——平台不提供、不转售任何教材或教辅内容。</div>'+
+    '</div>'+
+    (UBANK.length?
+      '<div class="bankbox"><h4>当前题库：'+UBANK.length+' 题</h4>'+
+        '<div class="plist">'+list+(UBANK.length>8?'<div>…还有 '+(UBANK.length-8)+' 题</div>':'')+'</div>'+
+        '<div><button class="mini pri" id="playBank">开始练习</button><button class="mini" id="clear">清空题库</button></div>'+
+      '</div>'
+      :'')+
+    '<div class="foot">本地存储 · 不上传 · 不转售</div>';
+
+  $('#back').addEventListener('click',renderHome);
+  $('#pickFile').addEventListener('click',function(){$('#file').click();});
+  $('#file').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];
+    if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){importText(String(r.result));};
+    r.readAsText(f,'utf-8');
+  });
+  $('#doPaste').addEventListener('click',function(){importText($('#paste').value);});
+  $('#tpl').addEventListener('click',function(){
+    var txt='# 每行一条：题目,正确答案,干扰项1,干扰项2,干扰项3\n3+4,7,5,6,8\n9-2,7,6,8,5\n6+6,12,11,13,10\n';
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+    a.download='我的题库模板.csv';a.click();
+  });
+  if(UBANK.length){
+    $('#playBank').addEventListener('click',function(){
+      S={id:'ubank',i:0,total:Math.min(UBANK.length,10),ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:''};
+      renderPlay();newQ();
+    });
+    $('#clear').addEventListener('click',function(){
+      var b=$('#clear');
+      if(b.getAttribute('data-armed')!=='1'){
+        b.setAttribute('data-armed','1');
+        b.textContent='再点一次确认清空';
+        b.style.color='#b23a3a';
+        setTimeout(function(){if(!document.body.contains(b))return;b.removeAttribute('data-armed');b.textContent='清空题库';b.style.color='';},3000);
+        return;
+      }
+      UBANK=[];LS.set('mx_math_ubank',UBANK);renderBank();
+    });
+  }
+}
+
+function setMsg(text,cls){
+  var m=$('#msg');
+  if(!m)return;
+  m.className='msg '+(cls||'');
+  m.textContent=text;
+}
+
+function importText(text){
+  var r=parseBank(text);
+  if(!r.ok){setMsg('导入失败：'+r.msg,'err');return;}
+  UBANK=r.list.slice(0,500);
+  LS.set('mx_math_ubank',UBANK);
+  renderBank();
+  setMsg('已导入 '+UBANK.length+' 题，只保存在本机。','ok');
+}
+
+document.addEventListener('click',function once(){initAudio();document.removeEventListener('click',once);});
+renderHome();
+</script>
+</body>
+</html>
