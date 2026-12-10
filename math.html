@@ -67,22 +67,23 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .ansbox.wait{background:#fdfbef;border-color:#e9e1b9;color:#c3b98f}
 @keyframes blk{0%,100%{box-shadow:0 0 0 0 rgba(245,215,66,.65)}50%{box-shadow:0 0 0 9px rgba(245,215,66,0)}}
 .ansbox.ok{background:#e8f5d8;border-color:var(--green);color:#2f7d12}
-.subeq{font-size:21px;color:#3f6b23;margin-top:14px;font-weight:800;opacity:0;transition:.25s}
-.subeq.show{opacity:1}
 
-.tree{position:relative;width:100%;max-width:340px;margin:10px auto 0;padding-top:2px}
-.tnode{width:64px;height:64px;border-radius:50%;border:3px solid var(--green);background:#fff;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:800;box-shadow:0 3px 0 #e3eed5}
-.tnode.top{margin:0 auto;background:#f7fdf0}
-.tnode.dash{border-style:dashed;border-color:#c3daa8;color:#a9bf92;background:#fcfdf8}
-.tnode.dash.blink{animation:blk2 1.1s ease-in-out infinite}
-@keyframes blk2{0%,100%{border-color:#c3daa8;box-shadow:0 0 0 0 rgba(126,200,80,.55)}50%{border-color:var(--green);box-shadow:0 0 0 9px rgba(126,200,80,0)}}
-.tnode.fill{background:#e8f5d8;border-color:var(--green);color:#2f7d12}
-.trow{display:flex;justify-content:space-between;margin-top:26px;padding:0 20px}
-.tlines{position:absolute;left:50%;top:66px;transform:translateX(-50%);width:186px;height:34px}
+/* [GUIDE1210] 算理引导图：把「拆开 → 先算 → 再合并」三步用线连起来。
+   原来只有两个圆圈悬在空中，宝宝看不出这两步是什么关系；参考视频那种带折线的图能自己读懂。 */
+.guide{display:block;width:100%;max-width:360px;margin:2px auto 0}
+.guide .gl{stroke:#bcd79c;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.guide .nb{fill:#fff;stroke:var(--green);stroke-width:3}
+.guide .nb.soft{fill:#f3faeb}
+.guide .nb.dash{fill:#fcfdf8;stroke:#b9d49a;stroke-dasharray:8 7;animation:gblk 1.2s ease-in-out infinite}
+@keyframes gblk{0%,100%{stroke:#b9d49a}50%{stroke:var(--green)}}
+.guide .nt{font-size:31px;font-weight:800;fill:var(--ink)}
+.guide .nt.dash{fill:#a9bf92}
+.guide .ct{font-size:20px;font-weight:800;fill:#3f6b23}
+.guide .ghost{fill:none;stroke:#e4ecd8;stroke-width:2.5;stroke-dasharray:7 6}
 
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
-.opts.three{grid-template-columns:1fr 1fr 1fr}
-.opts.three .opt{font-size:24px}
+/* [OPT3] 选项固定 3 个：4 个选项在手机上太挤，宝宝挑起来累 */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.opts.time .opt{font-size:23px;letter-spacing:.3px}
 .opt{height:80px;border-radius:20px;border:2px solid var(--line);background:#fff;font-size:34px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #e3eed5;transition:transform .1s,background .15s;font-variant-numeric:tabular-nums}
 .opt:active{transform:translateY(3px);box-shadow:0 1px 0 #e3eed5}
 .opt.good{background:#e8f5d8;border-color:var(--green);color:#2f7d12;box-shadow:0 4px 0 #cfe8b8}
@@ -124,14 +125,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .stage{min-height:140px}
   .eq{font-size:46px}
   .ansbox{min-width:66px;height:62px;border-width:3px}
-  .subeq{font-size:17px;margin-top:8px}
-  .tree{margin-top:6px}
-  .tnode{width:54px;height:54px;font-size:25px}
-  .trow{margin-top:20px;padding:0 16px}
-  .tlines{top:56px;width:160px;height:28px}
-  .opt{height:66px;font-size:29px}
-  .opts{gap:9px;margin-top:9px}
-  .opts.three .opt{font-size:21px}
+  .guide{max-width:320px}
+  .opt{height:70px;font-size:34px}
+  .opts{gap:8px;margin-top:9px}
+  .opts.time .opt{font-size:20px}
   .big{font-size:56px}
 }
 </style>
@@ -214,12 +211,7 @@ function speakText(){
   if(!S||!S.q)return '';
   var q=S.q;
   if(q.kind==='tree'){
-    if(S.phase===2){
-      return q.op==='+'
-        ? (q.a+'加'+q.step1+'等于十，十再加'+q.rest+'是多少？')
-        : (q.a+'减'+q.step1+'等于十，十再减'+q.rest+'是多少？');
-    }
-    return q.b+'可以分成几和几？先凑成十，再算一算。';
+    return String(S.phase===2?q.ask2:q.ask1).replace(/−/g,'减').replace(/\+/g,'加').replace(/=/g,'等于');
   }
   if(q.kind==='clock')return '现在是几点？看看时针和分针。';
   if(q.text){
@@ -245,16 +237,36 @@ function confetti(){
 
 /* ---------- 出题：全部算法生成，零教材内容 ---------- */
 function qTen(){
-  var a,b,need,rest,guard=0;
-  do{a=rnd(5,9);b=rnd(2,9);need=10-a;rest=b-need;}while((a+b<=10||rest<=0)&&guard++<100);
-  return {kind:'tree',op:'+',a:a,b:b,step1:need,rest:rest,ans:a+b,
+  var a,b,need,rest,t,guard=0;
+  do{
+    a=rnd(5,9);b=rnd(2,9);
+    if(b>a){t=a;a=b;b=t;}          /* 大数在前、拆小数，跟教材一致 */
+    need=10-a;rest=b-need;
+    /* need===rest 时（如 8+4 拆成 2 和 2）右边那个数就是答案，等于送分，必须排除 */
+  }while((a+b<=10||rest<=0||need<=0||need===rest)&&guard++<300);
+  var ans=a+b;
+  return {kind:'tree',op:'+',a:a,b:b,step1:need,rest:rest,ans:ans,right:String(rest),
+    line1:a+' + '+need+' = 10',
+    line2:'10 + '+rest+' = '+ans,
+    line2q:'10 + '+rest+' = ?',
+    ask1:b+' 可以分成几和几？先凑成 10 才好算。',
+    ask2:a+' + '+need+' = 10，10 再加 '+rest+' 是多少？',
     tip:b+' 可以分成几和几？先凑成 10 再加'};
 }
 function qBreak(){
-  var a,b,u,rest,guard=0;
-  do{a=rnd(11,18);b=rnd(2,9);u=a-10;rest=b-u;}while(rest<=0&&guard++<100);
-  return {kind:'tree',op:'-',a:a,b:b,step1:u,rest:rest,ans:a-b,
-    tip:b+' 可以分成几和几？先减到 10 再减'};
+  /* [GUIDE1210] 改成真正的破十法：17-8 → 17 拆成 10 和 7，先算 10-8=2，再算 2+7=9。
+     原来写的是「先减到 10」的平十法（17-7=10，10-1=9），跟参考视频和教材口径不一致。 */
+  var a,b,u,r,guard=0;
+  do{a=rnd(11,18);b=rnd(2,9);u=a-10;}while(b<=u&&guard++<200);
+  r=10-b;
+  var ans=a-b;
+  return {kind:'tree',op:'-',a:a,b:b,step1:u,rest:r,ans:ans,right:'10',
+    line1:'10 − '+b+' = '+r,
+    line2:r+' + '+u+' = '+ans,
+    line2q:r+' + '+u+' = ?',
+    ask1:a+' 可以分成 10 和几？先用 10 去减。',
+    ask2:'10 − '+b+' = '+r+'，'+r+' 再加 '+u+' 是多少？',
+    tip:a+' 可以分成 10 和几？先用 10 减'};
 }
 function qClock(){
   var h,m;
@@ -287,16 +299,17 @@ function qBank(){
   return {kind:'sel',text:it.q,ans:it.a,opts:it.opts,tip:'来自我的题库'};
 }
 
+/* [OPT3] 统一 3 个选项（原来是 4 个） */
 function makeOpts(ans,near){
   near=near||5;
   var s=[ans],guard=0;
-  while(s.length<4&&guard++<120){
+  while(s.length<3&&guard++<120){
     var d=ans+rnd(-near,near);
     if(d<0||d===ans||s.indexOf(d)>=0)continue;
     s.push(d);
   }
   var n=0;
-  while(s.length<4){if(s.indexOf(n)<0&&n!==ans)s.push(n);n++;}
+  while(s.length<3){if(s.indexOf(n)<0&&n!==ans)s.push(n);n++;}
   return shuffle(s);
 }
 function clockOpts(q){
@@ -358,7 +371,7 @@ function ensureOpts(){
   var q=S.q;
   if(q.kind==='clock'){S.opts=clockOpts(q);}
   else if(q.kind==='tree'){S.opts=S.phase===1?makeOpts(q.step1,4):makeOpts(q.ans,5);}
-  else if(q.opts&&q.opts.length>=3){S.opts=shuffle([q.ans].concat(q.opts.slice(0,3)));}
+  else if(q.opts&&q.opts.length>=3){S.opts=shuffle([q.ans].concat(q.opts.slice(0,2)));}
   else{S.opts=makeOpts(q.ans,6);}
 }
 
@@ -380,18 +393,45 @@ function clockSVG(h,m){
     '<circle cx="100" cy="100" r="6" fill="#2d5016"/></svg>';
 }
 
+/* [GUIDE1210] 算理引导图：两个拆分数在上一排，两条折线汇到「先算」框，再连到「再合并」框。
+   阶段 1 只露出两个拆分数（要填的那个虚线闪烁），后两步用空槽占位 ——
+   既不提前泄露答案，也让宝宝看到「后面还有两步」，不会以为填完就结束了。 */
+function gbox(cx,cy,w,h,cls,txt,tcls,fs,tid){
+  return '<rect class="nb '+cls+'" x="'+(cx-w/2)+'" y="'+(cy-h/2)+'" width="'+w+'" height="'+h+'" rx="16"/>'+
+    '<text '+(tid?'id="'+tid+'" ':'')+'class="'+(fs>=26?'nt':'ct')+' '+tcls+'" x="'+cx+'" y="'+cy+'" dy=".35em" text-anchor="middle">'+txt+'</text>';
+}
+function treeSVG(q,filled){
+  var H=filled?216:116;
+  var s='<svg class="guide" viewBox="0 0 340 '+H+'" role="img" aria-label="算理引导图">';
+  s+='<path class="gl" d="M170 2 L80 20"/><path class="gl" d="M170 2 L260 20"/>';
+  s+=gbox(80,44,78,50,filled?'soft':'dash',filled?String(q.step1):'?',filled?'':'dash',31);
+  s+=gbox(260,44,78,50,'soft',String(q.right),'',31);
+  if(filled){
+    s+='<path class="gl" d="M80 69 L80 124 L90 124"/>';
+    s+='<path class="gl" d="M260 69 L260 124 L250 124"/>';
+    s+='<path class="gl" d="M170 150 L170 164"/>';
+    s+=gbox(170,124,160,52,'soft',q.line1,'',20);
+    /* 最后一行先不显示答案，答对后再补上，否则等于把答案写在屏幕上 */
+    s+=gbox(170,190,160,52,'soft',q.line2q,'',20,'ln2');
+  }else{
+    /* 第一阶段只露出两个拆分数：向下两条短线表示「还要往下算」，
+       不画空框，避免宝宝以为那些框也要点。 */
+    s+='<path class="gl" d="M80 69 L80 104"/>';
+    s+='<path class="gl" d="M260 69 L260 104"/>';
+  }
+  return s+'</svg>';
+}
+
 function paint(){
   var q=S.q;
   var bubble=$('#bubble'),step=$('#step');
   var bt='',st='';
   if(q.kind==='tree'){
     if(S.phase===1){
-      bt='先想一想：'+q.b+' 可以分成几和几？把它拆开，先凑成 10 才好算。';
-      st='① 把 '+q.b+' 拆开 · 点下面的数字，填进虚线框';
+      bt=q.ask1;
+      st='① 把 '+(q.op==='+'?q.b:q.a)+' 拆开 · 点下面的数字，填进虚线框';
     }else{
-      bt=q.op==='+'
-        ? (q.a+' + '+q.step1+' = 10，10 再加 '+q.rest+' 是多少？')
-        : (q.a+' - '+q.step1+' = 10，10 再减 '+q.rest+' 是多少？');
+      bt=q.ask2;
       st='② 算出最后结果 · 点下面的数字';
     }
   }else if(q.kind==='clock'){
@@ -423,15 +463,7 @@ function paint(){
     var filled=S.phase===2;
     stage.innerHTML=
       '<div class="eq">'+q.a+' '+q.op+' '+q.b+' = <span class="ansbox '+(filled?'blink':'wait')+'" id="ansbox">?</span></div>'+
-      '<div class="tree">'+
-        '<div class="tnode top">'+q.b+'</div>'+
-        '<svg class="tlines" viewBox="0 0 200 38"><path d="M100 2 L34 36" stroke="#c5e0a8" stroke-width="2.5" fill="none"/><path d="M100 2 L166 36" stroke="#c5e0a8" stroke-width="2.5" fill="none"/></svg>'+
-        '<div class="trow">'+
-          '<div class="tnode '+(filled?'fill':'dash blink')+'" id="t1">'+(filled?q.step1:'?')+'</div>'+
-          '<div class="tnode '+(filled?'fill':'dash blink')+'" id="t2">'+(filled?q.rest:'?')+'</div>'+
-        '</div>'+
-      '</div>'+
-      '<div class="subeq'+(filled?' show':'')+'">'+(q.op==='+'?(q.a+' + '+q.step1+' = 10'):(q.a+' - '+q.step1+' = 10'))+'</div>';
+      treeSVG(q,filled);
   }else if(q.kind==='clock'){
     stage.innerHTML=clockSVG(q.h,q.m);
   }else{
@@ -440,8 +472,7 @@ function paint(){
   ensureOpts();
   var ob=$('#opts');
   if(!ob)return;
-  var three=(q.kind==='clock');
-  ob.className='opts'+(three?' three':'');
+  ob.className='opts'+(q.kind==='clock'?' time':'');
   ob.innerHTML=S.opts.map(function(v){
     return '<button class="opt" data-v="'+String(v).replace(/"/g,'&quot;')+'">'+v+'</button>';
   }).join('');
@@ -488,6 +519,7 @@ function correct(btn){
   var st=$('#starN');if(st)st.textContent=stars;
   mark(btn,'good');
   var box=$('#ansbox');if(box){box.textContent=S.q.ans;box.classList.add('ok');}
+  var ln2=document.getElementById('ln2');if(ln2&&S.q.line2)ln2.textContent=S.q.line2;
   S.locked=true;
   if(S.id==='rush'){
     setTimeout(function(){S.i++;S.locked=false;newQ();},330);
@@ -530,7 +562,7 @@ function endGame(){
 /* ---------- 界面 ---------- */
 var GAMES=[
   {id:'ten',name:'凑十法',desc:'8+7 先凑成 10 再加',tag:'新上线',ic:'10'},
-  {id:'break',name:'破十法',desc:'17-8 先减到 10 再减',tag:'新上线',ic:'−10'},
+  {id:'break',name:'破十法',desc:'17-8 先拆出 10 再减',tag:'新上线',ic:'−10'},
   {id:'clock',name:'认钟表',desc:'看表盘说出几点',tag:'新上线',ic:'⏱'},
   {id:'rush',name:'口算闯关',desc:'60 秒连答，看你能对几道',tag:'新上线',ic:'⚡'}
 ];
