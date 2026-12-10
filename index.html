@@ -24608,6 +24608,9 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       '① <b>激活</b>：打开平台输入购物获取的<b>卡密</b>完成激活（体验卡1天 / 月卡30天 / 永久本地版）；<br>' +
       '② <b>建档</b>：按提示创建宝宝档案（名字+头像），家长工作台可添加多个孩子；<br>' +
       '③ <b>开学</b>：首页「今日打卡」已自动排好每天任务，点一条即开始，完成得积分。</div>' +
+      '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff5f5;border:1px solid #ffd9d9;font-size:13px;line-height:1.85;color:#c62828">' +
+      '💡 <b>温馨提示</b>：平台大多数功能都支持<b>家长自行导入教材与资料</b> —— 课本、练习册、单词表、口算题、绘本音频、视频都能换成自家的，<b>不同年龄、不同教材版本的孩子都能用</b>，不用等我们更新。' +
+      '</div>' +
       '<div style="font-size:12.5px;color:#789;margin-top:6px">网址：https://StarAi3690.github.io/mengxing-baby/</div></div>';
 
     h += '<div class="mx-card"><div class="mx-card-t">📥 怎么导入题库（Excel / CSV / PDF）</div>' +
@@ -24737,9 +24740,40 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
 
     h += '</div>';  // [WLIB529-D2] 关闭 manual-use
     h += '<div id="manual-update" style="display:none">' +
-      '<div class="mx-card"><div class="mx-card-t">🆕 近期更新概览（面向用户端）</div>' +
-      '<div style="font-size:13px;line-height:1.9;color:#456">我们持续打磨体验，以下是<b>面向孩子与家长</b>的主要更新（后台配置类更新不在此列）：</div></div>' +
-      '<div class="mx-card"><div class="mx-card-t">📅 2026-09-27</div>' +
+      '<div class="mx-card"><div class="mx-card-t">🆕 更新日志</div>' +
+      '<div style="font-size:13px;line-height:1.9;color:#456">我们平均每 3 天做一次更新，下面是最近的新功能与改进（新的在最上面）：</div></div>' +
+      '<div class="mx-card"><div class="mx-card-t">📅 2026-12-10</div>' +
+      '<div style="font-size:13px;line-height:1.9;color:#456">' +
+      '· <b>🧮 数学乐园全新上线</b>：凑十法 / 破十法 / 平十法 / 借十法 四种算理闯关，<b>分步图解</b>一步一步教孩子「先拆开、再算、最后合起来」，每题都能朗读；<br>' +
+      '· <b>🕐 认识时钟改版</b>：先看图解学会认时针 / 分针 / 秒针（支持朗读），下方直接进「认钟表」闯关，家长还能导入要练的时刻；<br>' +
+      '· <b>🔢 数独 · 口算闯关</b>收进数学乐园，一个入口全都有；<br>' +
+      '· <b>📥 新增「导入中心」</b>：口算题、时间题、拼读词表、单词表都能自己导入，支持 <b>Excel / CSV / PDF / 拍照识别</b>，识别不准还能先导出 Excel 改；<br>' +
+      '· <b>🎁 邀请有礼</b>：邀请好友注册并购买，<b>双方都得 VIP 天数</b>（活动期邀请人 30 天 / 好友 7 天，活动结束后转为日常档）；<br>' +
+      '· <b>🖼️ 分享二维码 + 海报</b>一键生成，可存图发微信 / 朋友圈。' +
+      '</div></div>' +
+      '<div class="mx-card"><div class="mx-card-t">📅 2026-11 月</div>' +
+      '<div style="font-size:13px;line-height:1.9;color:#456">' +
+      '· <b>🔊 发音修复</b>：vivo、微信内置浏览器等机型以前点喇叭不出声，现在都能正常朗读；<br>' +
+      '· <b>📚 英语内置分级词库</b>：单词闯关可按分册选词出题，家长也能批量导入自己的单词表；<br>' +
+      '· <b>⚡ 进站更快</b>：古诗音频体积压缩约 76%，并改为分批预取，第二次打开明显更顺畅；<br>' +
+      '· <b>🛒 购买更顺</b>：使用手册与积分商城都能直达官方店铺。' +
+      '</div></div>' +
+      '<div class="mx-card"><div class="mx-card-t">📅 2026-10 月</div>' +
+      '<div style="font-size:13px;line-height:1.9;color:#456">' +
+      '· <b>🎧 熏听工坊</b>：专辑管理 + 记忆曲线复习，家长排好时间自动播放；内置一批曲库，不用自己上传；<br>' +
+      '· <b>🗂️ 学习任务套组升级</b>：可自建套组、每周任选周几，也能做完全不关联学科的个性化任务（如「睡前读绘本 20 分钟」）；<br>' +
+      '· <b>📖 使用手册改版</b>：新增操作示意图与「更新内容」页签；<br>' +
+      '· <b>🏆 萌星好物（积分商城）升级</b>：分类更清楚、兑换更顺手；<br>' +
+      '· <b>🔧 修复</b>卡密激活后偶发白屏 / 卡住的问题。' +
+      '</div></div>' +
+'<div class="mx-card"><div class="mx-card-t">📅 2026-09~10 月 · 权益与体验</div>' +
+      '<div style="font-size:13px;line-height:1.9;color:#456">' +
+      '· <b>锁站与续费</b>：购正式卡＝永久本地使用权不锁站；<b>体验卡（本地 / VIP 体验版）到期即锁站</b>，需<b>续费</b>（永久本地版 或 VIP 各版本）才能继续使用；跨设备买过正式卡的可登录账号自助恢复；<br>' +
+      '· <b>VIP 到期横幅</b>：新增「去续费」按钮，一键续费；<br>' +
+      '· <b>学习任务套组</b>：支持「不关联（手动）」完全自定义个性化任务；每周排期可<b>任选周几</b>（不规则组合也行）；<br>' +
+      '· <b>拼音 21 天闯关 / 分类练习 / 音节组合</b>等多种练习方式上线。' +
+      '</div></div>' +
+            '<div class="mx-card"><div class="mx-card-t">📅 2026-09-27</div>' +
       '<div style="font-size:13px;line-height:1.9;color:#456">' +
       '· <b>单词闯关 · 难度三档</b>：右上角 🎚️ 可选 初级(2~4岁)/中级(4~6岁)/高级(6~10岁) 词库，按孩子水平出题；<br>' +
       '· <b>单词闯关 · 自定义词库</b>：家长可在「英语词库管理」批量导入 Excel/CSV 自建单词套组，自动接入闯关；<br>' +
@@ -24750,13 +24784,6 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       '<div style="font-size:13px;line-height:1.9;color:#456">' +
       '· <b>拼音弹窗大改版</b>：双栏布局（图标+拼音 / 字卡+例词）、点四声小卡拼读联动、<b>三段拼读</b>（声母名→带调韵母→整音节）、例词注音；<br>' +
       '· <b>拼音呼读音矫正</b>：f / d / t 等按教学规范读一声，更标准。' +
-      '</div></div>' +
-      '<div class="mx-card"><div class="mx-card-t">📅 体验与权益优化</div>' +
-      '<div style="font-size:13px;line-height:1.9;color:#456">' +
-      '· <b>锁站与续费</b>：购正式卡＝永久本地使用权不锁站；<b>体验卡（本地 / VIP 体验版）到期即锁站</b>，需<b>续费</b>（永久本地版 或 VIP 各版本）才能继续使用；跨设备买过正式卡的可登录账号自助恢复；<br>' +
-      '· <b>VIP 到期横幅</b>：新增「去续费」按钮，一键续费；<br>' +
-      '· <b>学习任务套组</b>：支持「不关联（手动）」完全自定义个性化任务；每周排期可<b>任选周几</b>（不规则组合也行）；<br>' +
-      '· <b>拼音 21 天闯关 / 分类练习 / 音节组合</b>等多种练习方式上线。' +
       '</div></div>' +
       '</div>';  // [WLIB529-D2] 更新内容结束
     s.innerHTML = h;
@@ -31319,7 +31346,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
   }
   function callFn(name, data) {
     var app = tcbApp();
-    if (!app) return Promise.resolve({ ok: false, msg: '云端SDK未加载，请检查网络' });
+    if (!app) return Promise.resolve({ ok: false, msg: '云端服务未就绪，请检查网络后刷新重试' });
     /* ensureAuth 仅用于建立 SDK 凭证；即使它失败也不阻断 callFunction —— 若云函数为
        PUBLIC（所有用户可调用），无凭证也能成功，避免“因匿名登录链路抖动而完全不可用”。 */
     return ensureAuth().catch(function () { return null; }).then(function () {
@@ -31329,7 +31356,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       .catch(function (e) {
         var msg = safeErr(e);
         if (/unauthenticated|credential|匿名|signIn|auth/i.test(msg)) {
-          return { ok: false, msg: '身份验证失败（' + msg + '）。可尝试：①检查网络硬刷新 ②将云函数设为「所有用户可调用」' };
+          return { ok: false, msg: '身份验证失败，请检查网络后刷新重试；若仍失败请联系客服 vx:daquan88666' };
         }
         return { ok: false, msg: '云端调用失败：' + msg };
       });
