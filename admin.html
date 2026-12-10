@@ -86,6 +86,7 @@
     <div class="tab" id="tab-fb" onclick="switchTab('fb')" data-page-node-id="S3uIFWJVAZsNKTfKq6Is10">💌 用户反馈</div>
     <div class="tab" id="tab-data" onclick="switchTab('data')" data-page-node-id="2Vt2j8HyzhM0J9P7PUhA8H">📋 数据明细</div>
     <div class="tab" id="tab-cards" onclick="switchTab('cards')">🎟️ 卡密管理</div>
+    <div class="tab" id="tab-ref" onclick="switchTab('ref')">🎁 裂变活动</div>
     <div class="tab" id="tab-sec" onclick="switchTab('sec')" data-page-node-id="J0dqbNKoDJq6GcIyTyOGFb">⚙️ 账号安全</div>
     <div class="tab" id="tab-goods" onclick="switchTab('goods')">🛍️ 商品配置</div>
     <div class="tab" id="tab-freeres" onclick="switchTab('freeres')">📦 免费资源库</div>
@@ -439,6 +440,100 @@
   </div>
 
   <!-- [FREERES539] 免费资源库配置 -->
+  <div id="pane-ref" hidden>
+    <div class="card">
+      <h3 style="margin:0 0 4px">🎁 裂变活动配置（邀请返 VIP）</h3>
+      <div class="sub">数据存于云端 <code>CFG::referral</code>，改完点「保存」全端 30 秒内生效。
+        奖励不新建 VIP 体系 —— 云函数会往 <code>card_activation</code> 写一张带 <code>ownerUid</code> 的虚拟卡，
+        <code>checkCard</code> 自动识别，到期自动回落、可冻结撤销。
+        <b>买断卡激活后会自动结算</b>（不用再让对方手动点刷新）。</div>
+      <div id="refStat" style="margin-top:10px;padding:10px 12px;background:#f7f9fd;border:1px solid #e8eef8;border-radius:10px;font-size:13px;color:#41506b;line-height:1.9">读取中…</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px">① 限时活动（当前主档位）</h3>
+      <div class="row">
+        <label style="margin:0"><input type="checkbox" id="refActive"> 开启裂变活动总开关</label>
+      </div>
+      <label>活动标题（展示在邀请页顶部）</label>
+      <input id="refTitle" type="text" placeholder="邀请好友，各得 1 个月 VIP">
+      <div class="row" style="gap:12px;flex-wrap:wrap">
+        <span style="flex:1;min-width:200px">
+          <label>活动开始时间</label>
+          <input id="refStart" type="datetime-local">
+        </span>
+        <span style="flex:1;min-width:200px">
+          <label>活动结束时间</label>
+          <input id="refEnd" type="datetime-local">
+        </span>
+      </div>
+      <div class="sub" style="margin-top:-4px">两个时间都留空 = 不限时间（一直按活动档发）。结束时间一到自动转「常态化」档，不用手工切换。</div>
+      <div class="row" style="gap:12px;flex-wrap:wrap">
+        <span style="flex:1;min-width:150px">
+          <label>邀请人得（天）</label>
+          <input id="refInv" type="number" min="0" max="365" value="30">
+        </span>
+        <span style="flex:1;min-width:150px">
+          <label>被邀请人得（天）</label>
+          <input id="refIvt" type="number" min="0" max="365" value="7">
+        </span>
+        <span style="flex:1;min-width:150px">
+          <label>每人最多邀请（0=不限）</label>
+          <input id="refMax" type="number" min="0" max="9999" value="0">
+        </span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px">② 常态化（活动结束后自动接管）</h3>
+      <div class="row"><label style="margin:0"><input type="checkbox" id="refNormOn"> 常态化开启（关掉则活动结束后彻底停发）</label></div>
+      <div class="row" style="gap:12px;flex-wrap:wrap">
+        <span style="flex:1;min-width:150px">
+          <label>邀请人得（天）</label>
+          <input id="refNormInv" type="number" min="0" max="365" value="5">
+        </span>
+        <span style="flex:1;min-width:150px">
+          <label>被邀请人得（天）</label>
+          <input id="refNormIvt" type="number" min="0" max="365" value="1">
+        </span>
+        <span style="flex:1;min-width:220px">
+          <label>常态化标题</label>
+          <input id="refNormTitle" type="text" placeholder="邀请好友，双方得 VIP">
+        </span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px">③ 购买渠道链接</h3>
+      <div class="sub">展示在邀请页「好友想买断版？」一行，也印在分享海报底部提示。换商品只改这里，不动代码。</div>
+      <label>闲鱼链接</label>
+      <input id="refXianyu" type="text" placeholder="https://m.tb.cn/...">
+      <label>小红书链接</label>
+      <input id="refXhs" type="text" placeholder="https://xhslink.com/...">
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px">④ 活动说明（给参与者看）</h3>
+      <div class="sub">会原样展示在「活动详情」页底部。一行一条，建议写清：怎么参与、怎么算买断、奖励什么时候到账、有没有限制。</div>
+      <textarea id="refRules" rows="6" placeholder="1. 分享链接给好友，好友注册即绑定关系&#10;2. 好友购买买断版并激活，你自动获得 VIP&#10;3. 同一台设备不能互相邀请&#10;4. 奖励只发到账号，不可转赠"></textarea>
+      <div class="row">
+        <button class="btn" onclick="saveReferral()">🚀 保存并生效</button>
+        <button class="btn ghost" onclick="loadReferral()">↺ 从云端重新读取</button>
+        <button class="btn ghost" onclick="refHistory()">🕘 历史版本</button>
+        <span id="refMsg" class="msg"></span>
+      </div>
+      <div id="refHistBox" hidden style="margin-top:10px">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr style="text-align:left;color:#5b6478;border-bottom:2px solid #e3e8f0">
+            <th style="padding:6px 8px">时间</th><th style="padding:6px 8px">操作人</th>
+            <th style="padding:6px 8px">邀请人天</th><th style="padding:6px 8px">被邀请人天</th><th style="padding:6px 8px">操作</th>
+          </tr></thead>
+          <tbody id="refHistBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div id="pane-freeres" hidden>
     <div class="card">
       <h3 style="margin:0 0 4px">📦 免费资源库配置（VIP 分级配额）</h3>
@@ -719,7 +814,7 @@ function logout(){
   ADMIN_KEY=''; localStorage.removeItem('mx_admin_key'); location.reload();
 }
 function switchTab(t){
-  ['ann','nav','mon','fb','data','sec','goods','freeres','wish','intent','pub','resops','cards'].forEach(function(x){
+  ['ann','nav','mon','fb','data','sec','goods','freeres','wish','intent','pub','resops','cards','ref'].forEach(function(x){
     $('tab-'+x).classList.toggle('on', x===t);
     $('pane-'+x).hidden = (x!==t);
   });
@@ -734,6 +829,127 @@ function switchTab(t){
   if (t==='intent') loadIntent();
   if (t==='pub') pubRender();
   if (t==='resops') loadResOps();
+  if (t==='ref') loadReferral();
+}
+
+/* ---------------- [REFADMIN1210] 裂变活动配置 ---------------- */
+function refPad(n){ return (n<10?'0':'')+n; }
+function refTsToLocal(ts){
+  if (!ts) return '';
+  const d = new Date(Number(ts));
+  if (isNaN(d.getTime())) return '';
+  return d.getFullYear()+'-'+refPad(d.getMonth()+1)+'-'+refPad(d.getDate())+'T'+refPad(d.getHours())+':'+refPad(d.getMinutes());
+}
+function refLocalToTs(v){
+  if (!v) return 0;
+  const t = new Date(v).getTime();
+  return isFinite(t) && t > 0 ? t : 0;
+}
+function refTierText(r){
+  if (!r || !r.active) return '<b style="color:#c0392b">已关闭</b>（邀请页显示「活动已关闭」）';
+  const now = Date.now();
+  const st = Number(r.startAt)||0, en = Number(r.endAt)||0;
+  if (st && now < st) return '<b style="color:#b3671f">未开始</b>（' + refTsToLocal(st).replace('T',' ') + ' 开始）';
+  if (!en || now <= en) {
+    const left = en ? Math.max(0, Math.ceil((en-now)/86400000)) : null;
+    return '<b style="color:#1a9b5c">限时活动进行中</b>' + (left===null ? '（不限时间）' : '（剩余 '+left+' 天，至 '+refTsToLocal(en).replace('T',' ')+'）')
+      + ' → 邀请人 <b>'+(r.rewardInviterDays||0)+'</b> 天 / 被邀请人 <b>'+(r.rewardInviteeDays||0)+'</b> 天';
+  }
+  const n = r.normal || {};
+  if (n.active === false) return '<b style="color:#c0392b">活动已结束</b>（常态化也关了，不再发奖）';
+  return '<b style="color:#b3671f">常态化邀请中</b>（限时活动已结束）→ 邀请人 <b>'+(n.rewardInviterDays||0)+'</b> 天 / 被邀请人 <b>'+(n.rewardInviteeDays||0)+'</b> 天';
+}
+
+async function loadReferral(quiet){
+  if (!quiet) setMsg('refMsg','读取中…','sub');
+  try {
+    const r = await proxy('mxAdmin', { action:'referral', adminKey: ADMIN_KEY });
+    if (!r || !r.ok) { setMsg('refMsg','读取失败：'+((r&&r.msg)||'未知错误'),'bad'); return; }
+    const c = r.referral || {};
+    const n = c.normal || {};
+    $('refActive').checked = !!c.active;
+    $('refTitle').value = c.title || '';
+    $('refStart').value = refTsToLocal(c.startAt);
+    $('refEnd').value = refTsToLocal(c.endAt);
+    $('refInv').value = c.rewardInviterDays === undefined ? 30 : c.rewardInviterDays;
+    $('refIvt').value = c.rewardInviteeDays === undefined ? 7 : c.rewardInviteeDays;
+    $('refMax').value = c.maxPerInviter === undefined ? 0 : c.maxPerInviter;
+    $('refNormOn').checked = n.active === undefined ? true : !!n.active;
+    $('refNormInv').value = n.rewardInviterDays === undefined ? 5 : n.rewardInviterDays;
+    $('refNormIvt').value = n.rewardInviteeDays === undefined ? 1 : n.rewardInviteeDays;
+    $('refNormTitle').value = n.title || '';
+    $('refXianyu').value = (c.links && c.links.xianyu) || '';
+    $('refXhs').value = (c.links && c.links.xhs) || '';
+    $('refRules').value = c.rules || '';
+    const st = r.stat || {};
+    $('refStat').innerHTML =
+      '当前档位：' + refTierText(c) +
+      '<br>邀请关系：共 <b>' + (st.total||0) + '</b> 条 · 已生效 <b style="color:#1a9b5c">' + (st.effective||0) +
+      '</b> 条 · 待结算 <b style="color:#b3671f">' + (st.pending||0) + '</b> 条' +
+      (r.updatedAt ? '<br><span style="color:#9aa;font-size:12px">云端更新时间：' + String(r.updatedAt).replace('T',' ').replace(/\.[0-9]+Z$/,'') + '</span>' : '');
+    if (!quiet) setMsg('refMsg', c && c.active !== undefined ? '已读取云端配置' : '云端暂无配置，显示默认值（保存后生效）','sub');
+  } catch(e){
+    setMsg('refMsg','读取失败：'+String(e.message||e),'bad');
+  }
+}
+
+async function saveReferral(){
+  const payload = {
+    active: $('refActive').checked,
+    title: $('refTitle').value.trim(),
+    startAt: refLocalToTs($('refStart').value),
+    endAt: refLocalToTs($('refEnd').value),
+    rewardInviterDays: Number($('refInv').value)||0,
+    rewardInviteeDays: Number($('refIvt').value)||0,
+    maxPerInviter: Number($('refMax').value)||0,
+    normal: {
+      active: $('refNormOn').checked,
+      rewardInviterDays: Number($('refNormInv').value)||0,
+      rewardInviteeDays: Number($('refNormIvt').value)||0,
+      title: $('refNormTitle').value.trim()
+    },
+    links: { xianyu: $('refXianyu').value.trim(), xhs: $('refXhs').value.trim() },
+    rules: $('refRules').value
+  };
+  if (payload.startAt && payload.endAt && payload.endAt <= payload.startAt) {
+    setMsg('refMsg','❌ 结束时间必须晚于开始时间','bad'); return;
+  }
+  if (!payload.active) {
+    if (!confirm('总开关是关闭状态，保存后邀请页会显示「活动已关闭」，确定保存吗？')) return;
+  }
+  setMsg('refMsg','保存中…','sub');
+  try {
+    const r = await proxy('mxAdmin', { action:'referral', adminKey: ADMIN_KEY, action2:'set', referral: payload });
+    if (r && r.ok) { await loadReferral(true); setMsg('refMsg','✅ ' + (r.msg||'已保存'),'ok'); }
+    else setMsg('refMsg','❌ ' + ((r&&r.msg)||'保存失败'),'bad');
+  } catch(e){ setMsg('refMsg','保存失败：'+String(e.message||e),'bad'); }
+}
+
+async function refHistory(){
+  const box = $('refHistBox');
+  box.hidden = false;
+  $('refHistBody').innerHTML = '<tr><td colspan="5" style="padding:8px;color:#9aa">读取中…</td></tr>';
+  try {
+    const r = await proxy('mxAdmin', { action:'referral', adminKey: ADMIN_KEY, action2:'history' });
+    const list = (r && r.history) || [];
+    if (!list.length) { $('refHistBody').innerHTML = '<tr><td colspan="5" style="padding:8px;color:#9aa">暂无历史（首次保存后生成）</td></tr>'; return; }
+    $('refHistBody').innerHTML = list.map(function(x){
+      const t = x.savedAt ? new Date(x.savedAt).toISOString().replace('T',' ').replace(/\.[0-9]+Z$/,'') : '—';
+      return '<tr style="border-bottom:1px solid #eef1f6">' +
+        '<td style="padding:6px 8px">' + t + '</td>' +
+        '<td style="padding:6px 8px">' + (x.by||'—') + '</td>' +
+        '<td style="padding:6px 8px">' + (x.inviter===undefined?'—':x.inviter) + '</td>' +
+        '<td style="padding:6px 8px">' + (x.invitee===undefined?'—':x.invitee) + '</td>' +
+        '<td style="padding:6px 8px"><button class="btn ghost sm" onclick="refRestore(\''+x.id+'\')">恢复</button></td></tr>';
+    }).join('');
+  } catch(e){ $('refHistBody').innerHTML = '<tr><td colspan="5" style="padding:8px;color:#c0392b">读取失败：'+String(e.message||e)+'</td></tr>'; }
+}
+
+async function refRestore(hid){
+  if (!confirm('恢复到这个历史版本？当前配置会自动存一份，可再恢复回来。')) return;
+  const r = await proxy('mxAdmin', { action:'referral', adminKey: ADMIN_KEY, action2:'restore', historyId: hid });
+  if (r && r.ok) { await loadReferral(true); setMsg('refMsg','✅ ' + (r.msg||'已恢复'),'ok'); }
+  else setMsg('refMsg','❌ ' + ((r&&r.msg)||'恢复失败'),'bad');
 }
 
 /* [ANN510] 当前生效公告缓存：明细状态动态判定用 */
