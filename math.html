@@ -299,16 +299,16 @@ function qBank(){
   return {kind:'sel',text:it.q,ans:it.a,opts:it.opts,tip:'来自我的题库'};
 }
 
-/* [OPT3] 统一 3 个选项（原来是 4 个） */
-function makeOpts(ans,near){
-  near=near||5;
+/* [OPT3] 统一 3 个选项（原来是 4 个）；min 用来挡掉不合理的干扰项（如拆分出一个数时的 0） */
+function makeOpts(ans,near,min){
+  near=near||5;min=(min===undefined)?0:min;
   var s=[ans],guard=0;
   while(s.length<3&&guard++<120){
     var d=ans+rnd(-near,near);
-    if(d<0||d===ans||s.indexOf(d)>=0)continue;
+    if(d<min||d===ans||s.indexOf(d)>=0)continue;
     s.push(d);
   }
-  var n=0;
+  var n=min;
   while(s.length<3){if(s.indexOf(n)<0&&n!==ans)s.push(n);n++;}
   return shuffle(s);
 }
@@ -370,7 +370,7 @@ function ensureOpts(){
   S._k=key;
   var q=S.q;
   if(q.kind==='clock'){S.opts=clockOpts(q);}
-  else if(q.kind==='tree'){S.opts=S.phase===1?makeOpts(q.step1,4):makeOpts(q.ans,5);}
+  else if(q.kind==='tree'){S.opts=S.phase===1?makeOpts(q.step1,4,1):makeOpts(q.ans,5,1);}
   else if(q.opts&&q.opts.length>=3){S.opts=shuffle([q.ans].concat(q.opts.slice(0,2)));}
   else{S.opts=makeOpts(q.ans,6);}
 }
