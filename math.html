@@ -934,34 +934,22 @@ function renderBank(){
   var list=UBANK.slice(0,8).map(function(it){
     return '<div><b>'+it.q+'</b> → '+it.a+(it.opts&&it.opts.length?('　干扰项：'+it.opts.join(' / ')):'')+'</div>';
   }).join('');
+  var inFrame=false;
+  try{ inFrame=!!(window.parent&&window.parent!==window); }catch(e){}
   app.innerHTML=
     '<div class="bar"><button class="xbtn" id="back">×</button><div class="dots"></div><div class="stars">⭐ <span id="starN">'+stars+'</span></div></div>'+
-    '<div class="sec" style="margin-top:0">导入我自己的题目</div>'+
+    '<div class="sec" style="margin-top:0">我的题库</div>'+
     '<div class="bankbox">'+
-      '<h4>格式一：CSV（每行一条）</h4>'+
-      '<p>题目,正确答案,干扰项1,干扰项2,干扰项3<br>例：3+4,7,5,6,8<br>干扰项可以不写，不写就自动生成。</p>'+
-      '<h4>格式二：JSON</h4>'+
-      '<p>[{"q":"3+4","a":"7","opts":["5","6","8"]}]</p>'+
-      '<textarea id="paste" placeholder="把题目粘贴到这里，或点下面的按钮选文件…"></textarea>'+
-      '<div>'+
-        '<button class="mini pri" id="doPaste">导入粘贴内容</button>'+
-        '<button class="mini" id="pickFile">选择文件</button>'+
-        '<button class="mini" id="tpl">下载模板</button>'+
-        '<input type="file" id="file" accept=".csv,.txt,.json" style="display:none">'+
-      '</div>'+
+      '<h4>📥 题库统一在「家长工作台 → 导入中心」管理</h4>'+
+      '<p>支持 <b>Excel（.xlsx）</b>、<b>CSV</b>、<b>PDF</b>（图片型 PDF 会先识别再导出 Excel 给你改）。<br>导入后回到这里，口算闯关会优先用你的题目出题。</p>'+
+      '<div style="margin:14px 0"><button class="mini pri" id="goImport" style="padding:12px 26px;font-size:16px">📥 去导入题库</button></div>'+
       '<div class="msg" id="msg"></div>'+
       '<div class="note">题目只保存在你本机浏览器（不会上传服务器，不会同步给任何人）。<br>请确认你有权使用这些题目——平台不提供、不转售任何教材或教辅内容。</div>'+
     '</div>'+
     '<div class="bankbox">'+
-      '<h4>⏰ 时间题库（认钟表专用）</h4>'+
-      '<p>孩子哪几个时刻总认错，就把哪几个写进来，用逗号或换行隔开：<br>例：3:00、6:30、9:15、12:00</p>'+
-      '<textarea id="pasteClock" style="height:76px" placeholder="3:00, 6:30, 9:15"></textarea>'+
-      '<div>'+
-        '<button class="mini pri" id="doClock">导入时间</button>'+
-        '<button class="mini" id="clearClock">清空时间题库</button>'+
-      '</div>'+
-      '<div class="msg" id="msgClock"></div>'+
+      '<h4>⏰ 时间题库</h4>'+
       '<div class="note">'+(CLOCKBANK.length?('当前时间题库：'+CLOCKBANK.length+' 个时刻，认钟表会按这些时刻出题。'):'还没导入时，认钟表自动随机出题。')+'</div>'+
+      '<div style="margin-top:10px"><button class="mini" id="goImport2">🕐 去导入中心设置</button></div>'+
     '</div>'+
     (UBANK.length?
       '<div class="bankbox"><h4>当前题库：'+UBANK.length+' 题</h4>'+
@@ -972,33 +960,16 @@ function renderBank(){
     '<div class="foot">本地存储 · 不上传 · 不转售</div>';
 
   $('#back').addEventListener('click',renderHome);
-  $('#pickFile').addEventListener('click',function(){$('#file').click();});
-  $('#file').addEventListener('change',function(e){
-    var f=e.target.files&&e.target.files[0];
-    if(!f)return;
-    var r=new FileReader();
-    r.onload=function(){importText(String(r.result));};
-    r.readAsText(f,'utf-8');
-  });
-  $('#doPaste').addEventListener('click',function(){importText($('#paste').value);});
-  $('#doClock').addEventListener('click',function(){importClock($('#pasteClock').value);});
-  $('#clearClock').addEventListener('click',function(){
-    var b=$('#clearClock');
-    if(b.getAttribute('data-armed')!=='1'){
-      b.setAttribute('data-armed','1');
-      b.textContent='再点一次确认清空';
-      b.style.color='#b23a3a';
-      setTimeout(function(){if(!document.body.contains(b))return;b.removeAttribute('data-armed');b.textContent='清空时间题库';b.style.color='';},3000);
-      return;
+  function goImport(){
+    if(inFrame){
+      try{ window.parent.postMessage({mxm:'parentTab',tab:'import'},'*'); }catch(e){}
+      setMsg('正在打开家长工作台的导入中心…','ok');
+    }else{
+      setMsg('本页是独立打开的，请从主站进入：家长工作台 → 📥 导入中心','err');
     }
-    CLOCKBANK=[];LS.set('mx_math_clockbank',CLOCKBANK);renderBank();
-  });
-  $('#tpl').addEventListener('click',function(){
-    var txt='# 每行一条：题目,正确答案,干扰项1,干扰项2,干扰项3\n3+4,7,5,6,8\n9-2,7,6,8,5\n6+6,12,11,13,10\n';
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
-    a.download='我的题库模板.csv';a.click();
-  });
+  }
+  $('#goImport').addEventListener('click',goImport);
+  $('#goImport2').addEventListener('click',goImport);
   if(UBANK.length){
     $('#playBank').addEventListener('click',function(){
       S={id:'ubank',i:0,total:Math.min(UBANK.length,10),ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:''};
@@ -1053,6 +1024,15 @@ function importClock(text){
 document.addEventListener('click',function once(){initAudio();document.removeEventListener('click',once);});
 
 /* [MATH1210E] 主站嵌入用：?g=ten|break|clock|rush|ubank 直达；也可用 postMessage 唤起 */
+/* [IMPORT1210] 家长在主站导入题库后，内嵌的本页要能立刻用上新题：
+   同源 iframe 会收到 storage 事件，比让用户手动刷新友好。 */
+window.addEventListener('storage',function(e){
+  try{
+    if(e.key==='mx_math_ubank'){ UBANK=LS.get('mx_math_ubank',[]); refreshRushPool(); }
+    if(e.key==='mx_math_clockbank'){ CLOCKBANK=LS.get('mx_math_clockbank',[]); }
+  }catch(err){}
+});
+
 function openFromOutside(g){
   if(!g)return;
   if(g==='home'){renderHome();return;}

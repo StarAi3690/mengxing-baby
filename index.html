@@ -23960,7 +23960,8 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       '<button type="button" class="mx-tab" data-ptab="calendar">🗓️ ' + (_tabL.calendar || '个人日历·日程') + '</button>' +
       '<button type="button" class="mx-tab" data-ptab="tasks">🗂️ ' + (_tabL.tasks || '学习任务·套组') + '</button>' +
       '<button type="button" class="mx-tab" data-ptab="listen">🎧 熏听工坊</button>' +
-      '<button type="button" class="mx-tab" data-ptab="resources">📥 资源中心</button>' +
+      '<button type="button" class="mx-tab" data-ptab="import">📥 导入中心</button>' +
+      '<button type="button" class="mx-tab" data-ptab="resources">📚 文件资源</button>' +
       '</div>';
     s.innerHTML = _tabBar + '<div id="mx-parent-home">' + h + '</div>' + '<div id="mx-parent-tab-body" style="display:none"></div>';
 
@@ -24135,6 +24136,12 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
             try { window.MX_LS_STUDIO.render(bodyEl, { scope: 'parent' }); }
             catch (eLS) { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#c0392b">❌ 熏听工坊加载失败：' + (eLS && eLS.message || eLS) + '</div>'; }
           } else { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#9aa">熏听工坊模块未加载，请刷新页面重试</div>'; }
+        }
+        else if (tab === 'import') { /* [IMPORT1210] 导入中心：口算题库/时间题库/拼读词表 统一入口 */
+          if (window.MX_IMPORT_CENTER && window.MX_IMPORT_CENTER.render) {
+            try { window.MX_IMPORT_CENTER.render(bodyEl); }
+            catch (eIC) { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#c0392b">❌ 导入中心加载失败：' + (eIC && eIC.message || eIC) + '</div>'; }
+          } else { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#9aa">导入中心模块未加载，请刷新页面重试</div>'; }
         }
         else if (tab === 'resources') { /* [资源中心#358] 显式传 host（红线#357：禁依赖 getElementById 全局查找） */ if (window.MX_RESOURCE_CENTER && window.MX_RESOURCE_CENTER.render) { try { window.MX_RESOURCE_CENTER.render(bodyEl); } catch (e) { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#c0392b">❌ 资源中心加载失败：' + (e && e.message || e) + '</div>'; } } else { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#9aa">资源中心模块未加载，请刷新页面重试</div>'; } }
       }
@@ -24596,6 +24603,28 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       '③ <b>开学</b>：首页「今日打卡」已自动排好每天任务，点一条即开始，完成得积分。</div>' +
       '<div style="font-size:12.5px;color:#789;margin-top:6px">网址：https://StarAi3690.github.io/mengxing-baby/</div></div>';
 
+    h += '<div class="mx-card"><div class="mx-card-t">📥 怎么导入题库（Excel / CSV / PDF）</div>' +
+      '<div style="font-size:13.5px;line-height:2;color:#456">' +
+      '<b>三步走：</b>① 下载模板 → ② 照着填 → ③ 拖进来。' +
+      '入口：<b>家长工作台 → 📥 导入中心</b>。' +
+      '<span style="color:#1a9b5c">所有内容只存在这台设备里</span>，不上传服务器、不消耗云端额度。</div>' +
+      '<div style="margin:12px 0;padding:10px;background:#fbfcff;border:1px solid #e8eef8;border-radius:10px">' +
+      '<div style="font-size:12.5px;font-weight:700;color:#3b4a63;margin-bottom:6px">📊 表格长这样（Excel 和 CSV 都一样）</div>' +
+      (window.MX_IMPORT_CENTER && window.MX_IMPORT_CENTER.svgTableDemo ? window.MX_IMPORT_CENTER.svgTableDemo() : '') +
+      '</div>' +
+      '<div style="margin:12px 0;padding:10px;background:#fbfcff;border:1px solid #e8eef8;border-radius:10px">' +
+      '<div style="font-size:12.5px;font-weight:700;color:#3b4a63;margin-bottom:6px">📄 手上有 PDF 怎么办</div>' +
+      (window.MX_IMPORT_CENTER && window.MX_IMPORT_CENTER.svgPdfFlow ? window.MX_IMPORT_CENTER.svgPdfFlow() : '') +
+      '</div>' +
+      '<div style="font-size:12.5px;line-height:1.95;color:#8a6d00;background:#fffbf0;border:1px solid #f0dfae;border-radius:10px;padding:10px 12px">' +
+      '<b>四种常见情况：</b><br>' +
+      '① <b>Excel 打开 CSV 中文乱码</b> → 改用「下载 Excel 模板」那个 .xlsx 文件，不要存成 CSV。<br>' +
+      '② <b>提示「没读到有效题目」</b> → 第 1 列必须是题目（3+4），第 2 列必须是答案（7），中间别留空行。<br>' +
+      '③ <b>PDF 识别出来是空的</b> → 说明是扫描件且字太小或太糊，改用 Excel 模板手填更快。<br>' +
+      '④ <b>识别有错别字或错数字</b> → 先点「导出成 Excel 先改」，改完再拖回来导入。</div>' +
+      '<div style="margin-top:12px"><button type="button" onclick="if(window.mxOpenParentTab)window.mxOpenParentTab(&#39;import&#39;)" ' +
+      'style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(90deg,#2f6df6,#5b8dff);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer">📥 去导入中心</button></div>' +
+      '</div>';
     h += '<div class="mx-card"><div class="mx-card-t">📲 装到手机桌面（像 App 一样用）</div>' +
       '<div style="font-size:13px;line-height:1.9;color:#456">' +
       '<b>不用下载、不占内存</b>，加到桌面后一点就开、全屏运行，和正常 App 一样：<br>' +
@@ -25512,6 +25541,11 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
      [CLOCK1210] 认识时钟页也有一个内嵌框，按 e.source 区分是谁报的，别互相顶高度。 */
   window.addEventListener('message', function (e) {
     var d = e.data || {};
+        /* [IMPORT1210] 数学乐园里的「去导入题库」按钮 → 跳家长工作台导入中心 */
+    if (d && d.mxm === 'parentTab') {
+      try { if (window.mxOpenParentTab) window.mxOpenParentTab(d.tab || 'import'); } catch (ePT) {}
+      return;
+    }
     if (!d || d.mxm !== 'height' || !(d.h > 200)) return;
     var px = Math.max(440, Math.min(4000, d.h + 6)) + 'px';
     ['mxmFrame', 'clockFrame'].forEach(function (id) {
@@ -27545,6 +27579,703 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
 
   window.MX_RESOURCE_CENTER = { render: renderResourceCenter, list: renderResList, importFolder: resImportFolder, classify: resClassify, summaryPopup: resSummaryPopup, parseCsv: resParseCsv, importCsvRows: resImportCsvRows, detectNetdisk: resDetectNetdisk, addCloudLink: resAddCloudLink, csvTypeToModule: resCsvTypeToModule, downloadCsvTemplate: resDownloadCsvTemplate, cloudUsedBytes: resCloudUsedBytes, isVip: resIsVip, modRes: renderModuleRes, modResMap: PAGE_RES_MAP, playQueue: modResPlayQueue };
 
+
+/* [IMPORT1210] 家长工作台「导入中心」：Excel / CSV / PDF → 口算题库·时间题库·拼读词表
+   设计原则：
+   ① 所有解析在本机完成，不上传服务器（红线：数据只存本机）
+   ② 第三方库按需加载 vendor/，不用不下载（首屏零影响，红线 27 报备过体积）
+   ③ 每个分区先给「下载模板 + 图例」，再让家长选文件，避免小白无从下手
+   ④ PDF 识别后导出 Excel 让家长自己改错，而不是硬塞进题库 */
+(function () {
+  'use strict';
+  var VENDOR = 'vendor/';
+  /* Worker 里的 importScripts 只认绝对 URL，相对路径会报 URL invalid，所以统一转成绝对地址 */
+  function absVendor() { try { return new URL(VENDOR, location.href).href; } catch (e) { return VENDOR; } }
+  var _load = {};
+
+  function toast(m) { try { if (window.showToast) window.showToast(m); else if (window.alert) window.alert(m); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  /* ============ 1. 按需加载第三方库 ============ */
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error('解析库加载失败：' + src + '\n请检查网络后重试；或改用 CSV 模板（不需要下载任何库）')); };
+      document.head.appendChild(s);
+    });
+  }
+  function need(key) {
+    if (_load[key]) return _load[key];
+    var map = { xlsx: 'xlsx.full.min.js', pdf: 'pdf.min.js', ocr: 'tesseract.min.js' };
+    var p = loadScript(VENDOR + map[key]).then(function () {
+      if (key === 'pdf' && window.pdfjsLib) {
+        try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = absVendor() + 'pdf.worker.min.js'; } catch (e) {}
+      }
+      return true;
+    });
+    p.catch(function () { delete _load[key]; });
+    _load[key] = p;
+    return p;
+  }
+
+  /* ============ 2. 文件读取与表格解析 ============ */
+  function readText(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result || '')); };
+      fr.onerror = function () { rej(new Error('文件读取失败')); };
+      fr.readAsText(file, 'utf-8');
+    }).then(function (t) {
+      /* Excel 另存的 CSV 默认是 GBK，UTF-8 读会出替换字符 → 自动换 GBK 重读 */
+      if (t.indexOf('\uFFFD') < 0) return t;
+      return new Promise(function (res) {
+        var fr2 = new FileReader();
+        fr2.onload = function () { res(String(fr2.result || '')); };
+        fr2.onerror = function () { res(t); };
+        try { fr2.readAsText(file, 'GBK'); } catch (e) { res(t); }
+      });
+    });
+  }
+
+  function parseDelimited(text, sep) {
+    var t = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (!sep) {
+      var head = t.split('\n')[0] || '';
+      var cand = ['\t', ',', ';', '，', '；'];
+      var bn = 1; sep = ',';
+      cand.forEach(function (c) { var n = head.split(c).length; if (n > bn) { bn = n; sep = c; } });
+    }
+    var rows = [], row = [], cell = '', q = false;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t.charAt(i);
+      if (q) {
+        if (ch === '"') { if (t.charAt(i + 1) === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') { q = true; }
+      else if (ch === sep) { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
+  }
+
+  function readXlsx(file) {
+    return need('xlsx').then(function () {
+      return new Promise(function (res, rej) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          try {
+            var wb = window.XLSX.read(new Uint8Array(fr.result), { type: 'array' });
+            var out = [];
+            wb.SheetNames.forEach(function (nm) {
+              var ws = wb.Sheets[nm];
+              var rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, blankrows: false, defval: '' });
+              rows.forEach(function (r) { out.push(r); });
+            });
+            res(out);
+          } catch (e) { rej(new Error('Excel 解析失败：' + (e && e.message || e))); }
+        };
+        fr.onerror = function () { rej(new Error('文件读取失败')); };
+        fr.readAsArrayBuffer(file);
+      });
+    });
+  }
+
+  /* ============ 3. 文本 → 算式题（PDF 文字层与 OCR 共用） ============ */
+  var OP_MAP = { 'x': '×', 'X': '×', '*': '×', '÷': '÷', '/': '÷', '−': '-', '－': '-', '＋': '+', '＝': '=' };
+  function mathFromText(text) {
+    var t = String(text || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    var out = [], seen = {};
+    var re = /(\d{1,3})\s*([+\-−－×xX*÷/＋])\s*(\d{1,3})\s*(?:[=＝]\s*(\d{1,4}))?/g;
+    var m;
+    while ((m = re.exec(t))) {
+      var a = m[1], op = OP_MAP[m[2]] || m[2], b = m[3], ans = m[4];
+      if (!ans) {
+        var n1 = parseInt(a, 10), n2 = parseInt(b, 10), v = null;
+        if (op === '+') v = n1 + n2;
+        else if (op === '-') v = n1 - n2;
+        else if (op === '×') v = n1 * n2;
+        else if (op === '÷' && n2 && n1 % n2 === 0) v = n1 / n2;
+        if (v == null || v < 0 || v > 999) continue;
+        ans = String(v);
+      }
+      var q = a + op + b;
+      if (seen[q]) continue;
+      seen[q] = 1;
+      out.push({ q: q, a: String(ans).slice(0, 10), opts: [] });
+      if (out.length >= 500) break;
+    }
+    return out;
+  }
+
+  /* ============ 4. PDF：先取文字层，没有文字层再走 OCR ============ */
+  function pdfToResult(file, onStage) {
+    return need('pdf').then(function () {
+      return new Promise(function (res, rej) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          var task = window.pdfjsLib.getDocument({ data: new Uint8Array(fr.result) });
+          task.promise.then(function (pdf) {
+            var n = Math.min(pdf.numPages, 20), chain = Promise.resolve([]);
+            for (var p = 1; p <= n; p++) {
+              (function (pn) {
+                chain = chain.then(function (acc) {
+                  if (onStage) onStage('正在读取第 ' + pn + ' / ' + n + ' 页…');
+                  return pdf.getPage(pn).then(function (page) { return page.getTextContent(); }).then(function (tc) {
+                    acc.push((tc.items || []).map(function (it) { return it.str; }).join(' '));
+                    return acc;
+                  });
+                });
+              })(p);
+            }
+            return chain.then(function (texts) {
+              var total = texts.join('').replace(/\s/g, '').length;
+              if (total >= 20) {
+                return { mode: 'text', pages: n, list: mathFromText(texts.join('\n')) };
+              }
+              return { mode: 'scan', pdf: pdf, pages: pdf.numPages };
+            });
+          }).then(res).catch(function (e) { rej(new Error('PDF 解析失败：' + (e && e.message || e))); });
+        };
+        fr.onerror = function () { rej(new Error('文件读取失败')); };
+        fr.readAsArrayBuffer(file);
+      });
+    });
+  }
+
+  function ocrPdf(pdf, onStage) {
+    return need('ocr').then(function () {
+      var worker = null;
+      return window.Tesseract.createWorker('eng', 1, {
+        workerPath: absVendor() + 'worker.min.js',
+        corePath: absVendor(),
+        langPath: absVendor(),
+        gzip: true,
+        logger: function (m) {
+          if (onStage && m && m.status === 'recognizing text') {
+            onStage('正在识别文字… ' + Math.round((m.progress || 0) * 100) + '%');
+          }
+        }
+      }).then(function (w) {
+        worker = w;
+        /* 只认数字和运算符：大幅提高算式准确率，中文/英文噪声直接过滤 */
+        return w.setParameters({ tessedit_char_whitelist: '0123456789+-×÷=()<>?:. ' });
+      }).then(function () {
+        var n = Math.min(pdf.numPages, 5), chain = Promise.resolve([]);
+        for (var p = 1; p <= n; p++) {
+          (function (pn) {
+            chain = chain.then(function (acc) {
+              if (onStage) onStage('正在识别第 ' + pn + ' / ' + n + ' 页（每页约 5~20 秒，请稍等）…');
+              return pdf.getPage(pn).then(function (page) {
+                var vp = page.getViewport({ scale: 2 });
+                var cv = document.createElement('canvas');
+                cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+                var ctx = cv.getContext('2d');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+                return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
+                  return worker.recognize(cv);
+                });
+              }).then(function (r) {
+                acc.push((r && r.data && r.data.text) || '');
+                return acc;
+              });
+            });
+          })(p);
+        }
+        return chain;
+      }).then(function (texts) {
+        if (worker) { try { worker.terminate(); } catch (e) {} }
+        return mathFromText(texts.join('\n'));
+      }).catch(function (e) {
+        if (worker) { try { worker.terminate(); } catch (e2) {} }
+        throw new Error('图片识别失败：' + (e && e.message || e));
+      });
+    });
+  }
+
+  /* ============ 5. 导出 Excel 给家长改错 ============ */
+  function exportXlsx(list, filename) {
+    return need('xlsx').then(function () {
+      var aoa = [['题目', '正确答案', '干扰项1', '干扰项2', '干扰项3']];
+      (list || []).forEach(function (r) {
+        var o = (r.opts || []).slice(0, 3);
+        aoa.push([r.q || '', r.a || '', o[0] || '', o[1] || '', o[2] || '']);
+      });
+      var ws = window.XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [{ wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+      var wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, ws, '题库');
+      window.XLSX.writeFile(wb, filename || '数学题库_可修改.xlsx');
+      toast('⬇️ 已导出 Excel，改完再回来导入');
+    });
+  }
+
+  /* ============ 6. 题库读写（与 math.html 共用同一份 localStorage） ============ */
+  var K_MATH = 'mx_math_ubank', K_CLOCK = 'mx_math_clockbank';
+  function getMath() { try { return JSON.parse(localStorage.getItem(K_MATH) || '[]') || []; } catch (e) { return []; } }
+  function setMath(a) { try { localStorage.setItem(K_MATH, JSON.stringify(a || [])); } catch (e) {} }
+  function getClock() { try { return JSON.parse(localStorage.getItem(K_CLOCK) || '[]') || []; } catch (e) { return []; } }
+  function setClock(a) { try { localStorage.setItem(K_CLOCK, JSON.stringify(a || [])); } catch (e) {} }
+
+  function parseClockText(t) {
+    var out = [], seen = {};
+    String(t || '').split(/[\s,，、;；\n\r]+/).forEach(function (s) {
+      s = String(s || '').trim();
+      if (!s) return;
+      var m = s.match(/^(\d{1,2})\s*[:：]\s*(\d{1,2})$/);
+      if (!m) return;
+      var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+      if (h < 0 || h > 12 || mi < 0 || mi > 59) return;
+      var v = h + ':' + (mi < 10 ? '0' + mi : String(mi));
+      if (seen[v]) return;
+      seen[v] = 1; out.push(v);
+    });
+    return out;
+  }
+
+  /* ============ 7. 模板下载 ============ */
+  function download(name, content, mime) {
+    try {
+      var blob = new Blob(['\uFEFF' + content], { type: (mime || 'text/csv') + ';charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1200);
+    } catch (e) { toast('下载失败：' + (e && e.message || e)); }
+  }
+  var MATH_TPL = [
+    '题目,正确答案,干扰项1,干扰项2,干扰项3',
+    '3+4,7,5,6,8',
+    '9-2,7,6,8,5',
+    '6+6,12,11,13,10',
+    '8+7,15,14,16,13'
+  ].join('\n');
+  var CLOCK_TPL = '时刻\n3:00\n6:30\n9:15\n12:00';
+  var PHONICS_TPL = ['单词,图标,中文', 'cat,🐱,猫', 'dog,🐶,狗', 'sun,🌞,太阳'].join('\n');
+
+  function downloadMathXlsx() {
+    exportXlsx([{ q: '3+4', a: '7', opts: ['5', '6', '8'] }, { q: '9-2', a: '7', opts: ['6', '8', '5'] }], '数学题库模板.xlsx');
+  }
+
+  /* ============ 8. 图例（内联 SVG，家长看得懂） ============ */
+  function svgTableDemo() {
+    return '<svg viewBox="0 0 520 168" style="width:100%;max-width:520px;height:auto" role="img" aria-label="表格填写示例">' +
+      '<rect x="1" y="1" width="518" height="166" rx="10" fill="#fbfcff" stroke="#dde5f2"/>' +
+      '<rect x="14" y="14" width="492" height="30" rx="6" fill="#e8efff"/>' +
+      '<text x="28" y="34" font-size="13" font-weight="700" fill="#3b4a63">题目</text>' +
+      '<text x="132" y="34" font-size="13" font-weight="700" fill="#3b4a63">正确答案</text>' +
+      '<text x="252" y="34" font-size="13" font-weight="700" fill="#3b4a63">干扰项1</text>' +
+      '<text x="352" y="34" font-size="13" font-weight="700" fill="#3b4a63">干扰项2</text>' +
+      '<text x="446" y="34" font-size="13" font-weight="700" fill="#3b4a63">干扰项3</text>' +
+      '<text x="28" y="68" font-size="14" fill="#2f6df6" font-weight="700">3+4</text>' +
+      '<text x="132" y="68" font-size="14" fill="#1a9b5c" font-weight="700">7</text>' +
+      '<text x="252" y="68" font-size="14" fill="#8a93a6">5</text>' +
+      '<text x="352" y="68" font-size="14" fill="#8a93a6">6</text>' +
+      '<text x="446" y="68" font-size="14" fill="#8a93a6">8</text>' +
+      '<text x="28" y="98" font-size="14" fill="#2f6df6" font-weight="700">9-2</text>' +
+      '<text x="132" y="98" font-size="14" fill="#1a9b5c" font-weight="700">7</text>' +
+      '<text x="252" y="98" font-size="14" fill="#8a93a6">6</text>' +
+      '<text x="352" y="98" font-size="14" fill="#8a93a6">8</text>' +
+      '<text x="446" y="98" font-size="14" fill="#8a93a6">5</text>' +
+      '<line x1="14" y1="112" x2="506" y2="112" stroke="#e6edf8"/>' +
+      '<text x="28" y="134" font-size="12" fill="#7a879c">① 第 1 行是表头，别改；② 从第 2 行开始填自己的题</text>' +
+      '<text x="28" y="154" font-size="12" fill="#7a879c">③ 干扰项可不填，留空会自动生成；④ 一格里只能写一个数</text>' +
+      '</svg>';
+  }
+  function svgPdfFlow() {
+    return '<svg viewBox="0 0 520 120" style="width:100%;max-width:520px;height:auto" role="img" aria-label="PDF 识别流程">' +
+      '<rect x="1" y="1" width="518" height="118" rx="10" fill="#fbfcff" stroke="#dde5f2"/>' +
+      '<rect x="16" y="34" width="92" height="52" rx="8" fill="#fff2e8" stroke="#f0c9a8"/>' +
+      '<text x="62" y="58" font-size="13" text-anchor="middle" fill="#b3671f" font-weight="700">📄 PDF</text>' +
+      '<text x="62" y="76" font-size="11" text-anchor="middle" fill="#b3671f">拍照/扫描/导出</text>' +
+      '<path d="M116 60 H152" stroke="#c3cee0" stroke-width="2"/><path d="M146 55 L154 60 L146 65" fill="#c3cee0"/>' +
+      '<rect x="158" y="34" width="92" height="52" rx="8" fill="#eef4ff" stroke="#b9cdf0"/>' +
+      '<text x="204" y="58" font-size="13" text-anchor="middle" fill="#2f6df6" font-weight="700">🔍 识别</text>' +
+      '<text x="204" y="76" font-size="11" text-anchor="middle" fill="#2f6df6">自动抓算式</text>' +
+      '<path d="M258 60 H294" stroke="#c3cee0" stroke-width="2"/><path d="M288 55 L296 60 L288 65" fill="#c3cee0"/>' +
+      '<rect x="300" y="34" width="92" height="52" rx="8" fill="#eefaf3" stroke="#a8dfc4"/>' +
+      '<text x="346" y="58" font-size="13" text-anchor="middle" fill="#1a9b5c" font-weight="700">📊 表格</text>' +
+      '<text x="346" y="76" font-size="11" text-anchor="middle" fill="#1a9b5c">逐行可改可删</text>' +
+      '<path d="M400 60 H436" stroke="#c3cee0" stroke-width="2"/><path d="M430 55 L438 60 L430 65" fill="#c3cee0"/>' +
+      '<rect x="442" y="34" width="62" height="52" rx="8" fill="#f3eeff" stroke="#cbb8f0"/>' +
+      '<text x="473" y="58" font-size="13" text-anchor="middle" fill="#7c5cff" font-weight="700">⬇️ Excel</text>' +
+      '<text x="473" y="76" font-size="11" text-anchor="middle" fill="#7c5cff">改完再导入</text>' +
+      '<text x="16" y="106" font-size="12" fill="#7a879c">识别不会 100% 准，所以我们把结果导出成 Excel，让您先看一遍、把错的改掉，再导入题库。</text>' +
+      '</svg>';
+  }
+
+  /* ============ 9. 样式 ============ */
+  function injectCss() {
+    if (document.getElementById('mx-ic-css')) return;
+    var css = ''
+      + '.ic-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}'
+      + '.ic-tabs button{border:2px solid #dbe4f3;background:#fff;color:#455a64;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:700;cursor:pointer}'
+      + '.ic-tabs button.on{border-color:#2f6df6;background:#2f6df6;color:#fff}'
+      + '.ic-sec{background:#fff;border:1px solid #eef2f8;border-radius:14px;padding:14px 16px;margin-bottom:12px}'
+      + '.ic-h{font-size:15px;font-weight:800;color:#2b3a4f;margin:0 0 4px}'
+      + '.ic-sub{font-size:12.5px;color:#7a879c;line-height:1.7;margin-bottom:10px}'
+      + '.ic-drop{border:2px dashed #c9d6ea;border-radius:12px;padding:18px 14px;text-align:center;background:#fafcff;cursor:pointer;transition:.15s}'
+      + '.ic-drop:hover,.ic-drop.on{border-color:#2f6df6;background:#f2f7ff}'
+      + '.ic-drop b{display:block;font-size:14px;color:#2f6df6;margin-bottom:4px}'
+      + '.ic-drop span{font-size:12px;color:#8a93a6}'
+      + '.ic-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
+      + '.ic-btn{border:1px solid #dbe4f3;background:#fff;color:#3b4a63;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}'
+      + '.ic-btn.pri{background:#2f6df6;border-color:#2f6df6;color:#fff}'
+      + '.ic-btn.ghost{background:#f7f9fd}'
+      + '.ic-btn:disabled{opacity:.5;cursor:not-allowed}'
+      + '.ic-preview{max-height:320px;overflow:auto;border:1px solid #eef2f8;border-radius:10px;margin-top:10px}'
+      + '.ic-preview table{width:100%;border-collapse:collapse;font-size:13px}'
+      + '.ic-preview th{background:#f4f7fd;color:#5b6b80;font-weight:700;padding:8px 10px;text-align:left;position:sticky;top:0}'
+      + '.ic-preview td{padding:7px 10px;border-top:1px solid #f1f5fb;color:#3b4a63}'
+      + '.ic-preview td input{width:100%;border:1px solid #dde5f2;border-radius:6px;padding:4px 6px;font-size:13px}'
+      + '.ic-preview .del{color:#c0392b;cursor:pointer;font-weight:700}'
+      + '.ic-msg{font-size:12.5px;margin-top:8px;line-height:1.7}'
+      + '.ic-msg.ok{color:#1a9b5c}.ic-msg.err{color:#c0392b}.ic-msg.wait{color:#b3671f}'
+      + '.ic-tip{background:#fffbf0;border:1px solid #f0dfae;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#8a6d00;line-height:1.8;margin-top:10px}'
+      + '.ic-stat{display:inline-block;background:#eef4ff;color:#2f6df6;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin-left:6px}';
+    var st = document.createElement('style');
+    st.id = 'mx-ic-css'; st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  /* ============ 10. 渲染：导入中心 ============ */
+  var CUR = 'math';
+  var PEND = [];   /* 待确认的预览行 */
+
+  function renderCenter(host) {
+    if (!host) return;
+    injectCss();
+    var math = getMath(), clock = getClock();
+    host.innerHTML = ''
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">📥 导入中心</div>'
+      + '<div class="ic-sub">孩子的题库、词表都在这里导入。<b>所有内容只存在这台设备的浏览器里</b>，不上传服务器、不消耗云端额度。'
+      + '<br>请确认你有权使用导入的题目——平台只提供工具，不提供、不转售任何教材内容。</div>'
+      + '<div class="ic-tabs">'
+      + '<button type="button" data-ic="math"' + (CUR === 'math' ? ' class="on"' : '') + '>🧮 口算题库<span class="ic-stat">' + math.length + '</span></button>'
+      + '<button type="button" data-ic="clock"' + (CUR === 'clock' ? ' class="on"' : '') + '>🕐 时间题库<span class="ic-stat">' + clock.length + '</span></button>'
+      + '<button type="button" data-ic="phonics"' + (CUR === 'phonics' ? ' class="on"' : '') + '>🔤 拼读词表</button>'
+      + '<button type="button" data-ic="files"' + (CUR === 'files' ? ' class="on"' : '') + '>📚 文件资源</button>'
+      + '</div>'
+      + '<div id="ic-body"></div>'
+      + '</div>';
+
+    host.querySelectorAll('.ic-tabs [data-ic]').forEach(function (b) {
+      b.onclick = function () {
+        CUR = b.getAttribute('data-ic'); PEND = [];
+        renderCenter(host);
+      };
+    });
+    var body = host.querySelector('#ic-body');
+    if (CUR === 'math') renderMath(body, host);
+    else if (CUR === 'clock') renderClock(body, host);
+    else if (CUR === 'phonics') renderPhonics(body, host);
+    else renderFiles(body, host);
+  }
+
+  /* ---- 分区：口算题库 ---- */
+  function renderMath(body, host) {
+    var cur = getMath();
+    body.innerHTML = ''
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">① 下载模板，照着填</div>'
+      + '<div class="ic-sub">Excel 模板最省事（直接双击打开填）；没有 Excel 就用 CSV 模板，用 WPS/记事本也能改。</div>'
+      + '<div style="overflow:auto">' + svgTableDemo() + '</div>'
+      + '<div class="ic-btns">'
+      + '<button type="button" class="ic-btn pri" id="ic-tpl-xlsx">⬇️ 下载 Excel 模板</button>'
+      + '<button type="button" class="ic-btn ghost" id="ic-tpl-csv">⬇️ 下载 CSV 模板</button>'
+      + '</div></div>'
+
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">② 把填好的文件拖进来</div>'
+      + '<div class="ic-sub">支持 Excel（.xlsx/.xls）、CSV、PDF。文件只在本机解析，不会上传。</div>'
+      + '<div class="ic-drop" id="ic-drop"><b>📁 点这里选文件，或把文件拖到框里</b><span>Excel / CSV / PDF 都可以</span></div>'
+      + '<input type="file" id="ic-file" accept=".xlsx,.xls,.csv,.txt,.tsv,.pdf" style="display:none">'
+      + '<div class="ic-btns">'
+      + '<button type="button" class="ic-btn ghost" id="ic-paste-toggle">📋 不想传文件？直接粘贴</button>'
+      + '</div>'
+      + '<div id="ic-paste-wrap" style="display:none;margin-top:10px">'
+      + '<textarea id="ic-paste" placeholder="每行一条，例如：&#10;3+4,7&#10;9-2,7&#10;6+6,12" style="width:100%;height:96px;border:1px solid #dde5f2;border-radius:10px;padding:10px;font-size:13px"></textarea>'
+      + '<div class="ic-btns"><button type="button" class="ic-btn pri" id="ic-paste-go">导入粘贴内容</button></div>'
+      + '</div>'
+      + '<div class="ic-msg" id="ic-msg"></div>'
+      + '</div>'
+
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">③ 检查一遍，再确认导入</div>'
+      + '<div class="ic-sub">下面是从文件里读出来的题，可以直接改、可以删行。确认无误再点「导入题库」。</div>'
+      + '<div id="ic-preview-wrap"><div class="ic-sub" style="color:#9aa">还没有读取文件…</div></div>'
+      + '<div class="ic-btns" id="ic-commit-wrap" style="display:none">'
+      + '<button type="button" class="ic-btn pri" id="ic-commit">✅ 导入题库（覆盖现有 ' + cur.length + ' 题）</button>'
+      + '<button type="button" class="ic-btn ghost" id="ic-export">⬇️ 导出成 Excel 先改</button>'
+      + '</div>'
+      + '</div>'
+
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">当前题库 <span class="ic-stat">' + cur.length + ' 题</span></div>'
+      + (cur.length
+        ? '<div class="ic-sub">最近导入：' + cur.slice(0, 5).map(function (x) { return esc(x.q) + '=' + esc(x.a); }).join('　') + (cur.length > 5 ? ' …' : '') + '</div>'
+          + '<div class="ic-btns"><button type="button" class="ic-btn ghost" id="ic-clear">🗑 清空题库</button></div>'
+        : '<div class="ic-sub" style="color:#9aa">还没有导入。导入后「数学乐园 → 口算闯关」会优先用你的题目出题。</div>')
+      + '<div class="ic-tip">💡 题目只保存在本机浏览器。换设备、清缓存、换浏览器都会丢，重要题库建议留一份 Excel 备份。</div>'
+      + '</div>';
+
+    var msg = body.querySelector('#ic-msg');
+    function say(t, cls) { msg.className = 'ic-msg ' + (cls || ''); msg.textContent = t || ''; }
+
+    body.querySelector('#ic-tpl-xlsx').onclick = function () { downloadMathXlsx(); };
+    body.querySelector('#ic-tpl-csv').onclick = function () { download('数学题库模板.csv', MATH_TPL); toast('⬇️ 已下载 CSV 模板'); };
+    body.querySelector('#ic-paste-toggle').onclick = function () {
+      var w = body.querySelector('#ic-paste-wrap');
+      w.style.display = w.style.display === 'none' ? '' : 'none';
+    };
+    body.querySelector('#ic-paste-go').onclick = function () {
+      var t = body.querySelector('#ic-paste').value || '';
+      if (!t.trim()) { say('先粘贴内容再点导入', 'err'); return; }
+      var rows = parseDelimited(t);
+      applyRows(rows, '粘贴内容');
+    };
+
+    var drop = body.querySelector('#ic-drop'), input = body.querySelector('#ic-file');
+    drop.onclick = function () { input.click(); };
+    drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('on'); });
+    drop.addEventListener('dragleave', function () { drop.classList.remove('on'); });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault(); drop.classList.remove('on');
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+    input.onchange = function () {
+      var f = input.files && input.files[0];
+      if (f) handleFile(f);
+      input.value = '';
+    };
+
+    function handleFile(f) {
+      var n = (f.name || '').toLowerCase();
+      say('正在读取「' + f.name + '」…', 'wait');
+      if (/\.pdf$/.test(n)) {
+        pdfToResult(f, function (stage) { say(stage, 'wait'); }).then(function (r) {
+          if (r.mode === 'text') {
+            if (!r.list.length) { say('这个 PDF 有文字层，但没找到算式（比如 3+4=7 这种）。试试截图后用 Excel 模板手填。', 'err'); return; }
+            PEND = r.list;
+            say('从 PDF 文字里认出 ' + PEND.length + ' 道题，请检查下面表格。', 'ok');
+            paintPreview();
+          } else {
+            say('这个 PDF 是图片（扫描/拍照），正在启动文字识别…首次需下载约 6MB 识别库，请稍等。', 'wait');
+            ocrPdf(r.pdf, function (stage) { say(stage, 'wait'); }).then(function (list) {
+              if (!list.length) { say('没识别出算式。图片太模糊或算式太小，建议改用 Excel 模板手填。', 'err'); return; }
+              PEND = list;
+              say('识别出 ' + PEND.length + ' 道题。识别不一定准，请逐行检查，或先导出 Excel 改完再导入。', 'ok');
+              paintPreview();
+            }).catch(function (e) { say((e && e.message || e) + '\n可以改用 Excel 模板手填。', 'err'); });
+          }
+        }).catch(function (e) { say((e && e.message || e), 'err'); });
+        return;
+      }
+      if (/\.(xlsx|xls)$/.test(n)) {
+        readXlsx(f).then(function (rows) { applyRows(rows, 'Excel'); }).catch(function (e) { say(e && e.message || String(e), 'err'); });
+        return;
+      }
+      readText(f).then(function (t) { applyRows(parseDelimited(t), 'CSV'); }).catch(function (e) { say(e && e.message || String(e), 'err'); });
+    }
+
+    function applyRows(rows, from) {
+      var list = [], bad = 0, head = 0;
+      rows.forEach(function (r, i) {
+        var c = r.map(function (x) { return String(x == null ? '' : x).trim(); });
+        var q = c[0] || '', a = c[1] || '';
+        if (!q) return;
+        if (i === 0 && /^(题目|算式|question|q)$/i.test(q)) { head = 1; return; }
+        if (!a && /[=＝]/.test(q)) { var p = q.split(/[=＝]/); q = (p[0] || '').trim(); a = (p[1] || '').trim(); }
+        if (!a) { bad++; return; }
+        var opts = c.slice(2, 5).filter(function (x) { return x; });
+        list.push({ q: q.slice(0, 30), a: a.slice(0, 10), opts: opts.map(function (x) { return x.slice(0, 10); }) });
+      });
+      if (!list.length) {
+        say('没读到有效题目。检查一下：① 第 1 列是题目（如 3+4）② 第 2 列是正确答案 ③ 中间不要有空行。', 'err');
+        return;
+      }
+      PEND = list;
+      say('从' + from + '读到 ' + list.length + ' 道题' + (bad ? '（另有 ' + bad + ' 行缺答案，已跳过）' : '') + '，请检查下面表格。', 'ok');
+      paintPreview();
+    }
+
+    function paintPreview() {
+      var wrap = body.querySelector('#ic-preview-wrap');
+      if (!PEND.length) { wrap.innerHTML = '<div class="ic-sub" style="color:#9aa">还没有读取文件…</div>'; body.querySelector('#ic-commit-wrap').style.display = 'none'; return; }
+      var h = '<div class="ic-preview"><table><thead><tr><th style="width:34px">#</th><th>题目</th><th>答案</th><th>干扰项</th><th style="width:44px">删</th></tr></thead><tbody>';
+      PEND.forEach(function (r, i) {
+        h += '<tr data-i="' + i + '"><td>' + (i + 1) + '</td>'
+          + '<td><input data-f="q" value="' + esc(r.q) + '"></td>'
+          + '<td><input data-f="a" value="' + esc(r.a) + '"></td>'
+          + '<td><input data-f="opts" value="' + esc((r.opts || []).join(' ')) + '"></td>'
+          + '<td><span class="del" data-del="' + i + '">✕</span></td></tr>';
+      });
+      h += '</tbody></table></div>';
+      wrap.innerHTML = h;
+      body.querySelector('#ic-commit-wrap').style.display = '';
+      wrap.querySelectorAll('input[data-f]').forEach(function (inp) {
+        inp.oninput = function () {
+          var tr = inp.closest('tr'), i = +tr.getAttribute('data-i'), f = inp.getAttribute('data-f');
+          if (f === 'opts') PEND[i].opts = String(inp.value || '').split(/[\s,，]+/).filter(function (x) { return x; }).slice(0, 3);
+          else PEND[i][f] = inp.value;
+        };
+      });
+      wrap.querySelectorAll('[data-del]').forEach(function (b) {
+        b.onclick = function () { PEND.splice(+b.getAttribute('data-del'), 1); paintPreview(); };
+      });
+    }
+
+    var commit = body.querySelector('#ic-commit');
+    if (commit) commit.onclick = function () {
+      var list = PEND.filter(function (r) { return String(r.q || '').trim() && String(r.a || '').trim(); });
+      if (!list.length) { say('表格里没有有效的题，无法导入。', 'err'); return; }
+      setMath(list);
+      toast('✅ 已导入 ' + list.length + ' 道题，去「数学乐园 → 口算闯关」就能用');
+      PEND = [];
+      renderCenter(host);
+    };
+    var exp = body.querySelector('#ic-export');
+    if (exp) exp.onclick = function () { exportXlsx(PEND, '数学题库_可修改.xlsx').catch(function (e) { say(e && e.message || String(e), 'err'); }); };
+    var clr = body.querySelector('#ic-clear');
+    if (clr) clr.onclick = function () {
+      if (clr.getAttribute('data-armed') !== '1') {
+        clr.setAttribute('data-armed', '1'); clr.textContent = '再点一次确认清空';
+        setTimeout(function () { try { clr.removeAttribute('data-armed'); clr.textContent = '🗑 清空题库'; } catch (e) {} }, 3000);
+        return;
+      }
+      setMath([]); toast('已清空题库'); renderCenter(host);
+    };
+  }
+
+  /* ---- 分区：时间题库 ---- */
+  function renderClock(body, host) {
+    var cur = getClock();
+    body.innerHTML = ''
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">🕐 时间题库（认钟表专用）</div>'
+      + '<div class="ic-sub">孩子哪几个时刻总认错，就把哪几个写进来。认钟表会优先按这些时刻出题。<br>'
+      + '格式：<b>小时:分钟</b>，用逗号或换行隔开，例如 <b>3:00、6:30、9:15、12:00</b>（小时 0~12，分钟 0~59）。</div>'
+      + '<textarea id="ic-clock" placeholder="3:00, 6:30, 9:15" style="width:100%;height:88px;border:1px solid #dde5f2;border-radius:10px;padding:10px;font-size:14px"></textarea>'
+      + '<div class="ic-btns">'
+      + '<button type="button" class="ic-btn pri" id="ic-clock-go">✅ 导入时间</button>'
+      + '<button type="button" class="ic-btn ghost" id="ic-clock-half">➕ 加上全部整点</button>'
+      + '<button type="button" class="ic-btn ghost" id="ic-clock-half2">➕ 加上全部半点</button>'
+      + '</div>'
+      + '<div class="ic-msg" id="ic-clock-msg"></div>'
+      + '</div>'
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">当前时间题库 <span class="ic-stat">' + cur.length + ' 个</span></div>'
+      + (cur.length
+        ? '<div class="ic-sub" style="line-height:2">' + cur.map(function (t) { return '<span style="display:inline-block;background:#eef4ff;color:#2f6df6;border-radius:8px;padding:3px 10px;margin:2px 4px;font-weight:700">' + esc(t) + '</span>'; }).join('') + '</div>'
+          + '<div class="ic-btns"><button type="button" class="ic-btn ghost" id="ic-clock-clear">🗑 清空时间题库</button></div>'
+        : '<div class="ic-sub" style="color:#9aa">还没有导入。不导入时，认钟表会自动随机出题。</div>')
+      + '</div>';
+
+    var msg = body.querySelector('#ic-clock-msg');
+    var ta = body.querySelector('#ic-clock');
+    ta.value = cur.join(', ');
+    body.querySelector('#ic-clock-go').onclick = function () {
+      var list = parseClockText(ta.value);
+      if (!list.length) { msg.className = 'ic-msg err'; msg.textContent = '没读到有效时刻。写法要像 3:00 或 6:30（小时 0~12，分钟 0~59）。'; return; }
+      setClock(list); toast('✅ 已导入 ' + list.length + ' 个时刻'); renderCenter(host);
+    };
+    body.querySelector('#ic-clock-half').onclick = function () {
+      var set = {}, out = [];
+      parseClockText(ta.value).forEach(function (t) { if (!set[t]) { set[t] = 1; out.push(t); } });
+      for (var h = 1; h <= 12; h++) { var v = h + ':00'; if (!set[v]) { set[v] = 1; out.push(v); } }
+      ta.value = out.join(', ');
+      msg.className = 'ic-msg ok'; msg.textContent = '已加上 12 个整点，确认后点「导入时间」。';
+    };
+    body.querySelector('#ic-clock-half2').onclick = function () {
+      var set = {}, out = [];
+      parseClockText(ta.value).forEach(function (t) { if (!set[t]) { set[t] = 1; out.push(t); } });
+      for (var h = 1; h <= 12; h++) { var v = h + ':30'; if (!set[v]) { set[v] = 1; out.push(v); } }
+      ta.value = out.join(', ');
+      msg.className = 'ic-msg ok'; msg.textContent = '已加上 12 个半点，确认后点「导入时间」。';
+    };
+    var c = body.querySelector('#ic-clock-clear');
+    if (c) c.onclick = function () { setClock([]); toast('已清空时间题库'); renderCenter(host); };
+  }
+
+  /* ---- 分区：拼读词表 ---- */
+  function renderPhonics(body, host) {
+    body.innerHTML = ''
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">🔤 自然拼读词表</div>'
+      + '<div class="ic-sub">导入孩子正在学的单词。第 1 列单词必填，第 2 列图标可留空（会自动配 emoji），第 3 列中文释义可选。<br>'
+      + '导入后到「英语 → 自然拼读」就能看到，发音优先用你上传的音频，没有才用系统朗读。</div>'
+      + '<div class="ic-btns">'
+      + '<button type="button" class="ic-btn pri" id="ic-ph-tpl">⬇️ 下载模板（CSV）</button>'
+      + '<button type="button" class="ic-btn ghost" id="ic-ph-file">📁 选择文件</button>'
+      + '</div>'
+      + '<input type="file" id="ic-ph-input" accept=".csv,.txt,.tsv" style="display:none">'
+      + '<textarea id="ic-ph-paste" placeholder="也可以直接粘贴，每行一个词：&#10;cat,🐱,猫&#10;dog,🐶,狗" style="width:100%;height:96px;border:1px solid #dde5f2;border-radius:10px;padding:10px;font-size:13px;margin-top:10px"></textarea>'
+      + '<div class="ic-btns"><button type="button" class="ic-btn pri" id="ic-ph-go">✅ 导入词表</button></div>'
+      + '<div class="ic-msg" id="ic-ph-msg"></div>'
+      + '<div class="ic-tip">💡 单词上限 500 个。中文列可以写多个义项，用「；」分隔。</div>'
+      + '</div>';
+
+    var msg = body.querySelector('#ic-ph-msg');
+    function say(t, cls) { msg.className = 'ic-msg ' + (cls || ''); msg.textContent = t || ''; }
+    body.querySelector('#ic-ph-tpl').onclick = function () { download('拼读词表模板.csv', PHONICS_TPL); toast('⬇️ 已下载拼读词表模板'); };
+    body.querySelector('#ic-ph-file').onclick = function () { body.querySelector('#ic-ph-input').click(); };
+    body.querySelector('#ic-ph-input').onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      readText(f).then(function (t) { body.querySelector('#ic-ph-paste').value = t; say('已读入文件内容，检查后点「导入词表」。', 'ok'); })
+        .catch(function (er) { say(er && er.message || String(er), 'err'); });
+      e.target.value = '';
+    };
+    body.querySelector('#ic-ph-go').onclick = function () {
+      var t = body.querySelector('#ic-ph-paste').value || '';
+      if (!t.trim()) { say('先粘贴或选择文件', 'err'); return; }
+      var parse = window.mxPhonicsParseCsv;
+      if (typeof parse !== 'function') { say('拼读模块未加载，请刷新页面重试', 'err'); return; }
+      var r = parse(t);
+      if (!r || !r.words || !r.words.length) { say('没读到有效单词（第 1 列必须是英文单词）', 'err'); return; }
+      var setW = window.mxPhonicsSetWords;
+      if (typeof setW !== 'function') { say('拼读模块未加载，请刷新页面重试', 'err'); return; }
+      setW(r.words).then(function () {
+        say('✅ 已导入 ' + r.words.length + ' 个单词' + (r.skip ? '（跳过 ' + r.skip + ' 行无效内容）' : ''), 'ok');
+        toast('✅ 已导入 ' + r.words.length + ' 个单词');
+      }).catch(function (e) { say('导入失败：' + (e && e.message || e), 'err'); });
+    };
+  }
+
+  /* ---- 分区：文件资源（指向资源中心，避免两套逻辑） ---- */
+  function renderFiles(body, host) {
+    body.innerHTML = ''
+      + '<div class="ic-sec">'
+      + '<div class="ic-h">📚 文件资源（古诗 / 识字 / 拼音 / 英语 / 熏听…）</div>'
+      + '<div class="ic-sub">音频、PDF、图片这类资源文件，走「资源中心」：上传本地文件夹会自动归类，也支持网盘链接批量导入（CSV 模板）。</div>'
+      + '<div class="ic-btns"><button type="button" class="ic-btn pri" id="ic-go-rc">📥 打开资源中心</button></div>'
+      + '<div class="ic-tip">💡 资源中心支持 17 个模块，选错模块也能事后「手动归类」，不会白传。</div>'
+      + '</div>';
+    body.querySelector('#ic-go-rc').onclick = function () {
+      if (window.switchParentTab) window.switchParentTab('resources');
+    };
+  }
+
+  /* ============ 11. 对外导出（红线 15：跨块必须 window 导出） ============ */
+  window.MX_IMPORT_CENTER = {
+    render: renderCenter,
+    mathFromText: mathFromText,
+    parseDelimited: parseDelimited,
+    parseClockText: parseClockText,
+    exportXlsx: exportXlsx,
+    pdfToResult: pdfToResult,
+    ocrPdf: ocrPdf,
+    svgTableDemo: svgTableDemo,
+    svgPdfFlow: svgPdfFlow
+  };
+})();
+
+
   /* [#391] 设置页「前往资源中心」按钮已清理下线，事件委托移除 */
 })();
 
@@ -28596,7 +29327,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
      - PIN 通过、renderParent 完成挂载后，模拟点击对应 tab 按钮（学习任务·套组 / 个人日历·日程）
      - 主页 tab 传 'home' 也可，但日常表现默认使用 'tasks'（学习任务·套组） */
   window.mxOpenParentTab = function (tab) {
-    tab = (tab === 'calendar' || tab === 'tasks' || tab === 'home') ? tab : 'tasks';
+    tab = (tab === 'calendar' || tab === 'tasks' || tab === 'home' || tab === 'import' || tab === 'resources' || tab === 'listen') ? tab : 'tasks';
     window.__pendingParentTab = tab;
     function _tryClick() {
       var sec = document.getElementById('page-parent');
