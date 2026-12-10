@@ -18,7 +18,12 @@ body{
   background:linear-gradient(180deg,#eef7e2 0%,#fdfbf2 45%,#f7fbf1 100%);
   color:var(--ink);-webkit-font-smoothing:antialiased;
 }
-.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:14px 16px 22px}
+/* [TIMEGAME1210] 宽屏（电脑/iPad 横屏）放宽到 900px，首页网格 4 列；窄屏行为不变 */
+@media (min-width:720px){
+  .app{max-width:900px}
+  .app .grid{grid-template-columns:repeat(4,1fr)}
+  .app .card .ic{width:58px;height:58px;font-size:27px}
+}
 /* 被主站 iframe 内嵌时不要撑满 100vh，否则高度会「自锁」导致底部选项被切 */
 html.mx-embed,html.mx-embed body{min-height:0}
 html.mx-embed .app{min-height:0;padding-bottom:14px}
@@ -350,6 +355,74 @@ function qBank(){
   return {kind:'sel',text:it.q,ans:it.a,opts:it.opts,tip:'来自我的题库'};
 }
 
+/* ---------- [TIMEGAME1210] 认识时间 · 日历 · 节气 · 数感 出题（全部算法生成，内置只有公版常识） ---------- */
+var WEEKDAYS=['星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
+var SOLAR=[
+  ['立春','雨水','惊蛰','春分','清明','谷雨'],
+  ['立夏','小满','芒种','夏至','小暑','大暑'],
+  ['立秋','处暑','白露','秋分','寒露','霜降'],
+  ['立冬','小雪','大雪','冬至','小寒','大寒']
+];
+var SOLAR_ALL=[];SOLAR.forEach(function(g){SOLAR_ALL=SOLAR_ALL.concat(g);});
+var SEASONS=['春天','夏天','秋天','冬天'];
+function weekOpts(idx){
+  var set=[WEEKDAYS[idx]],guard=0;
+  while(set.length<3&&guard++<60){
+    var k=(idx+pick([-2,-1,1,2])+7)%7;
+    if(set.indexOf(WEEKDAYS[k])<0)set.push(WEEKDAYS[k]);
+  }
+  return shuffle(set);
+}
+function qWeek(){
+  var t=rnd(0,2),i=rnd(0,6),ans,txt;
+  if(t===0){ans=WEEKDAYS[(i+1)%7];txt='今天是'+WEEKDAYS[i]+'，明天是哪一天？';}
+  else if(t===1){ans=WEEKDAYS[(i+6)%7];txt='今天是'+WEEKDAYS[i]+'，昨天是哪一天？';}
+  else{ans=WEEKDAYS[(i+2)%7];txt='今天是'+WEEKDAYS[i]+'，后天是哪一天？';}
+  return {kind:'sel',text:txt,ans:ans,opts:weekOpts(WEEKDAYS.indexOf(ans)),tip:'想一想，一周的顺序：星期一到星期日。'};
+}
+function qCal(){
+  var qs=[
+    {t:'一年有几个月？',a:'12 个月',o:['10 个月','11 个月']},
+    {t:'一周有几天？',a:'7 天',o:['6 天','8 天']},
+    {t:'一天有多少小时？',a:'24 小时',o:['12 小时','20 小时']},
+    {t:'一小时有多少分钟？',a:'60 分钟',o:['30 分钟','100 分钟']},
+    {t:'一年有几个季节？',a:'4 个季节',o:['2 个季节','6 个季节']},
+    {t:'大月有几天？',a:'31 天',o:['30 天','28 天']},
+    {t:'小月有几天？',a:'30 天',o:['31 天','29 天']},
+    {t:'平年的 2 月有几天？',a:'28 天',o:['30 天','31 天']},
+    {t:'下面哪个月是大月？',a:'8 月（31 天）',o:['4 月（30 天）','6 月（30 天）']},
+    {t:'下面哪个月是小月？',a:'9 月（30 天）',o:['1 月（31 天）','7 月（31 天）']}
+  ];
+  var q=qs[rnd(0,qs.length-1)];
+  return {kind:'sel',text:q.t,ans:q.a,opts:q.o,tip:'时间小知识，想一想再选。'};
+}
+function qSolar(){
+  var i=rnd(0,23),g=Math.floor(i/6),name=SOLAR_ALL[i];
+  if(Math.random()<0.5){
+    return {kind:'sel',text:'节气「'+name+'」在哪个季节？',ans:SEASONS[g],opts:[SEASONS[(g+1)%4],SEASONS[(g+2)%4]],tip:'二十四节气，一个季节有 6 个。'};
+  }
+  var nxt=SOLAR_ALL[(i+1)%24],o=[SOLAR_ALL[(i+7)%24],SOLAR_ALL[(i+13)%24]];
+  return {kind:'sel',text:'节气「'+name+'」的下一个节气是什么？',ans:nxt,opts:o,tip:'按歌诀的顺序想一想。'};
+}
+function qCount(){
+  var n=rnd(3,12),e=pick(['🍎','🍌','⭐','🎈','🐟','🍓']);
+  var txt='';for(var k=0;k<n;k++)txt+=e+' ';
+  return {kind:'sel',text:txt.trim(),ans:n,opts:[],tip:'数一数，一共有几个？',wide:true};
+}
+function qCmp(){
+  var a,b;do{a=rnd(1,20);b=rnd(1,20);}while(a===b);
+  var ans=a>b?'>':a<b?'<':'=';
+  return {kind:'sel',text:a+'  ？  '+b,ans:ans,opts:['<','='],optsBig:true,tip:'填上 ＞、＜ 或 ＝。大口朝大数，尖角朝小数。'};
+}
+function qOrder(){
+  var arr=shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]).slice(0,4);
+  var biggest=Math.random()<0.6;
+  var ans=biggest?Math.max.apply(null,arr):Math.min.apply(null,arr);
+  var others=arr.filter(function(v){return v!==ans;}).slice(0,2);
+  var txt=arr.join(' 、 ')+(biggest?'　谁最大？':'　谁最小？');
+  return {kind:'sel',text:txt,ans:ans,opts:others,tip:biggest?'找一找最大的数。':'找一找最小的数。',wide:true};
+}
+
 /* [OPT3] 统一 3 个选项（原来是 4 个）；min 用来挡掉不合理的干扰项（如拆分出一个数时的 0） */
 function makeOpts(ans,near,min){
   near=near||5;min=(min===undefined)?0:min;
@@ -379,6 +452,15 @@ function clockOpts(q){
   return shuffle(set);
 }
 
+/* ---------- [TIMEGAME1210] 积分统一：本地星星照旧显示，同时上报主站记入平台积分（一套积分） ---------- */
+function addStars(n,reason){
+  stars+=n;LS.set('mx_math_stars',stars);
+  var st=$('#starN');if(st)st.textContent=stars;
+  try{
+    if(window.parent!==window)window.parent.postMessage({mxm:'points',n:n,reason:reason||'数学乐园闯关'},'*');
+  }catch(e){}
+}
+
 /* ---------- 会话 ---------- */
 var S=null,timerId=null;
 
@@ -386,7 +468,7 @@ function startGame(id){
   initAudio();
   if(id==='ubank'){renderBank();return;}
   if(id==='sudoku'){SD=genSudoku();SDsel=null;renderSudoku();return;}
-  if(id==='ten'||id==='break'||id==='ping'||id==='jie'||id==='clock'){
+  if(id==='ten'||id==='break'||id==='ping'||id==='jie'||id==='clock'||id==='week'||id==='cal'||id==='solar'||id==='count'||id==='cmp'||id==='order'){
     S={id:id,i:0,total:5,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:''};
   }else{
     S={id:'rush',i:0,total:0,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:'',timeLeft:60};
@@ -412,6 +494,12 @@ function newQ(){
   else if(S.id==='ping'){S.q=qPing();}
   else if(S.id==='jie'){S.q=qJie();}
   else if(S.id==='clock'){S.q=qClock();}
+  else if(S.id==='week'){S.q=qWeek();}
+  else if(S.id==='cal'){S.q=qCal();}
+  else if(S.id==='solar'){S.q=qSolar();}
+  else if(S.id==='count'){S.q=qCount();}
+  else if(S.id==='cmp'){S.q=qCmp();}
+  else if(S.id==='order'){S.q=qOrder();}
   else {S.q=qBank();}
   S.phase=1;S.locked=false;S._k='';
   paint();
@@ -530,7 +618,8 @@ function paint(){
   }else if(q.kind==='clock'){
     stage.innerHTML=clockSVG(q.h,q.m);
   }else{
-    stage.innerHTML='<div class="eq" style="font-size:46px">'+q.text+'</div>';
+    var eqfs=q.wide?'font-size:40px;letter-spacing:4px':(String(q.text).length>16?'font-size:28px;line-height:1.6':'font-size:46px');
+    stage.innerHTML='<div class="eq" style="'+eqfs+'">'+q.text+'</div>';
   }
   ensureOpts();
   var ob=$('#opts');
@@ -578,8 +667,7 @@ function onPick(v){
 function correct(btn){
   sfxOk();confetti();
   S.ok++;S.combo++;if(S.combo>S.best)S.best=S.combo;
-  stars++;LS.set('mx_math_stars',stars);
-  var st=$('#starN');if(st)st.textContent=stars;
+  addStars(1,'数学乐园答对一题');
   mark(btn,'good');
   var ln2=document.getElementById('ln2');if(ln2)ln2.textContent=String(S.q.ans);
   S.locked=true;
@@ -712,9 +800,8 @@ function saySd(t,cls){
 }
 function sdWin(){
   sfxWin();confetti();
-  stars++;LS.set('mx_math_stars',stars);
-  var st=$('#starN');if(st)st.textContent=stars;
-  saySd('🎉 全部正确！星星 +1','ok');
+  addStars(1,'数学乐园·数独完成');
+  saySd('🎉 全部正确！星星 +1，已同步记入你的平台积分','ok');
 }
 function renderSudoku(){
   if(!SD)SD=genSudoku();
@@ -775,11 +862,17 @@ var GAMES=[
   {id:'break',name:'破十法',desc:'17-8 先拆出 10 再减',tag:'算理',ic:'−10',grp:0},
   {id:'ping',name:'平十法',desc:'17-8 先减到 10 再减',tag:'算理',ic:'→10',grp:0},
   {id:'jie',name:'借十法',desc:'32-8 向十位借 1 个十',tag:'算理',ic:'借',grp:0},
-  {id:'clock',name:'认钟表',desc:'看表盘说出几点',tag:'数感',ic:'⏱',grp:1},
-  {id:'sudoku',name:'数独',desc:'四宫格，每行每列不重复',tag:'思维',ic:'🧩',grp:1},
-  {id:'rush',name:'口算闯关',desc:'60 秒连答，看你能对几道',tag:'速度',ic:'⚡',grp:1}
+  {id:'clock',name:'认钟表',desc:'看表盘说出几点',tag:'时间',ic:'⏱',grp:1},
+  {id:'week',name:'星期几',desc:'昨天今天明天，排一排一周',tag:'时间',ic:'📅',grp:1},
+  {id:'cal',name:'日历问答',desc:'年月日、大小月小知识',tag:'时间',ic:'🗓️',grp:1},
+  {id:'solar',name:'节气问答',desc:'二十四节气你知多少',tag:'时间',ic:'🍂',grp:1},
+  {id:'count',name:'数一数',desc:'数一数有几个',tag:'数感',ic:'🔢',grp:2},
+  {id:'cmp',name:'比大小',desc:'填上 ＞、＜ 或 ＝',tag:'数感',ic:'⚖️',grp:2},
+  {id:'order',name:'排一排',desc:'谁最大谁最小',tag:'数感',ic:'📏',grp:2},
+  {id:'sudoku',name:'数独',desc:'四宫格，每行每列不重复',tag:'思维',ic:'🧩',grp:2},
+  {id:'rush',name:'口算闯关',desc:'60 秒连答，看你能对几道',tag:'速度',ic:'⚡',grp:2}
 ];
-var GRPS=['算理闯关 · 四大算法','数感 · 思维 · 速度'];
+var GRPS=['算理闯关 · 四大算法','认识时间 · 日历 · 节气','数感 · 思维 · 速度'];
 
 function renderHome(){
   if(timerId){clearInterval(timerId);timerId=null;}
