@@ -27752,7 +27752,11 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       + '<div class="mx-card" style="padding:18px 18px 20px">'
       + '<div style="font-size:17px;font-weight:800;color:#2b3a4f;margin-bottom:4px">🎁 ' + esc(c.title || '邀请好友，各得 VIP') + '</div>'
       + '<div style="font-size:12.5px;color:#7a879c;line-height:1.9;margin-bottom:12px">'
-      + (c.active ? (left === null ? '活动进行中' : (left > 0 ? '活动剩余 <b style="color:#e8892b">' + left + '</b> 天' : '活动已结束')) : '活动未开启')
+      + (c.tier === 'normal'
+          ? '<span style="color:#1a9b5c;font-weight:700">常态化邀请中</span>（限时活动已结束）'
+          : (c.tier === 'off'
+            ? '<span style="color:#c0392b;font-weight:700">活动已关闭</span>'
+            : (left === null ? '限时活动进行中' : (left > 0 ? '限时活动剩余 <b style="color:#e8892b">' + left + '</b> 天' : '限时活动已结束'))))
       + ' · 你已邀请 <b style="color:#2f6df6">' + (mineR.effective || 0) + '</b> 人，共获得 <b style="color:#1a9b5c">' + (mineR.rewardDays || 0) + '</b> 天 VIP'
       + '</div>'
 
@@ -27769,6 +27773,13 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       + '<div style="font-size:13px;font-weight:700;color:#2b3a4f;margin:16px 0 6px">方式一 · 把链接发给好友</div>'
       + '<div style="font-size:12.5px;color:#5b6b80;line-height:1.9">好友点链接进来注册，系统自动绑定，不用他填任何东西。他买断后你自动得 ' + (c.rewardInviterDays || 30) + ' 天。</div>'
 
+      + '<div style="margin-top:10px;padding:10px 12px;background:#f7f9fd;border:1px solid #e8eef8;border-radius:10px;font-size:12.5px;color:#5b6b80;line-height:1.9">'
+      + '好友想买断版？'
+      + ((c.links && c.links.xianyu) ? '<a href="' + esc(c.links.xianyu) + '" target="_blank" rel="noopener" style="color:#2f6df6;font-weight:700">闲鱼</a>' : '')
+      + ((c.links && c.links.xianyu && c.links.xhs) ? ' · ' : '')
+      + ((c.links && c.links.xhs) ? '<a href="' + esc(c.links.xhs) + '" target="_blank" rel="noopener" style="color:#2f6df6;font-weight:700">小红书</a>' : '')
+      + ((c.links && (c.links.xianyu || c.links.xhs)) ? ' 均有售' : '请联系邀请人')
+      + '</div>'
       + '<div style="font-size:13px;font-weight:700;color:#2b3a4f;margin:16px 0 6px">方式二 · 好友已经买断了？直接认领</div>'
       + '<div style="font-size:12.5px;color:#5b6b80;line-height:1.9;margin-bottom:8px">输入好友注册时用的<b>邮箱或用户名</b>，点认领即可。</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
@@ -27786,7 +27797,9 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       + '</div>'
 
       + '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'
-      + '<button type="button" class="rf-btn" id="rf-refresh">🔄 刷新状态（看好友是否已买断）</button>'
+      + '<button type="button" id="rf-poster" style="flex:1;min-width:150px;padding:12px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff9a4d,#f2743c);color:#fff;font-size:14px;font-weight:800;cursor:pointer">🖼️ 生成分享图</button>'
+      + '<button type="button" class="rf-btn" id="rf-qr">🔳 二维码</button>'
+      + '<button type="button" class="rf-btn" id="rf-refresh">🔄 刷新状态</button>'
       + '</div>'
       + '<div style="font-size:11.5px;color:#9aa;line-height:1.8;margin-top:12px">'
       + '说明：邀请关系一旦生效不可更改；同一台设备不能互相邀请；奖励只发到账号，不支持转赠。'
@@ -27839,6 +27852,17 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       });
     };
 
+    var pb = host.querySelector('#rf-poster');
+    if (pb) pb.onclick = function () {
+      pb.disabled = true; var old = pb.textContent; pb.textContent = '生成中…';
+      showPoster({
+        uid: mineR.myUid, code: mineR.myCode,
+        effective: mineR.effective, total: mineR.total
+      });
+      pb.disabled = false; pb.textContent = old;
+    };
+    var qb = host.querySelector('#rf-qr');
+    if (qb) qb.onclick = function () { showQR({ uid: mineR.myUid }); };
     var rf = host.querySelector('#rf-refresh');
     if (rf) rf.onclick = function () {
       rf.disabled = true; rf.textContent = '刷新中…';
@@ -27848,6 +27872,294 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
         else toast((r && r.msg) || '刷新失败');
       });
     };
+  }
+
+  /* ============ [REFSHARE1210] 分享二维码 + 分享海报 ============
+     用户 2026-12-10 需求：最好有分享的二维码和图片直接生成，图片上带平台宣传。
+     实现：Canvas 本地合成，不上传、不依赖后端；二维码库按需加载（vendor/qrcode.js，56KB）。
+     设计参考用户给的图：粉黄暖色 + 大字标题 + 打卡卡片 + 游戏标签。 */
+  var QRLIB = 'vendor/qrcode.js';
+  var _qrLoading = null;
+
+  function loadQR() {
+    if (window.qrcode) return Promise.resolve();
+    if (_qrLoading) return _qrLoading;
+    _qrLoading = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = QRLIB; s.async = true;
+      s.onload = function () { res(); };
+      s.onerror = function () {
+        _qrLoading = null;
+        rej(new Error('二维码库加载失败（vendor/qrcode.js），请检查网络后重试'));
+      };
+      document.head.appendChild(s);
+    });
+    return _qrLoading;
+  }
+
+  function qrOf(text) {
+    var q = window.qrcode(0, 'M');   /* 0 = 自动选版本，M = 15% 纠错 */
+    q.addData(text);
+    q.make();
+    return q;
+  }
+
+  function drawQR(ctx, q, x, y, size) {
+    var n = q.getModuleCount();
+    var cell = size / n;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = '#1f2430';
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (q.isDark(r, c)) ctx.fillRect(x + c * cell, y + r * cell, Math.ceil(cell) + 0.4, Math.ceil(cell) + 0.4);
+      }
+    }
+  }
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Heiti SC",sans-serif';
+
+  /* 描边大字（参考图那种白字彩边效果） */
+  function bigText(ctx, text, x, y, size, fill, stroke, lw) {
+    ctx.font = '900 ' + size + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw || Math.max(6, size * 0.14);
+      ctx.strokeText(text, x, y);
+    }
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y);
+  }
+
+  function plainText(ctx, text, x, y, size, color, weight, align) {
+    ctx.font = (weight || '400') + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  }
+
+  function pill(ctx, text, x, y, padX, h, bg, fg, size) {
+    ctx.font = '800 ' + size + 'px ' + FONT;
+    var w = ctx.measureText(text).width + padX * 2;
+    ctx.fillStyle = bg;
+    rr(ctx, x, y, w, h, h / 2); ctx.fill();
+    plainText(ctx, text, x + w / 2, y + h / 2 + 1, size, fg, '800');
+    return w;
+  }
+
+  /* 生成海报 canvas（750 x 1220） */
+  function buildPoster(opt) {
+    var W = 750, H = 1220;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+
+    /* 背景：粉黄渐变 */
+    var g = ctx.createLinearGradient(0, 0, W * 0.4, H);
+    g.addColorStop(0, '#FFF8E8');
+    g.addColorStop(0.45, '#FFEFF4');
+    g.addColorStop(1, '#FFF3E2');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    /* 装饰圆点 */
+    var dots = [[70, 120, 26, '#FFD9A0'], [690, 90, 18, '#FFC6D9'], [40, 380, 14, '#FFD9A0'],
+                [716, 330, 22, '#FFD9A0'], [96, 1090, 18, '#FFC6D9'], [660, 1120, 26, '#FFD9A0']];
+    dots.forEach(function (d) { ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, 7); ctx.fillStyle = d[3]; ctx.fill(); });
+
+    /* 品牌行 */
+    plainText(ctx, '🧸 萌星宝宝', 52, 62, 30, '#B4762E', '800', 'left');
+    plainText(ctx, '全科启蒙 · 幼小衔接', 698, 62, 24, '#C98A9B', '700', 'right');
+
+    /* 主标题（两行，白字橙描边） */
+    bigText(ctx, 'iPad 秒变', W / 2, 168, 84, '#ffffff', '#F2894B', 13);
+    bigText(ctx, '学习机', W / 2, 270, 100, '#ffffff', '#F2894B', 16);
+
+    /* 副标题胶囊 */
+    pill(ctx, '每天打卡，孩子主动学', W / 2 - 235, 322, 40, 66, '#F7A9BC', '#ffffff', 38);
+
+    /* 主卡片 */
+    ctx.save();
+    ctx.shadowColor = 'rgba(210,140,90,0.20)';
+    ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#ffffff';
+    rr(ctx, 46, 424, W - 92, 664, 30); ctx.fill();
+    ctx.restore();
+
+    /* 卡内：今日打卡标题 */
+    plainText(ctx, '📋 今日打卡', 82, 472, 28, '#2E3A4E', '800', 'left');
+    plainText(ctx, '4/6', 702, 472, 24, '#F2894B', '800', 'right');
+
+    /* 卡内：4 行打卡 */
+    var rows = opt.rows || [
+      ['📖', '晨读古诗《春晓》', '08:00'],
+      ['✏️', '识字 5 个：六七八九十', '09:30'],
+      ['🔢', '数感练习：比大小 / 排序', '10:30'],
+      ['🔤', '字母认读：Dd Ee Ff', '15:30']
+    ];
+    var ry = 518;
+    rows.forEach(function (r, i) {
+      ctx.beginPath(); ctx.arc(96, ry + 16, 13, 0, 7); ctx.fillStyle = i < 4 ? '#3FC77E' : '#E5E9F0'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+      plainText(ctx, r[0] + '  ' + r[1], 122, ry + 16, 26, '#3B4A63', '600', 'left');
+      plainText(ctx, r[2], 702, ry + 16, 22, '#A8B0BE', '500', 'right');
+      ry += 52;
+    });
+
+    /* 分隔线 */
+    ctx.strokeStyle = '#F0F3F8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(82, 742); ctx.lineTo(668, 742); ctx.stroke();
+
+    /* 二维码（全部落在白卡片内） */
+    var qs = 184, qx = (W - qs) / 2, qy = 762;
+    if (opt.qr) drawQR(ctx, opt.qr, qx, qy, qs);
+
+    /* 行动号召 */
+    plainText(ctx, '扫码注册 · 你我各得 VIP', W / 2, 978, 30, '#E8622B', '800');
+
+    /* 邀请码 */
+    if (opt.code) {
+      plainText(ctx, '我的邀请码', W / 2, 1014, 22, '#8A93A6', '600');
+      plainText(ctx, opt.code, W / 2, 1052, 40, '#2F6DF6', '900');
+    }
+
+    /* 卖点标签（参考图底部三个胶囊） */
+    var tags = ['六大游戏', '养宠模式', '盲盒抽卡'];
+    ctx.font = '800 26px ' + FONT;
+    var widths = tags.map(function (t) { return ctx.measureText(t).width + 56; });
+    var totalW = widths.reduce(function (a, b) { return a + b; }, 0) + 20 * (tags.length - 1);
+    var tx = (W - totalW) / 2, ty = 1124;
+    var tcolors = [['#FFE1B8', '#B4762E'], ['#FFD9E6', '#C2417A'], ['#DDE9FF', '#2F5FBF']];
+    tags.forEach(function (t, i) {
+      pill(ctx, t, tx, ty, 28, 50, tcolors[i][0], tcolors[i][1], 26);
+      tx += widths[i] + 20;
+    });
+
+    /* 底部渠道 */
+    plainText(ctx, opt.footer || '闲鱼 / 小红书 均有售 · 搜「萌星宝宝 AI 学习工作台」', W / 2, 1196, 20, '#B08A6A', '600');
+    return cv;
+  }
+
+  /* 弹层（自带遮罩，红线 16：先 display:none 再显示，避免尺寸算错） */
+  function popup(inner, maxW) {
+    var mask = document.createElement('div');
+    mask.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,26,38,.62);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    var box = document.createElement('div');
+    box.style.cssText = 'background:#fff;border-radius:18px;max-width:' + (maxW || 420) + 'px;width:100%;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 18px 50px rgba(0,0,0,.3)';
+    box.innerHTML = inner;
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    mask.style.display = 'flex';
+    mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
+    function close() { try { mask.parentNode && mask.parentNode.removeChild(mask); } catch (e) {} }
+    return { mask: mask, box: box, close: close };
+  }
+
+  function btnRow() {
+    return '<div style="display:flex;gap:10px;margin-top:14px">'
+      + '<button type="button" id="rf-dl" style="flex:1;padding:12px;border:none;border-radius:12px;background:linear-gradient(90deg,#2f6df6,#5b8dff);color:#fff;font-size:14px;font-weight:700;cursor:pointer">⬇️ 保存图片</button>'
+      + '<button type="button" id="rf-cl" style="flex:0 0 auto;padding:12px 18px;border:1px solid #dbe4f3;border-radius:12px;background:#fff;color:#3b4a63;font-size:14px;font-weight:600;cursor:pointer">关闭</button>'
+      + '</div>'
+      + '<div style="font-size:11.5px;color:#9aa;line-height:1.7;margin-top:10px;text-align:center">手机上长按图片也能直接保存到相册</div>';
+  }
+
+  function saveCanvas(cv, name) {
+    try {
+      var a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = name || ('萌星宝宝-邀请-' + Date.now() + '.png');
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('已开始下载，可在相册/下载里查看');
+    } catch (e) {
+      toast('保存失败：' + (e && e.message || e) + '（请长按图片保存）');
+    }
+  }
+
+  /* 打开分享海报 */
+  function showPoster(info) {
+    var myUid = (info && info.uid) || uid();
+    var code = (info && info.code) || '';
+    var link = location.origin + location.pathname + '?ref=' + encodeURIComponent(myUid || '');
+    var p = popup('<div style="padding:14px 14px 16px;text-align:center">'
+      + '<div style="font-size:16px;font-weight:800;color:#2b3a4f;margin-bottom:10px">🖼️ 分享图（可直接发微信/小红书）</div>'
+      + '<div id="rf-poster-wrap" style="font-size:13px;color:#9aa;padding:30px 0">生成中…</div>'
+      + '<div id="rf-poster-btns"></div>'
+      + '</div>', 440);
+
+    loadQR().then(function () {
+      var q = qrOf(link);
+      var cv = buildPoster({
+        qr: q,
+        code: code,
+        rows: info && info.rows,
+        footer: (info && info.footer) || ''   /* 空串交给 buildPoster 用默认文案（含搜索关键词） */
+      });
+      var wrap = p.box.querySelector('#rf-poster-wrap');
+      var img = new Image();
+      img.src = cv.toDataURL('image/png');
+      img.style.cssText = 'width:100%;border-radius:12px;display:block;box-shadow:0 6px 20px rgba(0,0,0,.10)';
+      wrap.innerHTML = '';
+      wrap.appendChild(img);
+      var btns = p.box.querySelector('#rf-poster-btns');
+      btns.innerHTML = btnRow();
+      btns.querySelector('#rf-dl').onclick = function () { saveCanvas(cv, '萌星宝宝-邀请海报.png'); };
+      btns.querySelector('#rf-cl').onclick = p.close;
+    }).catch(function (e) {
+      var wrap = p.box.querySelector('#rf-poster-wrap');
+      wrap.innerHTML = '<div style="color:#c0392b;font-size:13px;line-height:1.8;padding:14px;text-align:left">❌ ' + esc(e && e.message || e) + '</div>';
+      var btns = p.box.querySelector('#rf-poster-btns');
+      btns.innerHTML = '<button type="button" id="rf-cl2" style="width:100%;padding:12px;border:1px solid #dbe4f3;border-radius:12px;background:#fff;color:#3b4a63;font-size:14px;cursor:pointer">关闭</button>';
+      btns.querySelector('#rf-cl2').onclick = p.close;
+    });
+    return p;
+  }
+
+  /* 只显示二维码（给「让对方扫码注册」场景） */
+  function showQR(info) {
+    var myUid = (info && info.uid) || uid();
+    var link = location.origin + location.pathname + '?ref=' + encodeURIComponent(myUid || '');
+    var p = popup('<div style="padding:18px 16px 16px;text-align:center">'
+      + '<div style="font-size:16px;font-weight:800;color:#2b3a4f;margin-bottom:4px">🔳 我的邀请二维码</div>'
+      + '<div style="font-size:12.5px;color:#7a879c;margin-bottom:14px">好友扫码注册，自动绑定你的邀请关系</div>'
+      + '<div id="rf-qr-wrap" style="font-size:13px;color:#9aa;padding:30px 0">生成中…</div>'
+      + '<div style="font-size:11.5px;color:#9aa;line-height:1.7;margin-top:10px;word-break:break-all">' + esc(link) + '</div>'
+      + '<div id="rf-qr-btns"></div>'
+      + '</div>', 380);
+
+    loadQR().then(function () {
+      var q = qrOf(link);
+      var size = 480;
+      var cv = document.createElement('canvas');
+      cv.width = size; cv.height = size;
+      drawQR(cv.getContext('2d'), q, 0, 0, size);
+      var wrap = p.box.querySelector('#rf-qr-wrap');
+      var img = new Image();
+      img.src = cv.toDataURL('image/png');
+      img.style.cssText = 'width:100%;max-width:300px;border-radius:12px;display:block;margin:0 auto';
+      wrap.innerHTML = '';
+      wrap.appendChild(img);
+      var btns = p.box.querySelector('#rf-qr-btns');
+      btns.innerHTML = btnRow();
+      btns.querySelector('#rf-dl').onclick = function () { saveCanvas(cv, '萌星宝宝-邀请二维码.png'); };
+      btns.querySelector('#rf-cl').onclick = p.close;
+    }).catch(function (e) {
+      p.box.querySelector('#rf-qr-wrap').innerHTML = '<div style="color:#c0392b;font-size:13px;line-height:1.8;padding:14px;text-align:left">❌ ' + esc(e && e.message || e) + '</div>';
+    });
+    return p;
   }
 
   /* 首次加载抓 ref；登录态就绪后自动绑定一次 */
@@ -27868,6 +28180,8 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     render: render,
     autoBind: autoBind,
     bindWith: bindWith,
+    showPoster: showPoster,
+    showQR: showQR,
     captureRef: captureRef,
     pendingRef: pendingRef,
     clearPendingRef: clearPendingRef
