@@ -23961,6 +23961,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       '<button type="button" class="mx-tab" data-ptab="tasks">🗂️ ' + (_tabL.tasks || '学习任务·套组') + '</button>' +
       '<button type="button" class="mx-tab" data-ptab="listen">🎧 熏听工坊</button>' +
       '<button type="button" class="mx-tab" data-ptab="import">📥 导入中心</button>' +
+      '<button type="button" class="mx-tab" data-ptab="gift">🎁 邀请有礼</button>' +
       '<button type="button" class="mx-tab" data-ptab="resources">📚 文件资源</button>' +
       '</div>';
     s.innerHTML = _tabBar + '<div id="mx-parent-home">' + h + '</div>' + '<div id="mx-parent-tab-body" style="display:none"></div>';
@@ -24136,6 +24137,12 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
             try { window.MX_LS_STUDIO.render(bodyEl, { scope: 'parent' }); }
             catch (eLS) { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#c0392b">❌ 熏听工坊加载失败：' + (eLS && eLS.message || eLS) + '</div>'; }
           } else { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#9aa">熏听工坊模块未加载，请刷新页面重试</div>'; }
+        }
+        else if (tab === 'gift') { /* [REFERRAL1210] 邀请有礼：邀请返 VIP */
+          if (window.MX_REFERRAL && window.MX_REFERRAL.render) {
+            try { window.MX_REFERRAL.render(bodyEl); }
+            catch (eRF) { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#c0392b">❌ 邀请页加载失败：' + (eRF && eRF.message || eRF) + '</div>'; }
+          } else { bodyEl.innerHTML = '<div class="mx-empty" style="padding:22px;text-align:center;color:#9aa">邀请模块未加载，请刷新页面重试</div>'; }
         }
         else if (tab === 'import') { /* [IMPORT1210] 导入中心：口算题库/时间题库/拼读词表 统一入口 */
           if (window.MX_IMPORT_CENTER && window.MX_IMPORT_CENTER.render) {
@@ -27577,6 +27584,297 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     }, 650);
   });
 
+  /* [REFERRAL1210] 家长工作台「🎁 邀请有礼」：邀请返 VIP
+   规则：好友注册并购买买断版 → 你 +30 天 VIP，好友 +7 天体验。
+   通路：① 分享链接带 ?ref=<uid>，好友注册自动绑定；② 你直接输入好友账号认领。
+   实现要点：
+     - 奖励由云函数 referral 写一张虚拟卡进 card_activation（带 ownerUid），
+       checkCard 自动识别 → VIP 立刻生效、到期自动回落，主判定零改动。
+     - 所有校验在服务端做（买断判定/重复认领/同设备互斥），前端只展示。
+     - 失败一律透传服务端 msg（红线 5：禁吞错）。 */
+(function () {
+  'use strict';
+  var K_REF = 'mx_ref_pending';
+
+  function toast(m) { try { if (window.showToast) window.showToast(m); else console.log(m); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function token() { try { return localStorage.getItem('mx_token') || ''; } catch (e) { return ''; } }
+  /* uid：优先用全局值；刷新后 __mx_uid__ 可能还没回填，就直接解 JWT 取 uid（只解析不验签，服务端仍会验签） */
+  function uid() {
+    if (window.__mx_uid__) return window.__mx_uid__;
+    try {
+      var t = token(); if (!t) return '';
+      var p = t.split('.')[1]; if (!p) return '';
+      var s = p.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      var o = JSON.parse(decodeURIComponent(escape(atob(s))));
+      return (o && o.uid) || '';
+    } catch (e) { return ''; }
+  }
+  /* [REFGW1210] 云函数调用走 HTTP 网关（本项目全部走网关，Web SDK 未加载） */
+  var GW = 'https://my-kb-d9grepb0u2ac94dc7-1253756551.ap-shanghai.app.tcloudbase.com';
+  function call(data) {
+    var d = Object.assign({ token: token() }, data || {});
+    return fetch(GW + '/referral', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(d)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      return j || { ok: false, msg: '云端无响应' };
+    }).catch(function (e) {
+      return { ok: false, msg: '云端调用失败：' + (e && e.message || e) };
+    });
+  }
+
+  /* 抓 URL 里的 ref（好友点分享链接进来） */
+  function captureRef() {
+    try {
+      var q = (location.search || '').replace(/^\?/, '');
+      if (!q) return '';
+      var m = q.match(/(?:^|&)ref=([^&]+)/);
+      if (!m) return '';
+      var v = decodeURIComponent(m[1]);
+      if (v && v.length >= 8) { localStorage.setItem(K_REF, v); return v; }
+    } catch (e) {}
+    return '';
+  }
+
+  function pendingRef() { try { return localStorage.getItem(K_REF) || ''; } catch (e) { return ''; } }
+  function clearPendingRef() { try { localStorage.removeItem(K_REF); } catch (e) {} }
+
+  /* 登录后自动绑定：好友从分享链接进来注册，注册完自动生效，不用他再操作 */
+  function autoBind() {
+    var ref = pendingRef();
+    if (!ref || !token() || !uid()) return Promise.resolve(null);
+    return call({ action: 'bind', ref: ref }).then(function (r) {
+      if (r && r.ok) { clearPendingRef(); toast('🎁 ' + (r.msg || '已绑定邀请人')); }
+      else if (r && /已绑定|不能重复/.test(r.msg || '')) { clearPendingRef(); }
+      return r;
+    }).catch(function () { return null; });
+  }
+
+  /* [REFBIND1210] 手动绑定：注册页里填了邀请人账号，注册成功后立即绑定 */
+  function bindWith(ref) {
+    var s = String(ref || '').trim();
+    if (!s) return Promise.resolve(null);
+    if (!token() || !uid()) return Promise.resolve({ ok: false, msg: '未登录，无法绑定邀请人' });
+    return call({ action: 'bind', ref: s }).then(function (r) {
+      if (r && r.ok) { clearPendingRef(); toast('🎁 ' + (r.msg || '已绑定邀请人')); }
+      return r;
+    }).catch(function (e) {
+      return { ok: false, msg: '绑定失败：' + (e && e.message || e) };
+    });
+  }
+
+  function fmtDate(ms) {
+    if (!ms) return '—';
+    try {
+      var d = new Date(Number(ms));
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    } catch (e) { return '—'; }
+  }
+  function daysLeft(endAt, now) {
+    if (!endAt) return null;
+    var n = Math.ceil((Number(endAt) - Number(now || Date.now())) / 86400000);
+    return n > 0 ? n : 0;
+  }
+
+  function injectCss() {
+    if (document.getElementById('mx-rf-css')) return;
+    var st = document.createElement('style');
+    st.id = 'mx-rf-css';
+    st.textContent = '.rf-btn{border:1px solid #dbe4f3;background:#fff;color:#3b4a63;border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer}'
+      + '.rf-btn:hover{border-color:#2f6df6;color:#2f6df6}.rf-btn:disabled{opacity:.55;cursor:not-allowed}';
+    document.head.appendChild(st);
+  }
+
+  function render(host) {
+    if (!host) return;
+    injectCss();
+    host.innerHTML = '<div class="mx-empty" style="padding:26px;text-align:center;color:#9aa">加载中…</div>';
+    call({ action: 'config' }).then(function (cfgR) {
+      if (!cfgR || !cfgR.ok) {
+        host.innerHTML = '<div class="mx-card" style="padding:18px"><div style="color:#c0392b;font-size:13.5px;line-height:1.8">❌ 加载失败：' + esc(cfgR && cfgR.msg || '未知错误') + '</div></div>';
+        return;
+      }
+      if (!token() || !uid()) { paintLogin(host, cfgR); return; }
+      call({ action: 'mine' }).then(function (mineR) {
+        if (!mineR || !mineR.ok) { paintLogin(host, cfgR, mineR && mineR.msg); return; }
+        paintMain(host, cfgR, mineR);
+      });
+    });
+  }
+
+  function paintLogin(host, cfg, why) {
+    var c = cfg.cfg || {};
+    host.innerHTML = ''
+      + '<div class="mx-card" style="padding:18px 18px 20px">'
+      + '<div style="font-size:17px;font-weight:800;color:#2b3a4f;margin-bottom:6px">🎁 ' + esc(c.title || '邀请好友，各得 VIP') + '</div>'
+      + '<div style="font-size:13px;color:#5b6b80;line-height:1.9">'
+      + '邀请好友注册并购买买断版，<b>你得 ' + (c.rewardInviterDays || 30) + ' 天 VIP</b>，好友得 ' + (c.rewardInviteeDays || 7) + ' 天体验。'
+      + '</div>'
+      + '<div style="margin-top:14px;padding:12px;background:#fffbf0;border:1px solid #f0dfae;border-radius:10px;font-size:12.8px;color:#8a6d00;line-height:1.9">'
+      + '⚠️ 奖励要发到你的账号上，所以<b>必须先注册/登录账号</b>才能参与。'
+      + (why ? '<br>（' + esc(why) + '）' : '')
+      + '</div>'
+      + '<div style="margin-top:14px"><button type="button" id="rf-go-login" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(90deg,#2f6df6,#5b8dff);color:#fff;font-size:15px;font-weight:700;cursor:pointer">去注册 / 登录账号</button></div>'
+      + '</div>';
+    var b = host.querySelector('#rf-go-login');
+    if (b) b.onclick = function () {
+      if (window.navigateTo) window.navigateTo('page-account');
+    };
+  }
+
+  function paintMain(host, cfgR, mineR) {
+    var c = cfgR.cfg || {};
+    var left = daysLeft(c.endAt, cfgR.now);
+    var link = location.origin + location.pathname + '?ref=' + encodeURIComponent(mineR.myUid || '');
+    var vip = mineR.vip || {};
+    var vipText = vip.forever ? '永久有效（买断版）' : (vip.expire_at ? fmtDate(vip.expire_at) : '未开通');
+
+    var rows = (mineR.list || []).map(function (d) {
+      var st = d.status === 'effective'
+        ? '<span style="color:#1a9b5c;font-weight:700">已生效</span>'
+        : '<span style="color:#b3671f;font-weight:700">待生效</span>';
+      var note = d.status === 'effective' ? ('+' + (d.days || 0) + ' 天') : '等他买断版';
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #f1f5fb;font-size:13px">'
+        + '<span style="color:#3b4a63">' + esc(d.account || '（未显示）') + '</span>'
+        + '<span style="display:flex;gap:12px;align-items:center">' + st
+        + '<span style="color:#8a93a6;font-size:12px">' + esc(note) + '</span>'
+        + '<span style="color:#9aa;font-size:11.5px">' + (d.createdAt ? fmtDate(d.createdAt) : '') + '</span></span>'
+        + '</div>';
+    }).join('');
+
+    host.innerHTML = ''
+      + '<div class="mx-card" style="padding:18px 18px 20px">'
+      + '<div style="font-size:17px;font-weight:800;color:#2b3a4f;margin-bottom:4px">🎁 ' + esc(c.title || '邀请好友，各得 VIP') + '</div>'
+      + '<div style="font-size:12.5px;color:#7a879c;line-height:1.9;margin-bottom:12px">'
+      + (c.active ? (left === null ? '活动进行中' : (left > 0 ? '活动剩余 <b style="color:#e8892b">' + left + '</b> 天' : '活动已结束')) : '活动未开启')
+      + ' · 你已邀请 <b style="color:#2f6df6">' + (mineR.effective || 0) + '</b> 人，共获得 <b style="color:#1a9b5c">' + (mineR.rewardDays || 0) + '</b> 天 VIP'
+      + '</div>'
+
+      + '<div style="background:#f7f9fd;border:1px solid #e8eef8;border-radius:12px;padding:12px 14px;margin-bottom:12px">'
+      + '<div style="font-size:12.5px;color:#5b6b80;margin-bottom:6px">我的邀请码</div>'
+      + '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+      + '<code style="font-size:16px;font-weight:800;letter-spacing:1px;color:#2f6df6">' + esc(mineR.myCode || '') + '</code>'
+      + '<button type="button" class="rf-btn" id="rf-copy-code">复制邀请码</button>'
+      + '<button type="button" class="rf-btn" id="rf-copy-link">复制邀请链接</button>'
+      + '</div>'
+      + '<div style="font-size:11.5px;color:#9aa;margin-top:8px;word-break:break-all">' + esc(link) + '</div>'
+      + '</div>'
+
+      + '<div style="font-size:13px;font-weight:700;color:#2b3a4f;margin:16px 0 6px">方式一 · 把链接发给好友</div>'
+      + '<div style="font-size:12.5px;color:#5b6b80;line-height:1.9">好友点链接进来注册，系统自动绑定，不用他填任何东西。他买断后你自动得 ' + (c.rewardInviterDays || 30) + ' 天。</div>'
+
+      + '<div style="font-size:13px;font-weight:700;color:#2b3a4f;margin:16px 0 6px">方式二 · 好友已经买断了？直接认领</div>'
+      + '<div style="font-size:12.5px;color:#5b6b80;line-height:1.9;margin-bottom:8px">输入好友注册时用的<b>邮箱或用户名</b>，点认领即可。</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      + '<input id="rf-target" type="text" placeholder="好友的账号（邮箱/用户名）" style="flex:1;min-width:180px;padding:11px 12px;border:1px solid #dde5f2;border-radius:10px;font-size:13.5px">'
+      + '<button type="button" id="rf-claim" style="padding:11px 20px;border:none;border-radius:10px;background:#2f6df6;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer">立即认领</button>'
+      + '</div>'
+      + '<div id="rf-msg" style="font-size:12.8px;line-height:1.8;margin-top:8px"></div>'
+
+      + '<div style="font-size:13px;font-weight:700;color:#2b3a4f;margin:18px 0 4px">我邀请的人</div>'
+      + (rows || '<div style="font-size:12.5px;color:#9aa;padding:8px 0">还没有邀请记录</div>')
+
+      + '<div style="margin-top:14px;padding:12px;background:#eefaf3;border:1px solid #a8dfc4;border-radius:10px;font-size:12.8px;color:#1a6b47;line-height:1.9">'
+      + '你的 VIP 到期：<b>' + esc(vipText) + '</b><br>'
+      + '<span style="color:#3d8b68">到期后自动恢复本地版，再邀请新好友可继续往后叠加。</span>'
+      + '</div>'
+
+      + '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'
+      + '<button type="button" class="rf-btn" id="rf-refresh">🔄 刷新状态（看好友是否已买断）</button>'
+      + '</div>'
+      + '<div style="font-size:11.5px;color:#9aa;line-height:1.8;margin-top:12px">'
+      + '说明：邀请关系一旦生效不可更改；同一台设备不能互相邀请；奖励只发到账号，不支持转赠。'
+      + '</div>'
+      + '</div>';
+
+    var msgEl = host.querySelector('#rf-msg');
+    function say(t, cls) {
+      if (!msgEl) return;
+      msgEl.style.color = cls === 'ok' ? '#1a9b5c' : (cls === 'err' ? '#c0392b' : '#b3671f');
+      msgEl.textContent = t || '';
+    }
+
+    function copy(text, label) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast('已复制' + label); }, function () { fallback(); });
+        } else fallback();
+      } catch (e) { fallback(); }
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          toast('已复制' + label);
+        } catch (e2) { toast('复制失败，请长按手动复制'); }
+      }
+    }
+
+    var bc = host.querySelector('#rf-copy-code');
+    if (bc) bc.onclick = function () { copy(mineR.myCode || '', '邀请码'); };
+    var bl = host.querySelector('#rf-copy-link');
+    if (bl) bl.onclick = function () { copy(link, '邀请链接'); };
+
+    var claimBtn = host.querySelector('#rf-claim');
+    if (claimBtn) claimBtn.onclick = function () {
+      var t = (host.querySelector('#rf-target').value || '').trim();
+      if (!t) { say('先输入好友的账号', 'err'); return; }
+      claimBtn.disabled = true; claimBtn.textContent = '认领中…';
+      say('正在校验好友是否已购买买断版…', '');
+      call({ action: 'claim', target: t }).then(function (r) {
+        claimBtn.disabled = false; claimBtn.textContent = '立即认领';
+        if (r && r.ok) {
+          say('✅ ' + (r.msg || '认领成功'), 'ok');
+          toast('🎉 ' + (r.msg || '认领成功'));
+          setTimeout(function () { render(host); }, 900);
+        } else {
+          say('❌ ' + (r && r.msg || '认领失败'), 'err');
+        }
+      });
+    };
+
+    var rf = host.querySelector('#rf-refresh');
+    if (rf) rf.onclick = function () {
+      rf.disabled = true; rf.textContent = '刷新中…';
+      call({ action: 'settle' }).then(function (r) {
+        rf.disabled = false; rf.textContent = '🔄 刷新状态（看好友是否已买断）';
+        if (r && r.ok) { toast(r.msg || '已刷新'); render(host); }
+        else toast((r && r.msg) || '刷新失败');
+      });
+    };
+  }
+
+  /* 首次加载抓 ref；登录态就绪后自动绑定一次 */
+  function boot() {
+    captureRef();
+    var tries = 0;
+    function tick() {
+      tries++;
+      if (token() && uid()) { autoBind(); return; }
+      if (tries < 20) setTimeout(tick, 700);
+    }
+    setTimeout(tick, 1200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.MX_REFERRAL = {
+    render: render,
+    autoBind: autoBind,
+    bindWith: bindWith,
+    captureRef: captureRef,
+    pendingRef: pendingRef,
+    clearPendingRef: clearPendingRef
+  };
+})();
+
+
   window.MX_RESOURCE_CENTER = { render: renderResourceCenter, list: renderResList, importFolder: resImportFolder, classify: resClassify, summaryPopup: resSummaryPopup, parseCsv: resParseCsv, importCsvRows: resImportCsvRows, detectNetdisk: resDetectNetdisk, addCloudLink: resAddCloudLink, csvTypeToModule: resCsvTypeToModule, downloadCsvTemplate: resDownloadCsvTemplate, cloudUsedBytes: resCloudUsedBytes, isVip: resIsVip, modRes: renderModuleRes, modResMap: PAGE_RES_MAP, playQueue: modResPlayQueue };
 
 
@@ -29327,12 +29625,15 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
      - PIN 通过、renderParent 完成挂载后，模拟点击对应 tab 按钮（学习任务·套组 / 个人日历·日程）
      - 主页 tab 传 'home' 也可，但日常表现默认使用 'tasks'（学习任务·套组） */
   window.mxOpenParentTab = function (tab) {
-    tab = (tab === 'calendar' || tab === 'tasks' || tab === 'home' || tab === 'import' || tab === 'resources' || tab === 'listen') ? tab : 'tasks';
+    tab = (tab === 'calendar' || tab === 'tasks' || tab === 'home' || tab === 'import' || tab === 'resources' || tab === 'listen' || tab === 'gift') ? tab : 'tasks';
     window.__pendingParentTab = tab;
+    var _ptTries = 0;
     function _tryClick() {
       var sec = document.getElementById('page-parent');
       var btn = sec && sec.querySelector('#mx-parent-tabs [data-ptab="' + tab + '"]');
       if (btn) { btn.click(); window.__pendingParentTab = null; return; }
+      /* [PTAB1210] 最多等约 4 秒；家长密码没通过时页签不会渲染，不能让轮询永久跑下去 */
+      if (++_ptTries > 50) { window.__pendingParentTab = null; return; }
       setTimeout(_tryClick, 80);
     }
     if (window.navigateTo) window.navigateTo('page-parent'); else { location.hash = '#parent'; }
@@ -30912,6 +31213,10 @@ function downloadResourceFromCloud(resId) {
       '</div>' +
       '<input id="mx-vr-email" maxlength="60" placeholder="邮箱 或 用户名（用作登录账号）" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:15px;border:2px solid #e7d9a8;border-radius:12px;outline:none;margin-bottom:12px"/>' +
       '<input id="mx-vr-pass" type="password" maxlength="32" placeholder="密码（至少6位）" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:15px;border:2px solid #e7d9a8;border-radius:12px;outline:none;margin-bottom:10px"/>' +
+      '<div id="mx-vr-refwrap" style="margin-bottom:10px">' +
+        '<input id="mx-vr-ref" maxlength="60" placeholder="邀请人账号（选填 · 好友分享给你才填）" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:15px;border:2px dashed #e7d9a8;border-radius:12px;outline:none"/>' +
+        '<div style="font-size:11.5px;color:#a08a4a;margin-top:5px;line-height:1.6">填了立即领取体验 VIP，邀请人也有奖励</div>' +
+      '</div>' +
       '<div id="mx-vr-msg" style="font-size:12.5px;color:#c62828;min-height:18px;margin-bottom:6px"></div>' +
       '<button id="mx-vr-go" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(90deg,#ffd45e,#f0a500);color:#5a3d00;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px">注册并开启云同步</button>' +
       '<button id="mx-vr-skip" style="width:100%;padding:10px;border:none;background:transparent;color:#9aa9bd;font-size:13px;cursor:pointer">暂不注册（仅本机使用，不同步）</button>'
@@ -30929,11 +31234,13 @@ function downloadResourceFromCloud(resId) {
         b.style.border = on ? 'none' : '1px solid #e7d9a8';
       });
       goBtn.textContent = (t === 'reg' ? '注册并开启云同步' : '登录并开启云同步');
+      try { var rw = m.querySelector('#mx-vr-refwrap'); if (rw) rw.style.display = (t === 'reg' ? '' : 'none'); } catch (eR) {}
     }
     tabs.forEach(function (b) { b.onclick = function () { setTab(b.getAttribute('data-tab')); }; });
     function go() {
       var raw = (m.querySelector('#mx-vr-email').value || '').trim();
       var pass = m.querySelector('#mx-vr-pass').value || '';
+      var refAcc = ''; try { refAcc = (m.querySelector('#mx-vr-ref').value || '').trim(); } catch (eRf) {}
       msg.textContent = '';
       if (!raw) { msg.textContent = '请输入邮箱或用户名'; return; }
       if (pass.length < 6) { msg.textContent = '密码至少6位'; return; }
@@ -30948,7 +31255,17 @@ function downloadResourceFromCloud(resId) {
         /* 【VIP 生效】VIP 卡密设备注册/登录成功 → 置有效 VIP（isVip() 读 mengxing_vip），
            否则账号中心/游戏解锁依赖的有效 VIP 永远为 false，注册后仍被锁 */
         try { if (lsGet(STORAGE.vip) === '1' && window.setVip) window.setVip(true); } catch (e) {}
-        return bindCardToUser(code, id).then(function () { return pullCloud(); });
+        return bindCardToUser(code, id).then(function () { return pullCloud(); }).then(function () {
+          /* 填了邀请人就顺手绑上；失败不阻断注册主流程，但要把 msg 告知（红线 5） */
+          if (!refAcc) return null;
+          try {
+            if (!window.MX_REFERRAL || !window.MX_REFERRAL.bindWith) return null;
+            return window.MX_REFERRAL.bindWith(refAcc).then(function (r) {
+              if (r && r.ok) { try { if (window.showToast) window.showToast('🎁 ' + (r.msg || '已绑定邀请人')); } catch (e) {} }
+              else if (r && r.msg) { try { if (window.showToast) window.showToast('邀请人未绑定：' + r.msg); } catch (e) {} }
+            });
+          } catch (e) { return null; }
+        });
       }
       p.then(function (j) {
         /* 后端已校验密码并签发 token，返回 { ok:true, uid, token }；
@@ -31005,6 +31322,10 @@ function downloadResourceFromCloud(resId) {
       '</div>' +
       '<input id="mx-nr-email" maxlength="60" placeholder="邮箱 或 用户名（用作登录账号）" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:15px;border:2px solid #d5e3f7;border-radius:12px;outline:none;margin-bottom:12px"/>' +
       '<input id="mx-nr-pass" type="password" maxlength="32" placeholder="密码（至少6位）" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:15px;border:2px solid #d5e3f7;border-radius:12px;outline:none;margin-bottom:10px"/>' +
+      '<div id="mx-nr-refwrap" style="margin-bottom:10px">' +
+        '<input id="mx-nr-ref" maxlength="60" placeholder="邀请人账号（选填 · 好友分享给你才填）" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:15px;border:2px dashed #d5e3f7;border-radius:12px;outline:none"/>' +
+        '<div style="font-size:11.5px;color:#7a90ad;margin-top:5px;line-height:1.6">填了立即领取体验 VIP，邀请人也有奖励</div>' +
+      '</div>' +
       '<div id="mx-nr-msg" style="font-size:12.5px;color:#c62828;min-height:18px;margin-bottom:6px"></div>' +
       '<button id="mx-nr-go" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(90deg,#4facfe,#3f7ef5);color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px">注册普通账号</button>' +
       '<button id="mx-nr-skip" style="width:100%;padding:10px;border:none;background:transparent;color:#9aa9bd;font-size:13px;cursor:pointer">暂不注册（仅本机）</button>'
@@ -31022,6 +31343,7 @@ function downloadResourceFromCloud(resId) {
         b.style.border = on ? 'none' : '1px solid #d5e3f7';
       });
       goBtn.textContent = (t === 'reg' ? '注册普通账号' : '登录普通账号');
+      try { var rw = m.querySelector('#mx-nr-refwrap'); if (rw) rw.style.display = (t === 'reg' ? '' : 'none'); } catch (eR) {}
     }
     tabs.forEach(function (b) { b.onclick = function () { setTab(b.getAttribute('data-tab')); }; });
     function finish(j) {
@@ -31029,12 +31351,21 @@ function downloadResourceFromCloud(resId) {
       /* 优先用服务端回传 token；邮箱验证分支可能不带 token，仅落 uid/账号（升级VIP时再登录刷新） */
       if (j.token) { try { localStorage.setItem('mx_token', j.token); localStorage.setItem('mx_user', j.account || raw); } catch (e) {} }
       else { try { localStorage.setItem('mx_user', raw); } catch (e) {} }
-      return Promise.resolve();
+      /* 普通账号也能参与邀请（奖励按账号发，不依赖 VIP） */
+      if (!refAcc) return Promise.resolve();
+      try {
+        if (!window.MX_REFERRAL || !window.MX_REFERRAL.bindWith) return Promise.resolve();
+        return window.MX_REFERRAL.bindWith(refAcc).then(function (r) {
+          if (r && r.ok) { try { if (window.showToast) window.showToast('🎁 ' + (r.msg || '已绑定邀请人')); } catch (e) {} }
+          else if (r && r.msg) { try { if (window.showToast) window.showToast('邀请人未绑定：' + r.msg); } catch (e) {} }
+        });
+      } catch (e) { return Promise.resolve(); }
     }
     var raw = '';
     function go() {
       raw = (m.querySelector('#mx-nr-email').value || '').trim();
-      var pass = m.querySelector('#mx-nr-pass').value || '';
+      var pass = (m.querySelector('#mx-nr-pass').value || '');
+      var refAcc = ''; try { refAcc = (m.querySelector('#mx-nr-ref').value || '').trim(); } catch (eRf) {}
       msg.textContent = '';
       if (!raw) { msg.textContent = '请输入邮箱或用户名'; return; }
       if (pass.length < 6) { msg.textContent = '密码至少6位'; return; }
