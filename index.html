@@ -26159,46 +26159,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     else if (page === 'page-maththink') setTimeout(renderSenseMain, 60);
     else if (page === 'page-clock') setTimeout(renderClockMain, 60);
     else if (page === 'page-sudoku') setTimeout(renderSudokuMain, 60);
-    else if (page === 'page-settings') setTimeout(ensureVipBoost, 240);
   });
-
-  /* 家长/调试入口：一键开通最高权限(VIP) + 赠送 200 积分
-     仅测试部署（__MX_DEBUG=true，本地 index.html / CloudStudio 沙箱）显示；
-     正式 Netlify 版（__MX_DEBUG=false）不加此调试入口，避免运营期被滥用。 */
-  function ensureVipBoost() {
-    if (window.__MX_DEBUG !== true) return;
-    var page = document.getElementById('page-settings');
-    if (!page) return;
-    var old = page.querySelector('.mx-vip-boost'); if (old) old.remove();
-    var panel = document.createElement('div');
-    panel.className = 'dash-block mx-vip-boost';
-    panel.innerHTML =
-      '<div class="dash-block-title">💎 家长 / 调试：一键开通最高权限 + 200 积分</div>' +
-      '<p style="font-size:13px;color:#8a6d3b;margin:6px 0;">点击后当前孩子获得 <b>VIP 最高权限</b> 并赠送 <b>200 积分</b>，用于体验 VIP 专属功能（数据备份/恢复等）。</p>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">' +
-        '<button type="button" class="btn" id="mx-vip-do" style="background:#f57c00;color:#fff;border:none;">💎 开通VIP最高权限 + 200分</button>' +
-        '<button type="button" class="btn" id="mx-vip-reset" style="background:#ef5350;color:#fff;border:none;">↺ 当前孩子积分归零</button>' +
-      '</div>';
-    page.appendChild(panel);
-    page.querySelector('#mx-vip-do').onclick = function () {
-      try { if (window.setVip) window.setVip(true); } catch (e) {}
-      (DB.getActiveChildId ? DB.getActiveChildId() : Promise.resolve('default')).then(function (cid) {
-        return DB.addPoints(cid || 'default', 200, '家长一键赠送');
-      }).then(function () {
-        if (window.__refreshCoinBanner) window.__refreshCoinBanner();
-        if (window.showToast) window.showToast('💎 已开通最高权限，并赠送 200 积分！');
-        try { var b = document.getElementById('backup-vip-badge'); if (b) { b.textContent = 'VIP会员'; b.classList.add('vip-active'); } } catch (e) {}
-        try { var h = document.getElementById('backup-vip-hint'); if (h) h.style.display = 'none'; } catch (e) {}
-      });
-    };
-    page.querySelector('#mx-vip-reset').onclick = function () {
-      (DB.getActiveChildId ? DB.getActiveChildId() : Promise.resolve('default')).then(function (cid) {
-        try { DB.put('points', { id: (cid || 'default'), total: 0, history: [], updatedAt: Date.now() }); } catch (e) {}
-        if (window.__refreshCoinBanner) window.__refreshCoinBanner();
-        if (window.showToast) window.showToast('当前孩子积分已归零');
-      });
-    };
-  }
 })();
 </script>
 
