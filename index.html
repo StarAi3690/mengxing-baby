@@ -1283,8 +1283,9 @@ html, body {
   display: flex; align-items: center; justify-content: center;
   backdrop-filter: blur(3px);
 }
+/* [GESTSWIPE1211] 手机端放大：弹窗加宽、格子随屏宽、圆点 46px（APP 手势标准触感），touch-action 禁滑动带滚屏 */
 .mx-lock {
-  width: 300px; max-width: 92vw;
+  width: 320px; max-width: 94vw;
   background: #fff; border-radius: 18px; padding: 22px 20px 18px;
   box-shadow: 0 18px 50px rgba(0,0,0,0.3);
   text-align: center;
@@ -1295,12 +1296,12 @@ html, body {
 .mx-lock-sub { font-size: 12.5px; color: #8a93a6; margin: 6px 0 14px; }
 .mx-gesture {
   position: relative;
-  width: 180px; height: 180px; margin: 0 auto 10px;
+  width: min(72vw, 272px); height: min(72vw, 272px); margin: 0 auto 10px;
   display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-  gap: 14px;
+  gap: 16px; touch-action: none; -webkit-user-select: none; user-select: none;
 }
 .mx-g-dot {
-  width: 34px; height: 34px; border-radius: 50%;
+  width: 46px; height: 46px; border-radius: 50%;
   background: #eef1f6; border: 2px solid #c7cedb; margin: auto;
   transition: all .12s ease;
 }
@@ -5437,6 +5438,11 @@ html, body {
 .sp-secs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#37474f}
 
 .content-section-title.sm{margin-top:18px;font-size:18px}
+/* [MOBILE1211] 窄屏节标题：主标题不再被拆行（如「认识时/间」），副标题整体另起一行 */
+@media (max-width:600px){
+  .content-section-title{flex-wrap:wrap}
+  .content-section-title .sub{flex-basis:100%;white-space:normal}
+}
 .sp-lib{display:flex;flex-direction:column;gap:14px}
 .sp-lib-group{background:#fafafa;border-radius:14px;padding:12px}
 .sp-lib-h{font-size:15px;font-weight:800;margin-bottom:8px}
@@ -11286,6 +11292,27 @@ window.DB = {
         };
         g.appendChild(dot);
       }
+      /* [GESTSWIPE1211] 手机端支持滑动连画（原来只绑 onclick，手机上「划」不动） */
+      bindSwipe(g);
+    }
+    /* [GESTSWIPE1211] 滑动连画：Pointer 事件（鼠标/触摸通用）+ elementFromPoint 命中圆点 */
+    function bindSwipe(g) {
+      if (!g || g.dataset.swipeBound === '1') return;
+      g.dataset.swipeBound = '1';
+      var down = false;
+      var hit = function (x, y) {
+        var el = document.elementFromPoint(x, y);
+        while (el && el !== g && !(el.classList && el.classList.contains('mx-g-dot'))) el = el.parentElement;
+        if (!el || !el.classList || !el.classList.contains('mx-g-dot')) return;
+        var idx = parseInt(el.dataset.i, 10);
+        if (isNaN(idx) || seq.indexOf(idx) >= 0) return;
+        seq.push(idx); el.classList.add('on'); drawLines();
+      };
+      g.addEventListener('pointerdown', function (e) { down = true; hit(e.clientX, e.clientY); });
+      g.addEventListener('pointermove', function (e) { if (down) hit(e.clientX, e.clientY); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+        g.addEventListener(ev, function () { down = false; });
+      });
     }
     function drawLines() {
       if (!g) return;
@@ -11495,6 +11522,24 @@ window.DB = {
               d.onclick = function () { if (seq.indexOf(idx) >= 0) return; seq.push(idx); d.classList.add('on'); };
               g.appendChild(d);
             })(i);
+          }
+          /* [GESTSWIPE1211] 滑动连画（与家长锁同款交互） */
+          if (g.dataset.swipeBound !== '1') {
+            g.dataset.swipeBound = '1';
+            var down = false;
+            var hit = function (x, y) {
+              var el = document.elementFromPoint(x, y);
+              while (el && el !== g && !(el.classList && el.classList.contains('mx-g-dot'))) el = el.parentElement;
+              if (!el || !el.classList || !el.classList.contains('mx-g-dot')) return;
+              var idx2 = parseInt(el.dataset.i, 10);
+              if (isNaN(idx2) || seq.indexOf(idx2) >= 0) return;
+              seq.push(idx2); el.classList.add('on');
+            };
+            g.addEventListener('pointerdown', function (e) { down = true; hit(e.clientX, e.clientY); });
+            g.addEventListener('pointermove', function (e) { if (down) hit(e.clientX, e.clientY); });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+              g.addEventListener(ev, function () { down = false; });
+            });
           }
         }
         var conf = overlay.querySelector('#mx-lock-confirm');
@@ -19795,7 +19840,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
      用户版(_public_deploy / Netlify)由构建脚本改为 false 并堵万能码，正式上线彻底关闭（?debug=1 入口已移除）。
      注意：仅显示测试控件，不自动激活 VIP，VIP 仍需真实注册或云端核销。 */
   function isDebug() { try { return window.__MX_DEBUG === true; } catch (e) { return false; } }
-  window.__MX_DEBUG = true; /* 测试部署版默认开启测试态；用户版构建脚本会改为 false */
+  window.__MX_DEBUG = false; /* [DBGFIX1211] 直改部署仓发布（未走构建脚本）→ 必须显式关测试态；构建脚本路径下仍会自动置 false */
 
   /* ============================================================
      #205 非VIP限开3模块（6选3）：VIP 全开；非VIP 仅可在本地自选 3 个免费玩。
@@ -24751,11 +24796,11 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
 
     h += '<div class="mx-card"><div class="mx-card-t">🚀 三步快速上手</div>' +
       '<div style="font-size:13.5px;line-height:2;color:#456">' +
-      '① <b>激活</b>：打开平台输入购物获取的<b>卡密</b>完成激活（体验卡1天 / 月卡30天 / 永久本地版）；<br>' +
+      '① <b>激活</b>：打开平台输入购物获取的<b>卡密</b>完成激活（VIP 卡 / 永久本地版）；<br>' +
       '② <b>建档</b>：按提示创建宝宝档案（名字+头像），家长工作台可添加多个孩子；<br>' +
       '③ <b>开学</b>：首页「今日打卡」已自动排好每天任务，点一条即开始，完成得积分。</div>' +
       '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff5f5;border:1px solid #ffd9d9;font-size:13px;line-height:1.85;color:#c62828">' +
-      '💡 <b>温馨提示</b>：平台大多数功能都支持<b>家长自行导入教材与资料</b> —— 课本、练习册、单词表、口算题、绘本音频、视频都能换成自家的，<b>不同年龄、不同教材版本的孩子都能用</b>，不用等我们更新。' +
+      '💡 <b>温馨提示</b>：平台大多数功能都支持<b>家长自行导入教材与资料</b> —— 课本、练习册、单词表、口算题、绘本音频、视频都能换成自家的，<b>不同年龄、不同教材版本的孩子都能用</b>。「智能工具 → 免费资源」会<b>不定期发放免费资源</b>；如需更多资源，可开通 VIP 后搜查下载。' +
       '</div>' +
       '<div style="font-size:12.5px;color:#789;margin-top:6px">网址：https://StarAi3690.github.io/mengxing-baby/</div></div>';
 
@@ -24814,14 +24859,14 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       '· 🎮 <b>非 VIP 游戏规则（6 选 3）</b>：每款游戏可免费试玩 1 次，用完后从 6 个里<b>选定 3 个</b>长期畅玩（家长工作台 → 游戏模块选择可改选）；<b>VIP 解锁全部 6 款</b>。</div></div>';
 
     h += '<div class="mx-card"><div class="mx-card-t">👑 本地卡 vs VIP</div>' +
-      '<table style="width:100%;border-collapse:collapse;font-size:12.5px;color:#456;margin-top:6px">' +
+      '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="min-width:430px;width:100%;border-collapse:collapse;font-size:12.5px;color:#456;margin-top:6px">' +
       '<tr style="background:#f2f8ee"><th style="padding:7px 6px;text-align:left">项目</th><th style="text-align:left">本地卡（买断）</th><th style="text-align:left">VIP</th></tr>' +
       '<tr><td style="padding:7px 6px;border-top:1px solid #eee"><b>游戏</b></td><td style="border-top:1px solid #eee"><b>只能选 3 个</b>（6 选 3）</td><td style="border-top:1px solid #eee">全部 6 款畅玩</td></tr>' +
       '<tr><td style="padding:7px 6px;border-top:1px solid #eee"><b>多孩管理</b></td><td style="border-top:1px solid #eee">最多 2 个孩子</td><td style="border-top:1px solid #eee">最多 5 个孩子</td></tr>' +
       '<tr><td style="padding:7px 6px;border-top:1px solid #eee"><b>数据保存</b></td><td style="border-top:1px solid #eee">仅本机（可手动备份导出）</td><td style="border-top:1px solid #eee"><b>多端云同步</b>，换设备登录即恢复</td></tr>' +
-      '<tr><td style="padding:7px 6px;border-top:1px solid #eee"><b>资源中心</b></td><td style="border-top:1px solid #eee">仅存本机（20MB 配额）</td><td style="border-top:1px solid #eee">云端存储 + 多端同步</td></tr>' +
+      '<tr><td style="padding:7px 6px;border-top:1px solid #eee"><b>资源中心</b></td><td style="border-top:1px solid #eee">仅存本机（无云端配额）</td><td style="border-top:1px solid #eee">资源多端同步（云端 20MB 配额 · 文件本体仍存本机）</td></tr>' +
       '<tr><td style="padding:7px 6px;border-top:1px solid #eee"><b>到期后</b></td><td style="border-top:1px solid #eee" colspan="2">正式卡（月卡 / 永久本地版）到期后<b>本地使用权永久保留</b>不锁站；<b>体验卡（本地体验版 / VIP 体验版）到期即锁站</b>，需<b>续费</b>（永久本地版 或 VIP 各版本）才能继续使用。已在其他设备买过正式卡的，可在锁页登录账号自助恢复</td></tr>' +
-      '</table>' +
+      '</table></div>' +
       '<div style="margin-top:10px;padding:11px 12px;border-radius:12px;background:linear-gradient(90deg,#fff8e6,#fffbf0);border:1px solid #f0dfae;font-size:13.5px;color:#8a6d00">⬆️ <b>升级 VIP 点此链接</b>：<a href="https://m.tb.cn/h.8rn9HPM" target="_blank" style="color:#e8890c;font-weight:700">https://m.tb.cn/h.8rn9HPM</a>（VIP 月卡 · 积分商城「萌星好物」里也有）</div>' +
       '<div style="font-size:12.5px;color:#789;margin-top:8px">卡密规则：一张卡绑定一个账号（最多 5 台设备）；VIP 到期会显示续费横幅（点 ✕ 可静默 24 小时）。</div></div>';
 
@@ -24834,7 +24879,7 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
     h += '<div class="mx-card"><div class="mx-card-t">📥 资源中心（家长专属）</div>' +
       '<div style="font-size:13px;line-height:1.9;color:#456">' +
       '家长工作台 → 📥 资源中心：上传本地音频/视频/图片/PDF，<b>自动归类</b>到古诗/识字/拼音/英语/数学/熏听等模块；<br>' +
-      '支持「熏听排期」定时播放；VIP 文件可上云多端同步（普通用户仅存本机，20MB 配额）。</div></div>';
+      '支持「熏听排期」定时播放；VIP 资源可上云多端同步（云端 20MB 配额，文件本体仍存本机），普通用户仅存本机。</div></div>';
 
     h += '<div class="mx-card"><div class="mx-card-t">👨‍👩‍👧 家长工作台</div>' +
       '<div style="font-size:13px;line-height:1.9;color:#456">' +
@@ -24890,14 +24935,10 @@ window.getDailySchedule = window.getDailySchedule || function (cid, key) {
       '<div style="font-size:13px;line-height:1.9;color:#456">我们平均每 3 天做一次更新，下面是最近的新功能与改进（新的在最上面）：</div></div>' +
       '<div class="mx-card"><div class="mx-card-t">📅 2026-12-10</div>' +
       '<div style="font-size:13px;line-height:1.9;color:#456">' +
-      '· <b>🧮 数学乐园全新上线</b>：凑十法 / 破十法 / 平十法 / 借十法 四种算理闯关，<b>分步图解</b>一步一步教孩子「先拆开、再算、最后合起来」，每题都能朗读；<br>' +
-      '· <b>🕐 认识时钟改版</b>：先看图解学会认时针 / 分针 / 秒针（支持朗读），下方直接进「认钟表」闯关，家长还能导入要练的时刻；<br>' +
-      '· <b>🔢 数独 · 口算闯关</b>收进数学乐园，一个入口全都有；<br>' +
-      '· <b>📥 新增「导入中心」</b>：口算题、时间题、拼读词表、单词表都能自己导入，支持 <b>Excel / CSV / PDF / 拍照识别</b>，识别不准还能先导出 Excel 改；<br>' +
-      '· <b>🎁 邀请有礼</b>：邀请好友注册并购买，<b>双方都得 VIP 天数</b>（活动期邀请人 30 天 / 好友 7 天，活动结束后转为日常档）；<br>' +
-      '· <b>🖼️ 分享二维码 + 海报</b>一键生成，可存图发微信 / 朋友圈；<br>' +
-      '· <b>➕ 四大算法改版</b>：改成「先学后玩」——口诀卡直接展开，每段口诀都能<b>点「🔊 听一听」朗读</b>（孩子不认识字也能学），配「先拆开 / 顺着线算」两张分步图解，教学文字也加大了；<br>' +
-      '· <b>🕐 认识时间全新上线</b>：从认时钟延伸到「一天 24 小时 / 一周 7 天 / 一年 12 个月 / 二十四节气」，每段知识都能<b>点「🔊 听一听」朗读</b>；新增 星期几、日历问答、节气问答 三个闯关游戏。' +
+      '· <b>🧮 数学乐园全新上线</b>：四大算法「先学口诀再闯关」——口诀可<b>点「🔊 听一听」朗读</b>、配分步图解，凑十 / 破十 / 平十 / 借十、数独、口算闯关全收进来；<br>' +
+      '· <b>🕐 认识时间</b>：从认时钟延伸到 一天 24 小时 / 一周 7 天 / 一年 12 个月 / 二十四节气，每段都能朗读；新增 星期几、日历问答、节气问答 三个闯关；<br>' +
+      '· <b>📥 导入中心</b>：口算题、单词表等支持 Excel / CSV / PDF / 拍照识别导入；<br>' +
+      '· <b>🎁 邀请有礼</b>：邀好友注册购买，<b>双方都得 VIP 天数</b>，分享二维码 + 海报一键生成。' +
       '</div></div>' +
       '<div class="mx-card"><div class="mx-card-t">📅 2026-11 月</div>' +
       '<div style="font-size:13px;line-height:1.9;color:#456">' +

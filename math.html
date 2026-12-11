@@ -29,6 +29,8 @@ body{
 html.mx-embed,html.mx-embed body{min-height:0}
 html.mx-embed .app{min-height:0;padding-bottom:14px}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+/* [MOBILE1211] 基础容器规则补齐：手机端此前无 .app 基础定义 → 0 内边距卡片压边（红线41：左右≥16px） */
+.app{max-width:1140px;margin:0 auto;padding:16px 16px 24px}
 
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .brand{display:flex;align-items:center;gap:9px}
@@ -161,7 +163,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* 小屏（老机型 640~700 高）自动收紧，保证选项不用滚动就能看到 */
 @media (max-height:720px){
-  .app{padding:10px 14px 14px}
+  .app{padding:10px 16px 14px}
   .bubble{font-size:15.5px;padding:9px 12px;margin-bottom:6px}
   .speak{width:40px;height:40px;font-size:19px}
   .step{font-size:13px;padding:4px 12px;margin-bottom:4px}
