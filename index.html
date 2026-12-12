@@ -10292,10 +10292,12 @@ async function setWifiOnlyMode(v) {
 function isVip() {
   try {
     if (localStorage.getItem('mengxing_vip') !== '1') return false;
-    /* 过期强制撤销：真实 VIP 卡密带 mengxing_expire_at（云端校验）；
-       本地激活 VIP 不写过期时间 → 视为长期有效（设计如此） */
+    /* 过期强制撤销：VIP 必须有时效（FRZCHK1212 口径：到期进页面即清 VIP 权益；
+       「无过期时间的本机 VIP」状态不存在，由 mxVipBootRecheck 进页面清并经云复核自愈）。
+       [FRZCHK1212] 数字毫秒字符串 new Date 解析 NaN（GATE478B 同坑）→ 先转数值再比较 */
     var exp = localStorage.getItem('mengxing_expire_at');
-    if (exp && !isNaN(new Date(exp).getTime()) && new Date(exp).getTime() <= Date.now()) {
+    var _expTs = /^\d{10,14}$/.test(String(exp || '')) ? Number(exp) : (exp ? new Date(exp).getTime() : NaN);
+    if (exp && !isNaN(_expTs) && _expTs <= Date.now()) {
       setVip(false);
       try { localStorage.removeItem('mengxing_expire_at'); } catch (e) {}
       return false;
@@ -10410,6 +10412,47 @@ function syncCloudGuarded(action, extra) {
    必抛 ReferenceError → 被 catch 吞掉 → 直接 setSyncStatus('local')，
    这就是 VIP 账号右上角恒显「仅本地」的前端直接原因。 */
 window.syncCloudGuarded = syncCloudGuarded;
+/* [FRZCHK1212] VIP 时效口径修正 + 冻结/失效兜底复核（页面加载后自动跑，不依赖「发起云端同步」）。
+   用户拍板口径（12-12）：VIP 必须有时效——「无过期时间的本机 VIP」这种状态不存在：
+   进页面发现 mengxing_vip=1 但无有效 expire_at → 立即撤销本机 VIP（锁定游戏等 VIP 权益）；
+   若云端确认卡仍有效会带 expire_at 回写自愈。过期 VIP 的清理由 isVip() 内既有逻辑承担（进页面即判）。
+   云复核每台 24h 节流；无有效过期时间的状态不节流（每次进页面都问云端）。
+   ok:false/网络异常不动作，防误伤真用户。 */
+function mxVipBootRecheck() {
+  try {
+    var _code = lsGet(STORAGE.code);
+    var _wasVip = isVip();
+    if (!_wasVip && !_code) return;
+    var _exp = localStorage.getItem('mengxing_expire_at');
+    /* [FRZCHK1212] 数字毫秒字符串（checkCard 写回的真实格式）先转数值再判，GATE478B 同坑 */
+    var _expTs = /^\d{10,14}$/.test(String(_exp || '')) ? Number(_exp) : (_exp ? new Date(_exp).getTime() : NaN);
+    var _expOk = !!(_expTs && !isNaN(_expTs) && _expTs > Date.now());
+    if (_wasVip && !_expOk) {
+      setVip(false);
+      try { if (window.mxSyncErr) window.mxSyncErr('VIP 状态缺失有效期，已重置（云端复核后自动恢复）'); } catch (e) {}
+    }
+    if (!_code) return;
+    var _last = parseInt(localStorage.getItem('mx_vip_recheck_at') || '0', 10) || 0;
+    if (_expOk && Date.now() - _last < 86400000) return;   /* 有效期内每台 24h 复核一次，省额度 */
+    localStorage.setItem('mx_vip_recheck_at', String(Date.now()));
+    mxApiProxy('getVipStatus', { code: _code, uid: window.__mx_uid__ || '' }).then(function (vr) {
+      if (vr && vr.ok && vr.vip) {
+        mxWriteVipInfo({ vip: 1, vip_level: vr.vip_level || '1', expire_at: vr.expire_at || '' });
+        try { if (vr.code) localStorage.setItem(STORAGE.code, vr.code); } catch (e) {}
+        return;
+      }
+      if (vr && vr.ok && !vr.vip && _wasVip) {
+        /* 云端确定性结论：非 VIP（冻结/过期/查无此卡/仅正式卡）→ 撤销本机 VIP；
+           游戏大厅等界面按 mxIsVip() 现算，下次进入自动恢复 6 选 3 锁 */
+        setVip(false);
+        try { if (window.mxSyncErr) window.mxSyncErr(vr.frozen ? '卡密已被冻结' : (vr.expired ? 'VIP 已过期' : '卡密已失效')); } catch (e) {}
+        try { if (window.setSyncStatus) window.setSyncStatus('local'); } catch (e) {}
+      }
+    }).catch(function () {});
+  } catch (e) {}
+}
+window.mxVipBootRecheck = mxVipBootRecheck;
+setTimeout(function () { try { mxVipBootRecheck(); } catch (e) {} }, 2500);
 
 
 
