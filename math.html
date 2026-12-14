@@ -5,6 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>数学乐园 · 萌星宝宝</title>
+<!-- [MATH1214] 内联 data URI 图标：消灭 favicon 404，零外部请求 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='88'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
 <style>
 :root{
   --cream:#fdfbf2; --bg:#f0f7e6; --green:#7ec850; --green-d:#4a9e2f;
@@ -161,6 +163,35 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .sd-msg.ok{color:#2f7d12}
 .sd-msg.err{color:#b23a3a}
 
+/* ---------- [MATH1214] 第二批 3 个游戏的专用样式（十格框 / 比数字 / 排顺序） ----------
+   沿用同一套奶油绿：奶油底 #fdfbf2、主绿 #7ec850、强调黄 #f5d742、文字 #2d5016、描边 #c5e0a8 */
+.tf{display:block;width:100%;max-width:430px;margin:0 auto}
+.cmp2{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:6px 0}
+.cmp2 .tile{flex:1 1 0;max-width:168px;height:132px;border-radius:22px;border:3px solid var(--line);background:#fff;font-size:54px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #e3eed5;font-variant-numeric:tabular-nums;transition:transform .1s,background .15s}
+.cmp2 .tile:active{transform:translateY(3px);box-shadow:0 2px 0 #e3eed5}
+.cmp2 .tile.good{background:#e8f5d8;border-color:var(--green);color:#2f7d12;box-shadow:0 5px 0 #cfe8b8}
+.cmp2 .tile.bad{background:#ffecec;border-color:#f0a0a0;color:#b23a3a;animation:sh .3s}
+.cmp2 .mid{flex:0 0 auto;font-size:34px;font-weight:800;color:#9dbb7c;width:34px;text-align:center}
+.sortslots{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:8px 0}
+.slot{flex:0 1 64px;height:74px;border-radius:16px;border:3px dashed var(--line);background:#fcfdf8;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#c0d2a8;font-variant-numeric:tabular-nums}
+.slot.next{border-style:solid;border-color:var(--yellow);background:#fff8d9;color:#c9a800;animation:blk 1.2s ease-in-out infinite}
+.slot.filled{border-style:solid;border:3px solid var(--green);background:#e8f5d8;color:#2f7d12}
+.sortarrow{flex:0 0 auto;font-size:19px;font-weight:800;color:#b9d49a}
+.opts.pool{grid-template-columns:repeat(4,1fr);gap:8px}
+.opts.pool .opt{height:68px;font-size:28px}
+.opts.pool .opt.used{opacity:.34;background:#f5f7f0;border-style:dashed;box-shadow:none;color:#a9b79c}
+@media (max-width:390px){
+  .slot{flex-basis:56px;height:66px;font-size:27px;border-width:2.5px}
+  .sortarrow{font-size:15px}
+  .cmp2 .tile{height:108px;font-size:44px}
+  .opts.pool .opt{font-size:24px;height:62px}
+}
+@media (max-height:720px){
+  .cmp2 .tile{height:104px;font-size:42px}
+  .slot{height:62px;font-size:27px}
+  .tf{max-width:340px}
+}
+
 /* 小屏（老机型 640~700 高）自动收紧，保证选项不用滚动就能看到 */
 @media (max-height:720px){
   .app{padding:10px 16px 14px}
@@ -270,6 +301,9 @@ function speakText(){
     return String(S.phase===2?q.ask2:q.ask1).replace(/−/g,'减').replace(/\+/g,'加').replace(/=/g,'等于');
   }
   if(q.kind==='clock')return '现在是几点？看看时针和分针。';
+  if(q.kind==='tf')return String(q.tip).replace(/\+/g,'加').replace(/=/g,'等于');
+  if(q.kind==='cmp2')return String(q.tip).replace(/＞/g,'大于').replace(/＜/g,'小于');
+  if(q.kind==='sort')return String(q.tip).replace(/＞/g,'大于').replace(/＜/g,'小于');
   if(q.text){
     var t=String(q.text).replace(/\+/g,'加').replace(/-/g,'减').replace(/=/g,'等于').replace(/\?/g,'').trim();
     return t.indexOf('等于')<0?(t+'等于几？'):(t+'几？');
@@ -473,6 +507,78 @@ function qOrder(){
   return {kind:'sel',text:txt,ans:ans,opts:others,tip:biggest?'找一找最大的数。':'找一找最小的数。',wide:true};
 }
 
+/* ---------- [MATH1214-FRAME] 十格框：把「10 个一满」画出来，1~10 用一格，11~20 用两格 ----------
+   题目纯算法生成；孩子看图数点，比抽象算式更接近一年级的实物模型。 */
+function tfSVG(n){
+  var frames=Math.max(1,Math.ceil(n/10)),W=frames*240-30,H=158;
+  /* 单格时别把一格撑得比两格还大，格子大小在两格/一格之间保持一致观感 */
+  var s='<svg class="tf" style="max-width:'+(frames>1?430:330)+'px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="十格框，里面装了 '+n+' 个圆点">';
+  for(var f=0;f<frames;f++){
+    var ox=f*240;
+    s+='<rect x="'+(ox+2)+'" y="6" width="206" height="146" rx="16" fill="#ffffff" stroke="#c5e0a8" stroke-width="4"/>';
+    for(var i=0;i<10;i++){
+      var r=Math.floor(i/5),c=i%5,x=ox+10+c*40,y=13+r*70;
+      s+='<rect x="'+x+'" y="'+y+'" width="36" height="64" rx="9" fill="#f7fbf1" stroke="#dcecc3" stroke-width="2"/>';
+      if(f*10+i<n){
+        var cx=x+18,cy=y+32;
+        s+='<circle cx="'+cx+'" cy="'+cy+'" r="14" fill="#7ec850"/>'+
+           '<circle cx="'+(cx-4)+'" cy="'+(cy-5)+'" r="4.5" fill="#ffffff" opacity=".55"/>';
+      }
+    }
+  }
+  return s+'</svg>';
+}
+function qFrame(){
+  var n=rnd(4,20);
+  if(n<10&&Math.random()<0.3){
+    return {kind:'tf',n:n,ans:10-n,
+      tip:'十格框装满正好 10 个。已经放了 '+n+' 个，还要再放几个才满？',
+      ask:'还要放几个才满？'};
+  }
+  return {kind:'tf',n:n,ans:n,tip:'数一数，十格框里一共有几个圆点？',ask:'一共有几个？'};
+}
+
+/* ---------- [MATH1214-CMPNUM] 比数字：两个数比大小，两位数先比十位 ----------
+   与已有的「比大小（填 ＞＜＝）」区分：这里练的是「一眼找出更大/更小的那个数」。 */
+function qCmpNum(){
+  var a,b,two=Math.random()<0.55,guard=0;
+  do{
+    if(two){a=rnd(11,99);b=rnd(11,99);}else{a=rnd(2,30);b=rnd(2,30);}
+  }while((a===b||Math.abs(a-b)<2)&&guard++<200);
+  var max=Math.random()<0.6;
+  return {kind:'cmp2',a:a,b:b,ans:max?Math.max(a,b):Math.min(a,b),max:max,
+    tip:(max?'哪个数更大？':'哪个数更小？')+(two?'先比十位，十位一样再比个位。':'数一数哪个多。')};
+}
+function cmp2HTML(q){
+  return '<div class="cmp2">'+
+    '<button class="tile" data-v="'+q.a+'">'+q.a+'</button>'+
+    '<div class="mid">?</div>'+
+    '<button class="tile" data-v="'+q.b+'">'+q.b+'</button>'+
+  '</div>';
+}
+
+/* ---------- [MATH1214-SORT] 数字排序：4 个数一个一个点，排成「从小到大 / 从大到小」的队 ----------
+   不是选一个答案，而是把孩子「排好队」的过程一步步画出来，错了只抖动不扣分。 */
+function qSort(){
+  var top=Math.random()<0.55?20:50,arr=[],guard=0;
+  while(arr.length<4&&guard++<300){var v=rnd(1,top);if(arr.indexOf(v)<0)arr.push(v);}
+  var asc=Math.random()<0.75;
+  var ans=arr.slice().sort(function(x,y){return asc?x-y:y-x;});
+  return {kind:'sort',nums:shuffle(arr.slice()),ans:ans,asc:asc,
+    tip:asc?'把这 4 个数从小到大排好队，先点最小的。':'把这 4 个数从大到小排好队，先点最大的。'};
+}
+function slotHTML(q,placed){
+  placed=placed||[];
+  var h='<div class="sortslots">';
+  for(var i=0;i<q.ans.length;i++){
+    var v=placed[i];
+    var cls='slot'+(v!==undefined?' filled':(i===placed.length?' next':''));
+    h+='<div class="'+cls+'">'+(v!==undefined?v:'?')+'</div>';
+    if(i<q.ans.length-1)h+='<div class="sortarrow">'+(q.asc?'＜':'＞')+'</div>';
+  }
+  return h+'</div>';
+}
+
 /* [OPT3] 统一 3 个选项（原来是 4 个）；min 用来挡掉不合理的干扰项（如拆分出一个数时的 0） */
 function makeOpts(ans,near,min){
   near=near||5;min=(min===undefined)?0:min;
@@ -518,8 +624,8 @@ function startGame(id){
   initAudio();
   if(id==='ubank'){renderBank();return;}
   if(id==='sudoku'){SD=genSudoku();SDsel=null;renderSudoku();return;}
-  if(id==='ten'||id==='break'||id==='ping'||id==='jie'||id==='clock'||id==='week'||id==='cal'||id==='solar'||id==='count'||id==='cmp'||id==='order'){
-    S={id:id,i:0,total:5,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:''};
+  if(id==='ten'||id==='break'||id==='ping'||id==='jie'||id==='clock'||id==='week'||id==='cal'||id==='solar'||id==='count'||id==='cmp'||id==='order'||id==='frame'||id==='cmpnum'||id==='sort'){
+    S={id:id,i:0,total:5,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],placed:[],_k:''};
   }else{
     S={id:'rush',i:0,total:0,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:'',timeLeft:60};
   }
@@ -550,8 +656,11 @@ function newQ(){
   else if(S.id==='count'){S.q=qCount();}
   else if(S.id==='cmp'){S.q=qCmp();}
   else if(S.id==='order'){S.q=qOrder();}
+  else if(S.id==='frame'){S.q=qFrame();}      /* [MATH1214-FRAME] */
+  else if(S.id==='cmpnum'){S.q=qCmpNum();}    /* [MATH1214-CMPNUM] */
+  else if(S.id==='sort'){S.q=qSort();}        /* [MATH1214-SORT] */
   else {S.q=qBank();}
-  S.phase=1;S.locked=false;S._k='';
+  S.phase=1;S.locked=false;S._k='';S.placed=[];
   paint();
   if(S.i===0&&TTS.ok)setTimeout(function(){if(S&&S.i===0)TTS.speak(speakText());},300);
 }
@@ -561,7 +670,11 @@ function ensureOpts(){
   if(S._k===key)return;
   S._k=key;
   var q=S.q;
-  if(q.kind==='clock'){S.opts=clockOpts(q);}
+  /* [MATH1214] 三个新分支：十格框/比数字用数字选项，排序直接用 4 个数当「点选池」 */
+  if(q.kind==='tf'){S.opts=makeOpts(q.ans,4,0);}
+  else if(q.kind==='cmp2'){S.opts=[];}
+  else if(q.kind==='sort'){S.opts=q.nums.slice();}
+  else if(q.kind==='clock'){S.opts=clockOpts(q);}
   else if(q.kind==='chain'){S.opts=S.phase===1?makeOpts(q.splitAsk,4,1):makeOpts(q.ans,5,1);}
   else if(q.opts&&q.opts.length>=2){S.opts=shuffle([q.ans].concat(q.opts.slice(0,2)));} /* [OPTFIX1210] 约定 opts=2~3 个错误项，2 个也放行，别掉进数字 makeOpts 拼出「星期日0」 */
   else{S.opts=makeOpts(q.ans,6);}
@@ -641,6 +754,15 @@ function paint(){
   }else if(q.kind==='clock'){
     bt='现在是几点？先看时针指着几，再看分针指着几。';
     st='看表盘 · 选一个时间';
+  }else if(q.kind==='tf'){                       /* [MATH1214-FRAME] */
+    bt=q.tip;
+    st='数一数格子里的圆点 · 点下面的数字';
+  }else if(q.kind==='cmp2'){                     /* [MATH1214-CMPNUM] */
+    bt=q.tip;
+    st='点你挑中的那个数';
+  }else if(q.kind==='sort'){                     /* [MATH1214-SORT] */
+    bt=q.tip;
+    st='一个一个点 · 下一个空格会闪';
   }else if(S.id==='rush'&&S.combo>=2){
     bt='🔥 '+S.combo+' 连击！算一算等于几？';
     st='点下面算对的答案';
@@ -667,6 +789,15 @@ function paint(){
     stage.innerHTML=S.phase===2?chainSVG(q):splitSVG(q);
   }else if(q.kind==='clock'){
     stage.innerHTML=clockSVG(q.h,q.m);
+  }else if(q.kind==='tf'){
+    stage.innerHTML=tfSVG(q.n);
+  }else if(q.kind==='cmp2'){
+    stage.innerHTML=cmp2HTML(q);
+    Array.prototype.forEach.call(stage.querySelectorAll('.tile'),function(b){
+      b.addEventListener('click',function(){onPick(b.getAttribute('data-v'),b);});
+    });
+  }else if(q.kind==='sort'){
+    stage.innerHTML=slotHTML(q,S.placed||[]);
   }else if(q.kind==='cal'){
     stage.innerHTML=calHTML(q);
   }else{
@@ -676,9 +807,11 @@ function paint(){
   ensureOpts();
   var ob=$('#opts');
   if(!ob)return;
-  ob.className='opts'+(q.kind==='clock'?' time':'');
+  if(q.kind==='cmp2'){ob.className='opts';ob.innerHTML='';return;}  /* 直接在舞台点数字，不开选项条 */
+  ob.className='opts'+(q.kind==='clock'?' time':'')+(q.kind==='sort'?' pool':'');
   ob.innerHTML=S.opts.map(function(v){
-    return '<button class="opt" data-v="'+String(v).replace(/"/g,'&quot;')+'">'+v+'</button>';
+    var used=(q.kind==='sort'&&S.placed&&S.placed.indexOf(+v)>=0);
+    return '<button class="opt'+(used?' used':'')+'" data-v="'+String(v).replace(/"/g,'&quot;')+'">'+v+'</button>';
   }).join('');
   Array.prototype.forEach.call(ob.children,function(b){
     b.addEventListener('click',function(){onPick(b.getAttribute('data-v'));});
@@ -690,10 +823,30 @@ function mark(btn,cls){
   btn.classList.add(cls);
 }
 
-function onPick(v){
+function onPick(v,el){
   if(!S||S.locked)return;
   initAudio();
-  var q=S.q,btn=document.querySelector('.opt[data-v="'+v.replace(/"/g,'')+'"]');
+  var q=S.q,btn=el||document.querySelector('.opt[data-v="'+v.replace(/"/g,'')+'"]');
+  /* [MATH1214-CMPNUM] 点的是舞台上的数字卡 */
+  if(q.kind==='cmp2'){
+    if(v===String(q.ans)){correct(btn);}else{wrong(btn);}
+    return;
+  }
+  /* [MATH1214-SORT] 依次入队：点对了就填进下一个空格，4 个排满即过关 */
+  if(q.kind==='sort'){
+    if(!S.placed)S.placed=[];
+    var next=q.ans[S.placed.length];
+    if(+v===next){
+      sfxOk();
+      S.placed.push(next);
+      paint();
+      if(S.placed.length===q.ans.length){correct(null);}
+      return;
+    }
+    sfxBad();S.combo=0;mark(btn,'bad');
+    setTimeout(function(){if(btn)btn.classList.remove('bad');},680);
+    return;
+  }
   if(q.kind==='chain'){
     if(S.phase===1){
       if(v===String(q.splitAsk)){
@@ -919,6 +1072,9 @@ var GAMES=[
   {id:'cal',name:'日历问答',desc:'年月日、大小月小知识',tag:'时间',ic:'🗓️',grp:1},
   {id:'solar',name:'节气问答',desc:'二十四节气你知多少',tag:'时间',ic:'🍂',grp:1},
   {id:'count',name:'数一数',desc:'数一数有几个',tag:'数感',ic:'🔢',grp:2},
+  {id:'frame',name:'十格框',desc:'看格子数圆点，满十进一',tag:'数感',ic:'▦',grp:2},
+  {id:'cmpnum',name:'比数字',desc:'两个数，谁大谁小一眼看出来',tag:'数感',ic:'⚖',grp:2},
+  {id:'sort',name:'排顺序',desc:'4 个数排队，从小到大点',tag:'数感',ic:'🔀',grp:2},
   {id:'cmp',name:'比大小',desc:'填上 ＞、＜ 或 ＝',tag:'数感',ic:'⚖️',grp:2},
   {id:'order',name:'排一排',desc:'谁最大谁最小',tag:'数感',ic:'📏',grp:2},
   {id:'sudoku',name:'数独',desc:'四宫格，每行每列不重复',tag:'思维',ic:'🧩',grp:2},
