@@ -192,6 +192,33 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .tf{max-width:340px}
 }
 
+/* ---------- [MATH1221] 第三批 3 个游戏的专用样式（零食认数 / 寻找数字 / 百数表） ----------
+   沿用同一套奶油绿：奶油底 #fdfbf2、主绿 #7ec850、强调黄 #f5d742、文字 #2d5016、描边 #c5e0a8 */
+.snacktray{display:block;width:100%;max-width:420px;margin:0 auto}
+.fnum-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:420px;margin:0 auto;padding:4px 0}
+.fnum-cell{height:64px;padding:0;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:30px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #e3eed5;font-variant-numeric:tabular-nums;transition:transform .1s,background .15s}
+.fnum-cell:active{transform:translateY(2px);box-shadow:0 1px 0 #e3eed5}
+.fnum-cell.hit{background:#e8f5d8;border-color:var(--green);color:#2f7d12;box-shadow:0 3px 0 #cfe8b8}
+.fnum-cell.hit:active{transform:none;box-shadow:0 3px 0 #cfe8b8}
+.fnum-cell.bad{background:#ffecec;border-color:#f0a0a0;color:#b23a3a;box-shadow:0 3px 0 #f6d0d0;animation:sh .3s}
+.hun-wrap{display:flex;justify-content:center;width:100%}
+.hun-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:100%;max-width:440px;padding:8px;border-radius:18px;border:3px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+.hun-cell{height:32px;padding:0;border-radius:8px;background:#f7fbf1;border:1.5px solid #e2ecd6;font-size:14.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;transition:background .12s}
+.hun-cell.hot{background:#fff8d9;border-color:var(--yellow);color:#8a6a00;box-shadow:0 0 0 2px rgba(245,215,66,.55);animation:blk 1.2s ease-in-out infinite}
+.hun-cell.good{background:#e8f5d8;border-color:var(--green);color:#2f7d12;box-shadow:none;animation:none}
+.hun-cell.bad{background:#ffecec;border-color:#f0a0a0;color:#b23a3a;animation:sh .3s}
+@media (max-width:390px){
+  .fnum-grid{gap:8px}
+  .fnum-cell{height:60px;font-size:28px}
+  .hun-grid{padding:6px;gap:2px;border-width:2.5px}
+  .hun-cell{height:30px;font-size:13.5px;border-radius:7px;border-width:1px}
+}
+@media (max-height:720px){
+  .snacktray{max-width:340px}
+  .fnum-cell{height:52px;font-size:26px}
+  .hun-cell{height:26px;font-size:12.5px}
+}
+
 /* 小屏（老机型 640~700 高）自动收紧，保证选项不用滚动就能看到 */
 @media (max-height:720px){
   .app{padding:10px 16px 14px}
@@ -304,6 +331,7 @@ function speakText(){
   if(q.kind==='tf')return String(q.tip).replace(/\+/g,'加').replace(/=/g,'等于');
   if(q.kind==='cmp2')return String(q.tip).replace(/＞/g,'大于').replace(/＜/g,'小于');
   if(q.kind==='sort')return String(q.tip).replace(/＞/g,'大于').replace(/＜/g,'小于');
+  if(q.kind==='snack'||q.kind==='findnum'||q.kind==='hundred')return String(q.say||q.tip); /* [MATH1221] */
   if(q.text){
     var t=String(q.text).replace(/\+/g,'加').replace(/-/g,'减').replace(/=/g,'等于').replace(/\?/g,'').trim();
     return t.indexOf('等于')<0?(t+'等于几？'):(t+'几？');
@@ -579,6 +607,109 @@ function slotHTML(q,placed){
   return h+'</div>';
 }
 
+/* ---------- [MATH1221-SNACK] 零食认数：盘子里摆零食，看图数数 ----------
+   实物计数：单种数总数 / 两种混放只数指定那一种 / 凑十（再拿几个才够 10 个）。
+   位置由下标决定，paint() 重绘不会让零食乱跳。 */
+function snackItems(groups){
+  var arr=[];
+  groups.forEach(function(g){for(var i=0;i<g.n;i++)arr.push(g.e);});
+  return shuffle(arr);
+}
+function qSnack(){
+  var kinds=['🍪','🍬','🍭','🧁','🍩','🍫','🍿','🍰'];
+  var mode=Math.random();
+  if(mode<0.25){
+    var k=pick(kinds),n=rnd(3,8);
+    return {kind:'snack',items:snackItems([{e:k,n:n}]),ans:10-n,
+      tip:'盘子里放了 '+n+' 个零食，再拿几个才凑够 10 个？',
+      say:'盘子里放了 '+n+' 个零食，再拿几个才凑够十个？'};
+  }
+  if(mode<0.58){
+    var pair=shuffle(kinds.slice()).slice(0,2),a=rnd(2,6),b=rnd(2,6),askB=Math.random()<0.5;
+    var askE=askB?pair[1]:pair[0],askN=askB?b:a;
+    return {kind:'snack',items:snackItems([{e:pair[0],n:a},{e:pair[1],n:b}]),ans:askN,
+      tip:'盘子里有两种零食，数一数 '+askE+' 有几个？',
+      say:'盘子里有两种零食，数一数这种零食有几个？'};
+  }
+  var e=pick(kinds),m=rnd(3,12);
+  return {kind:'snack',items:snackItems([{e:e,n:m}]),ans:m,
+    tip:'数一数，盘子里一共有几个零食？',
+    say:'数一数，盘子里一共有几个零食？'};
+}
+function snackHTML(q){
+  var n=q.items.length,cols=4,rows=Math.ceil(n/cols),W=328,H=rows*64+18;
+  var J=[[-6,2],[5,-4],[2,5],[-4,-3],[6,3],[-5,1],[1,4],[4,-2]];
+  var s='<svg class="snacktray" style="max-width:328px" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="盘子里的零食，数一数有几个">';
+  s+='<rect x="3" y="3" width="'+(W-6)+'" height="'+(H-6)+'" rx="26" fill="#fffdf5" stroke="#c5e0a8" stroke-width="4"/>';
+  for(var i=0;i<n;i++){
+    var r=Math.floor(i/cols),c=i%cols;
+    var x=49+c*77+J[i%J.length][0],y=45+r*64+J[i%J.length][1];
+    s+='<text x="'+x+'" y="'+y+'" font-size="48" text-anchor="middle" dominant-baseline="central">'+q.items[i]+'</text>';
+  }
+  return s+'</svg>';
+}
+
+/* ---------- [MATH1221-FINDNUM] 寻找数字：4×5 数字格，点出全部目标数字 ----------
+   目标数字出现 2~3 次，点对变绿打勾继续找，点错红抖不推进；全部找到才过关。 */
+function qFindNum(){
+  var digit=rnd(1,9),rows=4,cols=5,n=rows*cols;
+  var cnt=rnd(2,3),cells=[],i;
+  for(i=0;i<n;i++){
+    var d=rnd(0,9);
+    while(d===digit)d=rnd(0,9);
+    cells.push(d);
+  }
+  var pos=shuffle(Array.apply(null,{length:n}).map(function(_,k){return k;})).slice(0,cnt);
+  pos.forEach(function(p){cells[p]=digit;});
+  return {kind:'findnum',digit:digit,ans:digit,cells:cells,rows:rows,cols:cols,ansCount:cnt,
+    tip:'数字格里藏着 '+cnt+' 个 '+digit+'，把它们全部点出来。',
+    say:'数字格里藏着 '+cnt+' 个数字 '+digit+'，把它们全部点出来。'};
+}
+function findNumHTML(q,hits){
+  hits=hits||[];
+  var h='<div class="fnum-grid">';
+  for(var i=0;i<q.cells.length;i++){
+    var hit=hits.indexOf(i)>=0;
+    h+='<button class="fnum-cell'+(hit?' hit':'')+'" data-v="'+q.cells[i]+'" data-i="'+i+'">'+q.cells[i]+'</button>';
+  }
+  return h+'</div>';
+}
+
+/* ---------- [MATH1221-HUNDRED] 百数表：1~100 十行十列，找数 / 找上下左右的邻居 / 行列出数 ----------
+   纯表格点选，黄色高亮的是已知数，答案直接在表上点出来。 */
+function qHundred(){
+  var t=rnd(0,2);
+  if(t===0){
+    var n=rnd(1,100);
+    return {kind:'hundred',ans:n,hot:0,
+      tip:'在百数表上找到 '+n+'，点它。',
+      say:'在百数表上找到 '+n+'，点它。'};
+  }
+  if(t===1){
+    var n2,dir,guard=0,ok=false;
+    do{
+      n2=rnd(1,100);dir=pick(['up','down','left','right']);
+      ok=(dir==='up'&&n2>10)||(dir==='down'&&n2<=90)||(dir==='left'&&n2%10!==1)||(dir==='right'&&n2%10!==0);
+    }while(!ok&&guard++<200);
+    var ans=dir==='up'?n2-10:dir==='down'?n2+10:dir==='left'?n2-1:n2+1;
+    var dn={up:'上面',down:'下面',left:'左边',right:'右边'}[dir];
+    return {kind:'hundred',ans:ans,hot:n2,dir:dir,
+      tip:'百数表上，'+n2+' 的'+dn+'是几？在表上点出来。',
+      say:'百数表上，'+n2+' 的'+dn+'是几？在表上点出来。'};
+  }
+  var r=rnd(1,10),c=rnd(1,10);
+  return {kind:'hundred',ans:(r-1)*10+c,hot:0,
+    tip:'百数表第 '+r+' 行、第 '+c+' 列是几？在表上点它。',
+    say:'百数表第 '+r+' 行、第 '+c+' 列是几？在表上点它。'};
+}
+function hundredHTML(q){
+  var h='<div class="hun-wrap"><div class="hun-grid">';
+  for(var i=1;i<=100;i++){
+    h+='<button class="hun-cell'+(q.hot===i?' hot':'')+'" data-v="'+i+'">'+i+'</button>';
+  }
+  return h+'</div></div>';
+}
+
 /* [OPT3] 统一 3 个选项（原来是 4 个）；min 用来挡掉不合理的干扰项（如拆分出一个数时的 0） */
 function makeOpts(ans,near,min){
   near=near||5;min=(min===undefined)?0:min;
@@ -624,7 +755,7 @@ function startGame(id){
   initAudio();
   if(id==='ubank'){renderBank();return;}
   if(id==='sudoku'){SD=genSudoku();SDsel=null;renderSudoku();return;}
-  if(id==='ten'||id==='break'||id==='ping'||id==='jie'||id==='clock'||id==='week'||id==='cal'||id==='solar'||id==='count'||id==='cmp'||id==='order'||id==='frame'||id==='cmpnum'||id==='sort'){
+  if(id==='ten'||id==='break'||id==='ping'||id==='jie'||id==='clock'||id==='week'||id==='cal'||id==='solar'||id==='count'||id==='cmp'||id==='order'||id==='frame'||id==='cmpnum'||id==='sort'||id==='snack'||id==='findnum'||id==='hundred'){ /* [MATH1221] */
     S={id:id,i:0,total:5,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],placed:[],_k:''};
   }else{
     S={id:'rush',i:0,total:0,ok:0,combo:0,best:0,phase:1,q:null,locked:false,opts:[],_k:'',timeLeft:60};
@@ -659,6 +790,9 @@ function newQ(){
   else if(S.id==='frame'){S.q=qFrame();}      /* [MATH1214-FRAME] */
   else if(S.id==='cmpnum'){S.q=qCmpNum();}    /* [MATH1214-CMPNUM] */
   else if(S.id==='sort'){S.q=qSort();}        /* [MATH1214-SORT] */
+  else if(S.id==='snack'){S.q=qSnack();}      /* [MATH1221-SNACK] */
+  else if(S.id==='findnum'){S.q=qFindNum();}  /* [MATH1221-FINDNUM] */
+  else if(S.id==='hundred'){S.q=qHundred();}  /* [MATH1221-HUNDRED] */
   else {S.q=qBank();}
   S.phase=1;S.locked=false;S._k='';S.placed=[];
   paint();
@@ -674,6 +808,9 @@ function ensureOpts(){
   if(q.kind==='tf'){S.opts=makeOpts(q.ans,4,0);}
   else if(q.kind==='cmp2'){S.opts=[];}
   else if(q.kind==='sort'){S.opts=q.nums.slice();}
+  /* [MATH1221] 零食认数用数字选项；寻找数字/百数表直接在网格上点，不开选项条 */
+  else if(q.kind==='snack'){S.opts=makeOpts(q.ans,3,0);}
+  else if(q.kind==='findnum'||q.kind==='hundred'){S.opts=[];}
   else if(q.kind==='clock'){S.opts=clockOpts(q);}
   else if(q.kind==='chain'){S.opts=S.phase===1?makeOpts(q.splitAsk,4,1):makeOpts(q.ans,5,1);}
   else if(q.opts&&q.opts.length>=2){S.opts=shuffle([q.ans].concat(q.opts.slice(0,2)));} /* [OPTFIX1210] 约定 opts=2~3 个错误项，2 个也放行，别掉进数字 makeOpts 拼出「星期日0」 */
@@ -763,6 +900,15 @@ function paint(){
   }else if(q.kind==='sort'){                     /* [MATH1214-SORT] */
     bt=q.tip;
     st='一个一个点 · 下一个空格会闪';
+  }else if(q.kind==='snack'){                    /* [MATH1221-SNACK] */
+    bt=q.tip;
+    st='数一数盘子里的零食 · 点下面的数字';
+  }else if(q.kind==='findnum'){                  /* [MATH1221-FINDNUM] */
+    bt=q.tip;
+    st='找出全部 '+q.ansCount+' 个 '+q.digit+' · 已找到 '+((S.placed||[]).length)+' 个';
+  }else if(q.kind==='hundred'){                  /* [MATH1221-HUNDRED] */
+    bt=q.tip;
+    st=q.hot?('先找到闪黄色的 '+q.hot+' · 再看它的'+({up:'上面',down:'下面',left:'左边',right:'右边'}[q.dir])+'是几'):'在百数表里点出答案';
   }else if(S.id==='rush'&&S.combo>=2){
     bt='🔥 '+S.combo+' 连击！算一算等于几？';
     st='点下面算对的答案';
@@ -798,6 +944,18 @@ function paint(){
     });
   }else if(q.kind==='sort'){
     stage.innerHTML=slotHTML(q,S.placed||[]);
+  }else if(q.kind==='snack'){                    /* [MATH1221-SNACK] */
+    stage.innerHTML=snackHTML(q);
+  }else if(q.kind==='findnum'){                  /* [MATH1221-FINDNUM] */
+    stage.innerHTML=findNumHTML(q,S.placed||[]);
+    Array.prototype.forEach.call(stage.querySelectorAll('.fnum-cell'),function(b){
+      b.addEventListener('click',function(){onPick(b.getAttribute('data-v'),b);});
+    });
+  }else if(q.kind==='hundred'){                  /* [MATH1221-HUNDRED] */
+    stage.innerHTML=hundredHTML(q);
+    Array.prototype.forEach.call(stage.querySelectorAll('.hun-cell'),function(b){
+      b.addEventListener('click',function(){onPick(b.getAttribute('data-v'),b);});
+    });
   }else if(q.kind==='cal'){
     stage.innerHTML=calHTML(q);
   }else{
@@ -807,7 +965,7 @@ function paint(){
   ensureOpts();
   var ob=$('#opts');
   if(!ob)return;
-  if(q.kind==='cmp2'){ob.className='opts';ob.innerHTML='';return;}  /* 直接在舞台点数字，不开选项条 */
+  if(q.kind==='cmp2'||q.kind==='findnum'||q.kind==='hundred'){ob.className='opts';ob.innerHTML='';return;}  /* 直接在舞台点，不开选项条；[MATH1221] 加上寻找数字/百数表 */
   ob.className='opts'+(q.kind==='clock'?' time':'')+(q.kind==='sort'?' pool':'');
   ob.innerHTML=S.opts.map(function(v){
     var used=(q.kind==='sort'&&S.placed&&S.placed.indexOf(+v)>=0);
@@ -830,6 +988,20 @@ function onPick(v,el){
   /* [MATH1214-CMPNUM] 点的是舞台上的数字卡 */
   if(q.kind==='cmp2'){
     if(v===String(q.ans)){correct(btn);}else{wrong(btn);}
+    return;
+  }
+  /* [MATH1221-FINDNUM] 寻找数字：点对的目标变绿并继续找下一个，点错红抖不扣分，找齐全部才过关 */
+  if(q.kind==='findnum'){
+    var fidx=btn?+btn.getAttribute('data-i'):-1;
+    if(fidx<0||(S.placed||[]).indexOf(fidx)>=0)return;
+    if(q.cells[fidx]===q.digit){
+      sfxOk();S.placed.push(fidx);
+      paint();
+      if(S.placed.length===q.ansCount){correct(null);}
+      return;
+    }
+    sfxBad();S.combo=0;mark(btn,'bad');
+    setTimeout(function(){if(btn)btn.classList.remove('bad');},680);
     return;
   }
   /* [MATH1214-SORT] 依次入队：点对了就填进下一个空格，4 个排满即过关 */
@@ -1075,6 +1247,9 @@ var GAMES=[
   {id:'frame',name:'十格框',desc:'看格子数圆点，满十进一',tag:'数感',ic:'▦',grp:2},
   {id:'cmpnum',name:'比数字',desc:'两个数，谁大谁小一眼看出来',tag:'数感',ic:'⚖',grp:2},
   {id:'sort',name:'排顺序',desc:'4 个数排队，从小到大点',tag:'数感',ic:'🔀',grp:2},
+  {id:'snack',name:'零食认数',desc:'数一数盘子里有几个零食',tag:'数感',ic:'🍪',grp:2},      /* [MATH1221-SNACK] */
+  {id:'findnum',name:'寻找数字',desc:'数字格里找出全部目标数字',tag:'数感',ic:'🔍',grp:2},  /* [MATH1221-FINDNUM] */
+  {id:'hundred',name:'百数表',desc:'百数表里找数、找上下左右的邻居',tag:'数感',ic:'💯',grp:2}, /* [MATH1221-HUNDRED] */
   {id:'cmp',name:'比大小',desc:'填上 ＞、＜ 或 ＝',tag:'数感',ic:'⚖️',grp:2},
   {id:'order',name:'排一排',desc:'谁最大谁最小',tag:'数感',ic:'📏',grp:2},
   {id:'sudoku',name:'数独',desc:'四宫格，每行每列不重复',tag:'思维',ic:'🧩',grp:2},
